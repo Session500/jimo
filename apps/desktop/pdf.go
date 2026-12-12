@@ -360,5 +360,8 @@ func printPDF(ctx context.Context, content []byte) ([]byte, error) {
 	if err != nil || !bytes.HasPrefix(pdf, []byte("%PDF-")) || !bytes.HasSuffix(bytes.TrimSpace(pdf), []byte("%%EOF")) {
 		return nil, issue(locales.Messages.PdfInvalid)
 	}
+	if err := validatePrintedGlyphs(pdf); err != nil {
+		return nil, err
+	}
 	return pdf, nil
 }
