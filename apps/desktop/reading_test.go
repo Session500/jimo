@@ -84,18 +84,26 @@ func captureTest(t *testing.T, app *nsgotest.App, name string) {
 }
 
 func TestLanguageSwitch(t *testing.T) {
-	app := nsgotest.Start(t, root, nsgotest.Size(900, 600), nsgotest.Locale("en-US"))
+	app := nsgotest.Start(t, root, nsgotest.Size(800, 480), nsgotest.Locale("en-US"))
 	app.Press("id:new")
 	app.Type("role:textbox", "draft")
-	for _, test := range []struct{ lang, label string }{{"zh-Hant", "匯出 PDF…"}, {"ja", "PDF に書き出す…"}, {"zh-Hans", "导出 PDF…"}, {"en", "Export PDF…"}} {
+	for _, test := range []struct{ lang, label string }{
+		{"zh-Hant", "匯出 PDF…"}, {"ja", "PDF に書き出す…"}, {"zh-Hans", "导出 PDF…"},
+		{"en", "Export PDF…"}, {"fr", "Exporter en PDF…"}, {"es", "Exportar a PDF…"},
+		{"pt-BR", "Exportar PDF…"}, {"vi", "Xuất PDF…"}, {"ko", "PDF로 내보내기…"},
+		{"de", "Als PDF exportieren…"}, {"", "Export PDF…"},
+	} {
 		app.Press("id:language")
 		app.WaitFor("id:lang-"+test.lang, time.Second)
 		app.Press("id:lang-" + test.lang)
 		app.WaitFor("id:rich-editor-content >> text:draft", 2*time.Second)
 		app.Press("id:file-menu")
 		app.WaitFor("text:"+test.label, time.Second)
-		if test.lang == "ja" {
-			captureTest(t, app, "japanese")
+		if lang, ok := app.Storage().GetItem(languageKey); lang != test.lang || ok != (test.lang != "") {
+			t.Fatalf("selected %q, storage = %q, present = %t", test.lang, lang, ok)
+		}
+		if test.lang != "" {
+			captureTest(t, app, "language-"+test.lang)
 		}
 		app.Press("id:focus-from-menu")
 		app.WaitFor("id:exit-focus", time.Second)
