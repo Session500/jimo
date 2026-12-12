@@ -279,7 +279,7 @@ github.com/nsgo-dev/nsgo/base/locales:
   calendarPrevious: "الشهر السابق"
   calendarNext: "الشهر التالي"
   listClear: "مسح"
-  listNothingFound: "لا شيء تم العثور عليه"
+  listNothingFound: "لا توجد نتائج"
   listSearch: "بحث"
   commandSearch: "بحث أوامر"
   commandSearchPlaceholder: "بحث أوامر…"

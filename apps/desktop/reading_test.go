@@ -103,10 +103,7 @@ func TestLanguageSwitch(t *testing.T) {
 		// OnClose applies the choice after the popup disappears. Wait for the new UI.
 		app.WaitFor("text:"+locales.In(tag).NoHeadings(), 2*time.Second)
 		app.WaitFor("id:rich-editor-content >> text:draft", 2*time.Second)
-		// The localized text can appear before the native window accepts clicks again.
-		if nsgotest.Target() == "macos" {
-			app.Advance(250 * time.Millisecond)
-		}
+		app.Hover("id:file-menu")
 		app.Press("id:file-menu")
 		app.WaitFor("text:"+locales.In(tag).ExportPdf(), time.Second)
 		if lang, ok := app.Storage().GetItem(languageKey); lang != tag || ok != (tag != "") {
@@ -115,9 +112,8 @@ func TestLanguageSwitch(t *testing.T) {
 		if tag == "ar" || tag == "de" || tag == "hi" || tag == "th" || tag == "ja" {
 			captureTest(t, app, "language-"+tag)
 		}
-		app.Press("id:focus-from-menu")
-		app.WaitFor("id:exit-focus", time.Second)
-		app.Press("id:exit-focus")
+		app.Press("id:file-menu")
+		app.WaitForGone("id:focus-from-menu", time.Second)
 	}
 }
 
