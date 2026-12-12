@@ -24,7 +24,7 @@ func (w *workspace) setLanguage(lang string) {
 	} else {
 		w.cx.Storage().SetItem(languageKey, lang)
 	}
-	if w.sample && !w.dirty() {
+	if w.sample && !w.dirty() && len(w.edits.steps) == 0 {
 		w.load(document{original: welcome(w.msg())}, true)
 	}
 	w.message("")

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/nsgo-dev/nsgo/base"
 	basediff "github.com/nsgo-dev/nsgo/base/diff"
@@ -163,7 +164,9 @@ func (w *workspace) applyReview() {
 			w.report(errChanged)
 			return
 		}
+		w.edits.typing = time.Time{}
 		w.code.SetValue(result)
+		w.edits.typing = time.Time{}
 		if r.conflict {
 			w.file = r.candidate
 		}

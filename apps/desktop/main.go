@@ -42,6 +42,7 @@ func welcome(m locales.Messages) string {
 }
 
 type workspace struct {
+	edits                             editHistory
 	missing                           *core.Signal[*missingLink]
 	ctx                               context.Context
 	recovery                          recoveryStore
@@ -148,18 +149,19 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 	})
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
-			if !w.recovery.closed && (w.pending || w.needsDraft()) {
+			if !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
 				e.Cancel()
 				w.closeWindow(win.Close)
 			}
 		})
 	}
 	cx.OnQuitRequest(func(q *core.QuitRequest) {
-		if !q.Forced() && !w.recovery.closed && (w.pending || w.needsDraft()) {
+		if !q.Forced() && !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
 			q.Cancel()
 			w.closeWindow(cx.Quit)
 		}
 	})
+	w.bindHistory()
 	for key, action := range w.shortcuts() {
 		w.bindShortcut(cx, key, action)
 	}
@@ -270,12 +272,16 @@ func (w *workspace) attach(m *manuscript) {
 		return
 	}
 	prev := m.State().Doc
+	depth := rich.UndoDepth(m.State())
 	w.stop = m.Subscribe(func(st *rich.State, _ []*rich.Transaction) {
 		w.inTable.Set(m.IsActive("table", nil))
 		bump(w.revision)
 		w.centerCaret()
 		if prev != st.Doc {
 			prev = st.Doc
+			nextDepth := rich.UndoDepth(st)
+			w.edits.record(m.value(), nextDepth > 0 && nextDepth == depth)
+			depth = nextDepth
 			bump(w.content)
 		}
 	})
@@ -283,6 +289,7 @@ func (w *workspace) attach(m *manuscript) {
 
 func (w *workspace) load(d document, sample bool) {
 	w.origin++
+	w.edits = editHistory{text: d.original}
 	w.review = nil
 	w.change.Set(nil)
 	w.missing.Set(nil)
@@ -306,6 +313,7 @@ func (w *workspace) load(d document, sample bool) {
 }
 
 func (w *workspace) toggleSource() {
+	w.edits.typing = time.Time{}
 	line := 0
 	if w.source.GetUntracked() {
 		if sels := w.code.Selections(); len(sels) > 0 {
@@ -322,6 +330,7 @@ func (w *workspace) toggleSource() {
 		w.rich.moveToLine(line)
 		w.source.Set(false)
 	} else {
+		w.rich.Dispatch(rich.CloseHistory(w.rich.State().Tr()))
 		w.raw = w.rich.value()
 		line = w.rich.sourceLine()
 		w.source.Set(true)

@@ -268,7 +268,7 @@ func (w *workspace) watchFile() {
 		}
 		again := func() { w.cx.AfterFunc(1200*time.Millisecond, tick) }
 		path, id := w.file.path, w.origin
-		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() {
+		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() != nil {
 			again()
 			return
 		}

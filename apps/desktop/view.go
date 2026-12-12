@@ -217,7 +217,7 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
 	if w.source.GetUntracked() {
 		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
-			OnChange: func(v string) { w.raw = v; bump(w.content) },
+			OnChange: w.sourceChanged,
 			Search:   func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	}
 	writingScroll.Provide(cx, true)

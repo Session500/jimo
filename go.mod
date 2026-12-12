@@ -8,6 +8,7 @@ require (
 	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261211.0.20261212084440-4b75aaa7fbba
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/text v0.44.0
+	rsc.io/pdf v0.1.1
 )
 
 require (
