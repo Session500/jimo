@@ -128,16 +128,43 @@ func TestSelectionReplace(t *testing.T) {
 }
 
 // Reproduce nsgo-dev/nsgo#4352 on both nsgotest hosts without using the clipboard.
-func TestSelectionTyping(t *testing.T) {
+func requireContinuousTyping(t *testing.T) {
+	t.Helper()
 	if os.Getenv("JIMO_TEST_TYPING") == "" {
 		t.Skip("set JIMO_TEST_TYPING=1 to check continuous replacement with this NSGo version")
 	}
+}
+
+func TestSelectionTyping(t *testing.T) {
+	requireContinuousTyping(t)
 	testSelectionReplace(t, "next", false)
 }
 
-func testSelectionReplace(t *testing.T, replacement string, compose bool) {
+func TestSelectionTypingAcrossParagraphs(t *testing.T) {
+	requireContinuousTyping(t)
+	const src = "first\n\nkeep old tail\n\nlast\n"
+	app, check := openSelectionFile(t, src, true)
+	app.Press("id:search")
+	app.Type("id:query", "old")
+	app.Press("id:next")
+	app.Press("id:close-search")
+	app.Key("right")
+	for range len("rst\n\nkeep old") {
+		app.Key("shift+left")
+	}
+	app.Key("mod+/")
+	app.WaitFor("id:writing", time.Second)
+	app.Type("role:textbox", "你好a")
+	const changed = "fi你好a tail\n\nlast\n"
+	check(changed)
+	app.Key("mod+z")
+	check(src)
+	app.Key("mod+shift+z")
+	check(changed)
+}
+
+func openSelectionFile(t *testing.T, src string, source bool) (*nsgotest.App, func(string)) {
 	t.Helper()
-	const src = "private\n\n[repeat](https://example.org/repeat) 中😀 **repeat** end\n"
 	path := filepath.Join(t.TempDir(), "repeat.md")
 	if err := os.WriteFile(path, []byte(src), 0600); err != nil {
 		t.Fatal(err)
@@ -146,7 +173,7 @@ func testSelectionReplace(t *testing.T, replacement string, compose bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	app := nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorRoot(cx, launchRequest{doc: &d}) }, nsgotest.Locale("en"), nsgotest.Size(1040, 720))
+	app := nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorRoot(cx, launchRequest{doc: &d, source: source}) }, nsgotest.Locale("en"), nsgotest.Size(1040, 720))
 	check := func(want string) {
 		t.Helper()
 		app.Key("mod+s")
@@ -155,6 +182,13 @@ func testSelectionReplace(t *testing.T, replacement string, compose bool) {
 			t.Fatalf("saved %q, want %q (%v)", b, want, err)
 		}
 	}
+	return app, check
+}
+
+func testSelectionReplace(t *testing.T, replacement string, compose bool) {
+	t.Helper()
+	const src = "private\n\n[repeat](https://example.org/repeat) 中😀 **repeat** end\n"
+	app, check := openSelectionFile(t, src, false)
 	app.Press("id:search")
 	app.Type("id:query", "repeat")
 	app.Press("id:next")
