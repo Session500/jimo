@@ -145,21 +145,26 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 		}
 	})
 	for key, action := range w.shortcuts() {
-		cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways}, action)
-		// Focus-local shortcuts take precedence over the editor's own keymap.
-		cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways, FocusWithin: &w.editorArea}, action)
+		w.bindShortcut(cx, key, action)
 	}
-	cx.OnKey("escape", func() {
-		if w.searching.GetUntracked() {
-			w.closeSearch()
-		} else if w.focus.GetUntracked() {
-			w.toggleFocus()
+	// Leave Escape to the active popup when there is no workspace mode to exit.
+	cx.Effect(func() {
+		if w.searching.Get() {
+			w.bindShortcut(cx, "escape", w.closeSearch)
+		} else if w.focus.Get() {
+			w.bindShortcut(cx, "escape", w.toggleFocus)
 		}
 	})
 	return core.Dynamic(func(cx *core.Scope) core.Node {
 		cx.Env().Language()
 		return core.Func(func(*core.Scope) core.Node { return w.view() })
 	})
+}
+
+func (w *workspace) bindShortcut(cx *core.Scope, key string, action func()) {
+	cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways}, action)
+	// Focus-local shortcuts take precedence over the editor's own keymap.
+	cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways, FocusWithin: &w.editorArea}, action)
 }
 
 func (w *workspace) shortcuts() map[string]func() {

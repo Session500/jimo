@@ -37,6 +37,20 @@ func divider() core.Node {
 }
 func space() core.Node { return core.View{Style: fill} }
 
+// A pointer-opened menu can leave keyboard focus in the rich editor, which
+// binds Escape itself. Give the open menu the first chance to dismiss.
+func (w *workspace) toolbarMenu(cx *core.Scope, menu ui.Menu) ui.Menu {
+	open := core.NewSignal(cx, false)
+	menu.Open = open.Get
+	menu.OnOpenChange = func(value bool, _ base.Reason) { open.Set(value) }
+	cx.Effect(func() {
+		if open.Get() {
+			w.bindShortcut(cx, "escape", func() { open.Set(false) })
+		}
+	})
+	return menu
+}
+
 func (w *workspace) view() core.Node {
 	return core.View{Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
 		core.Show{When: func() bool { return !w.focus.Get() }, Then: w.toolbar},
@@ -78,7 +92,7 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 		space(), core.Show{When: func() bool { return !w.source.Get() }, Then: w.formatBar}, space(),
 		core.Show{When: func() bool { return cx.Env().Window().Width >= 925 }, Then: func(*core.Scope) core.Node { return icon("pdf", m.ExportPdf(), "mod+p", lucide.FileDown, w.previewPDF) }},
 		icon("search", w.msg().Find(), "mod+f", lucide.Search, w.showSearch),
-		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.toggleFocus), menu,
+		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.toggleFocus), w.toolbarMenu(cx, menu),
 	}}
 }
 
@@ -109,7 +123,7 @@ func (w *workspace) formatBar(cx *core.Scope) core.Node {
 		command("toggleCodeBlock", w.msg().CodeBlock(), "codeBlock", lucide.SquareCode, nil),
 		core.Dynamic(func(cx *core.Scope) core.Node {
 			if w.inTable.Get() {
-				return w.tableMenu()
+				return w.toolbarMenu(cx, w.tableMenu())
 			}
 			return command("insertTable", w.msg().InsertTable(), "table", lucide.Table, rich.Attrs{"rows": 3, "cols": 3, "withHeaderRow": true})
 		}),
@@ -117,7 +131,7 @@ func (w *workspace) formatBar(cx *core.Scope) core.Node {
 	}}
 }
 
-func (w *workspace) tableMenu() core.Node {
+func (w *workspace) tableMenu() ui.Menu {
 	item := func(text, name string) core.Node {
 		return ui.MenuItem{Text: text, TestID: name, OnSelect: func() { w.rich.RunNamed(name, nil); w.rich.Focus() }}
 	}

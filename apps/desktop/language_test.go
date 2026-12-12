@@ -135,6 +135,29 @@ func TestBidiWorkspace(t *testing.T) {
 	}
 }
 
+func TestEscapeAfterLanguageChange(t *testing.T) {
+	app := nsgotest.Start(t, root, nsgotest.Locale("en"), nsgotest.Size(800, 480))
+	app.Press("id:language")
+	app.WaitFor("id:language-results", time.Second)
+	app.Type("id:language-results >> role:textbox", "ar")
+	app.Key("enter")
+	app.WaitForGone("id:language-results", time.Second)
+	app.WaitFor("id:section-0 >> text:"+locales.In("ar").WelcomeTitle(), time.Second)
+	app.Press("id:focus")
+	app.WaitFor("id:exit-focus", time.Second)
+	app.Key("mod+f")
+	app.WaitFor("id:query", time.Second)
+	app.Key("escape")
+	app.WaitForGone("id:query", time.Second)
+	app.WaitFor("id:exit-focus", time.Second)
+	app.Key("escape")
+	app.WaitForGone("id:exit-focus", time.Second)
+	app.Press("id:file-menu")
+	app.WaitFor("text:"+locales.In("ar").ExportPdf(), time.Second)
+	app.Key("escape")
+	app.WaitForGone("id:focus-from-menu", time.Second)
+}
+
 func TestEveryLanguage(t *testing.T) {
 	items := languageChoices("en", "")
 	for _, tag := range locales.Catalog.Languages() {

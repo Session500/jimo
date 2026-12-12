@@ -112,9 +112,8 @@ func TestLanguageSwitch(t *testing.T) {
 		if tag == "ar" || tag == "de" || tag == "hi" || tag == "th" || tag == "ja" {
 			captureTest(t, app, "language-"+tag)
 		}
-		app.Press("id:focus-from-menu")
-		app.WaitFor("id:exit-focus", time.Second)
-		app.Press("id:exit-focus")
+		app.Key("escape")
+		app.WaitForGone("id:focus-from-menu", time.Second)
 	}
 }
 
