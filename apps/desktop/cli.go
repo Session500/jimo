@@ -14,7 +14,7 @@ import (
 	"github.com/yuin/goldmark/text"
 )
 
-const version = "0.2.0"
+const version = "0.2.1"
 
 const usage = `即墨 Jimo · Markdown 编辑器
 
