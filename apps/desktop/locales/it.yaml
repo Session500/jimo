@@ -10,7 +10,7 @@ invalidLink: "Inserisci un indirizzo web, un link all'intestazione o un percorso
 saveChanges: "Salvare le modifiche a \"{name}\"?"
 lostChanges: "Le modifiche non salvate verranno perse."
 save: "Salva"
-discard: "Scarta"
+discard: "Non salvare"
 cancel: "Annulla"
 saved: "Salvato"
 chooseName: "Scegli un altro nome o usa Salva."

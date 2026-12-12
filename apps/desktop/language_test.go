@@ -155,6 +155,12 @@ func TestEveryLanguage(t *testing.T) {
 			if !strings.Contains(m.SaveChanges("notes.md"), "notes.md") {
 				t.Error("missing filename in save prompt")
 			}
+			if m.Discard() == m.Cancel() || m.Discard() == m.Save() || m.Save() == m.Cancel() {
+				t.Errorf("ambiguous save prompt: %q / %q / %q", m.Save(), m.Discard(), m.Cancel())
+			}
+			if m.PreviousPage() == m.NextPage() {
+				t.Errorf("ambiguous PDF page controls: %q", m.NextPage())
+			}
 			if got := desktop.In(tag).Copy(); got == "" {
 				t.Error("missing native Copy")
 			}
