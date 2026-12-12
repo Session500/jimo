@@ -100,6 +100,8 @@ func TestLanguageSwitch(t *testing.T) {
 			app.Press("id:lang-system")
 		}
 		app.WaitForGone("id:language-results", time.Second)
+		// OnClose applies the choice after the popup disappears. Wait for the new UI.
+		app.WaitFor("text:"+locales.In(tag).NoHeadings(), 2*time.Second)
 		app.WaitFor("id:rich-editor-content >> text:draft", 2*time.Second)
 		app.Press("id:file-menu")
 		app.WaitFor("text:"+locales.In(tag).ExportPdf(), time.Second)
