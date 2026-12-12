@@ -1,7 +1,8 @@
 package main
 
 import (
-	"errors"
+	"jimo/apps/desktop/locales"
+
 	"regexp"
 	"slices"
 	"strings"
@@ -12,25 +13,28 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
+	east "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 )
 
-var markdown = goldmark.New(goldmark.WithExtensions(extension.GFM))
+var markdown = goldmark.New(goldmark.WithExtensions(extension.GFM), goldmark.WithParserOptions(parser.WithInlineParsers(util.Prioritized(mathParser{}, 150))))
 
 type manuscript struct {
 	*rich.Session
 	base                   *rich.Node
 	source                 string
 	blocks                 map[*rich.Node]string
+	gaps                   []string
 	cached                 *rich.Node
 	serialized             string
 	baseLines, editedLines []int
 }
 
-var sourceOnly = errors.New("文档含有富文本模式无法保留的内容，已使用源码模式。")
+var sourceOnly = issue(locales.Messages.SourceOnly)
 
-func parse(source string, open func(string)) (*manuscript, error) {
+func parse(source string, open func(string), extra ...rich.Extension) (*manuscript, error) {
 	data := []byte(source)
 	ctx := parser.NewContext()
 	root := markdown.Parser().Parse(text.NewReader(data), parser.WithContext(ctx))
@@ -43,11 +47,15 @@ func parse(source string, open func(string)) (*manuscript, error) {
 		if !enter {
 			return ast.WalkContinue, nil
 		}
-		if n.Kind() == ast.KindHTMLBlock || n.Kind() == ast.KindRawHTML {
+		if n.Kind() == formulaKind || n.Kind() == ast.KindHTMLBlock || n.Kind() == ast.KindRawHTML {
 			return ast.WalkStop, sourceOnly
 		}
 		if n.Parent() == root {
 			pos := n.Pos()
+			// A GFM table can share its paragraph's start. The header owns the first table line.
+			if _, ok := n.(*east.Table); ok && n.FirstChild() != nil {
+				pos = n.FirstChild().Pos()
+			}
 			if pos < 0 || pos > len(data) {
 				return ast.WalkContinue, nil
 			}
@@ -78,7 +86,7 @@ func parse(source string, open func(string)) (*manuscript, error) {
 		return false
 	})
 	exts = append(exts, rich.TableKit(rich.TableOptions{}), rich.Extension{Name: "inlineImage", Nodes: []rich.NodeSpec{{Name: "inlineImage", Inline: true, Group: "inline", Atom: true, Attrs: []rich.AttrSpec{{Name: "src"}, {Name: "alt", HasDefault: true}, {Name: "title", HasDefault: true}}}}})
-	s, err := rich.NewSession(rich.SessionConfig{Extensions: exts, Markdown: source})
+	s, err := rich.NewSession(rich.SessionConfig{Extensions: append(exts, extra...), Markdown: source})
 	if err != nil {
 		return nil, err
 	}
@@ -86,11 +94,13 @@ func parse(source string, open func(string)) (*manuscript, error) {
 	// Only pair blocks when source positions and the editor's top-level nodes agree.
 	if len(starts) == m.base.ChildCount() {
 		starts = append(starts, len(source))
+		m.gaps = []string{source[:starts[0]]}
 		line := 0
 		for i, n := range m.base.Content.Content {
 			if starts[i] >= starts[i+1] {
 				clear(m.blocks)
 				m.baseLines = nil
+				m.gaps = nil
 				break
 			}
 			if i == 0 {
@@ -98,7 +108,9 @@ func parse(source string, open func(string)) (*manuscript, error) {
 			}
 			m.baseLines = append(m.baseLines, line)
 			line += strings.Count(source[starts[i]:starts[i+1]], "\n")
-			m.blocks[n] = strings.TrimRight(source[starts[i]:starts[i+1]], "\n")
+			block := source[starts[i]:starts[i+1]]
+			m.blocks[n] = strings.TrimRight(block, "\n")
+			m.gaps = append(m.gaps, block[len(m.blocks[n]):])
 		}
 	}
 	return m, nil
@@ -115,8 +127,20 @@ func (m *manuscript) value() string {
 	var b strings.Builder
 	m.editedLines = m.editedLines[:0]
 	line := 0
+	keepGaps := len(m.gaps) == doc.ChildCount()+1
+	if keepGaps {
+		for i, n := range doc.Content.Content {
+			if n.Type != m.base.Child(i).Type {
+				keepGaps = false
+				break
+			}
+		}
+	}
 	for i, n := range doc.Content.Content {
-		if i > 0 {
+		if keepGaps {
+			b.WriteString(m.gaps[i])
+			line += strings.Count(m.gaps[i], "\n")
+		} else if i > 0 {
 			b.WriteString("\n\n")
 			line += 2
 		}
@@ -126,13 +150,15 @@ func (m *manuscript) value() string {
 			raw, ok = m.blocks[m.base.Child(i)]
 		}
 		if !ok {
-			raw = strings.TrimSuffix(rich.WriteMarkdown(doc.Copy(rich.FragmentFrom(n))), "\n")
+			raw = writeBlock(doc, n)
 		}
 		b.WriteString(raw)
 		line += strings.Count(raw, "\n")
 	}
 	result := strings.TrimRight(b.String(), "\n")
-	if result != "" && (m.source == "" || strings.HasSuffix(m.source, "\n")) {
+	if keepGaps {
+		result += m.gaps[doc.ChildCount()]
+	} else if result != "" && (m.source == "" || strings.HasSuffix(m.source, "\n")) {
 		result += "\n"
 	}
 	m.cached, m.serialized = doc, result
@@ -209,7 +235,7 @@ func outline(doc *rich.Node) []heading {
 		if n.Type.Name == "heading" {
 			label := strings.TrimSpace(n.TextContent())
 			if label == "" {
-				label = "无标题"
+				label = "—"
 			}
 			items = append(items, heading{label, int(n.AttrNum("level")), pos + 1})
 		}

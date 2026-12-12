@@ -1,7 +1,11 @@
 package main
 
 import (
+	"bytes"
+	"fmt"
+	"jimo/apps/desktop/locales"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -21,24 +25,136 @@ func (w *workspace) pickImage() {
 			return
 		}
 		if len(files) > 0 {
-			w.addImage(files[0].Path)
+			w.addImages([]string{files[0].Path})
 		}
 	})
 }
 
-func (w *workspace) addImage(path string) {
-	if w.source.GetUntracked() || path == "" {
+func imageLink(path string) string {
+	src := (&url.URL{Path: filepath.ToSlash(path)}).String()
+	return strings.NewReplacer("(", "%28", ")", "%29").Replace(src)
+}
+
+func (w *workspace) dropFiles(uris []string) {
+	if w.pending {
 		return
 	}
-	if w.file.path != "" {
-		if rel, err := filepath.Rel(filepath.Dir(w.file.path), path); err == nil {
-			path = rel
+	var paths []string
+	for _, uri := range uris {
+		u, err := url.Parse(uri)
+		if err != nil || u.Scheme != "file" || (u.Host != "" && u.Host != "localhost") || !filepath.IsAbs(u.Path) {
+			w.message(w.msg().InvalidLink())
+			return
+		}
+		switch strings.ToLower(filepath.Ext(u.Path)) {
+		case ".markdown", ".md", ".txt", ".mdown":
+			if len(uris) != 1 {
+				w.message(w.msg().UtfOnly())
+				return
+			}
+			w.guard(func() { w.open(u.Path) })
+			return
+		case ".png", ".jpg", ".jpeg", ".gif":
+			paths = append(paths, u.Path)
+		default:
+			w.message(w.msg().LocalImage())
+			return
 		}
 	}
-	src := (&url.URL{Path: filepath.ToSlash(path)}).String()
-	src = strings.NewReplacer("(", "%28", ")", "%29").Replace(src)
-	w.rich.RunNamed("setImage", rich.Attrs{"src": src, "alt": "图片"})
-	w.rich.Focus()
+	w.addImages(paths)
+}
+
+// Exclusive creation prevents a dropped filename overwriting an existing
+// attachment, original manuscript, or symlink. Reuse an identical image.
+func copyImage(file, name string, data []byte) (string, error) {
+	dir := filepath.Dir(file)
+	name = filepath.Base(name)
+	ext := filepath.Ext(name)
+	for i := 1; i <= 1000; i++ {
+		candidate := name
+		if i > 1 {
+			candidate = fmt.Sprintf("%s-%d%s", strings.TrimSuffix(name, ext), i, ext)
+		}
+		dst := filepath.Join(dir, candidate)
+		f, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if os.IsExist(err) {
+			if old, err := readImage(file, imageLink(candidate)); err == nil && bytes.Equal(old, data) {
+				return candidate, nil
+			}
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		_, err = f.Write(data)
+		closeErr := f.Close()
+		if err == nil {
+			err = closeErr
+		}
+		if err != nil {
+			os.Remove(dst)
+			return "", err
+		}
+		return candidate, nil
+	}
+	return "", os.ErrExist
+}
+
+func (w *workspace) addImages(paths []string) {
+	if w.pending || len(paths) == 0 {
+		return
+	}
+	if w.file.path == "" {
+		w.write(true, func() { w.addImages(paths) })
+		return
+	}
+	path, err := filepath.EvalSymlinks(paths[0])
+	if err != nil {
+		w.report(err)
+		return
+	}
+	name := filepath.Base(path)
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".png", ".jpg", ".jpeg", ".gif":
+	default:
+		w.report(issue(locales.Messages.LocalImage))
+		return
+	}
+	data, err := readImage(path, imageLink(name))
+	if err != nil {
+		w.report(err)
+		return
+	}
+	insert := func(rel string) {
+		src := imageLink(rel)
+		if w.source.GetUntracked() {
+			w.code.Insert("![" + w.msg().Image() + "](" + src + ")")
+		} else {
+			w.rich.RunNamed("setImage", rich.Attrs{"src": src, "alt": w.msg().Image()})
+		}
+		w.focusEditor()
+		if len(paths) > 1 {
+			w.cx.Post(func() { w.addImages(paths[1:]) })
+		}
+	}
+	if rel, err := filepath.Rel(filepath.Dir(w.file.path), path); err == nil && filepath.IsLocal(rel) {
+		insert(rel)
+		return
+	}
+	w.pending = true
+	m := w.msg()
+	w.cx.ShowAlert(core.AlertConfig{Title: m.CopyImage(), Message: name, Actions: []core.AlertAction{{Label: m.Copy()}, {Label: m.Cancel(), Role: core.AlertCancel}}}, func(choice int) {
+		w.pending = false
+		if choice != 0 {
+			return
+		}
+		rel, err := copyImage(w.file.path, name, data)
+		if err != nil {
+			w.report(err)
+			return
+		}
+		insert(rel)
+	})
 }
 
 func imageURI(file, src string) string {

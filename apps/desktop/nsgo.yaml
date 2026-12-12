@@ -10,6 +10,12 @@ build:
   output: dist
   targets: [macos_arm64]
 
+licenses:
+  notices:
+    - {name: KaTeX, license: MIT, source: https://github.com/KaTeX/KaTeX, path: assets/renderer/katex.LICENSE}
+    - {name: Mermaid, license: MIT, source: https://github.com/mermaid-js/mermaid, path: assets/renderer/mermaid.LICENSE}
+    - {path: assets/renderer/mermaid.NOTICES}
+
 file_types:
   - name: Markdown
     id: net.daringfireball.markdown

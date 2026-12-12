@@ -1,0 +1,58 @@
+# Jimo desktop
+
+Open the language picker in the status bar to follow the system or save a preference. Search using a language’s own name, its name in the current UI or English, or a language code such as `ar`, `pt-BR` or `zh-TW`. Arrow keys move through results and Return applies a choice. Escape clears a search or closes the picker. Changing languages updates the untouched welcome document and leaves your own text intact.
+
+The picker lists the [bundled languages](locales/) automatically. Arabic, Hebrew, Persian and Urdu use a mirrored interface. Paragraphs follow their own writing direction. Source and code blocks stay left to right. HTML and PDF export infer direction from the content of each block, independently of the UI language. Language hints for font selection are heuristic, especially for scripts shared by multiple languages.
+
+The new translations are machine-assisted. Corrections from native speakers are welcome. The app uses static resources and needs no translation service.
+
+## Read and review
+
+- Use the outline to jump between headings. Command-click a heading link or a relative Markdown link and press ⌘[ to return. ⌘⇧R opens a read-only view with internal links. ⌘⌥T toggles typewriter scrolling.
+- Press ⌘⇧E to collect a selection, paragraph, fenced code block or table row with its header. Add notes, order the excerpts and review the actual Markdown before copying it or saving a separate file. Marking a note resolved keeps the excerpt and omits that note from the handoff.
+- In the file menu, choose **Compare** to review a second file or text from the clipboard. Tick individual changes on the right, then choose **Apply**. Unchecked text stays as it is in the current draft. Jimo applies the selection as one undoable edit in the source editor. Use ⌘Z there to undo. Changing editor modes starts a new source editing session. Save explicitly with ⌘S.
+- After an automatic reload, the right side contains the previous version. Tick a change to bring it back. If you have edits, the right side contains the incoming file. You can inspect either side against the shared previous version. Jimo rechecks both files before applying, and checks disk contents again before saving. Use **Save As** to retain both versions.
+- Drop a local Markdown file into the editor to open it. Save a new document before attaching images. For a PNG, JPEG or GIF outside its folder Jimo asks before copying it beside the document. It reuses identical images and chooses a new name on collision. Undoing an insertion leaves the copied image on disk.
+
+## Local recovery
+
+The desktop app keeps up to eight recent paths. After a short pause in editing, Jimo writes one private JSON checkpoint per window under `Drafts` in the app data directory. The checkpoint can include the draft, source paths, annotations and a proposed revision. These files are local plaintext. Normal saves clear checkpoints once there is no outstanding work. Closing with pending notes or a comparison gives a choice to keep a snapshot or discard it.
+
+Use **Recent files → Recover a copy** after an interruption. Recovery opens an unsaved copy, never writes to the original and keeps any clips already in the window. If the app stops before the next checkpoint, recent keystrokes may be lost. CLI-only exports do not create checkpoints.
+
+## PDF and technical documents
+
+Press ⌘P to preview the actual PDF with PDFKit on macOS. The default is A4 with the Jimo margins. Choose A5 or Letter, uniform margins and optional page numbers. Successful changes are remembered. The saved file uses the previewed bytes, with fresh checks of the source, disk and images. For a missing heading, jump to the source or choose a replacement for a simple inline link and review that edit.
+
+PDF export requires local Chrome or Chromium. Set `JIMO_CHROME` to its executable if discovery fails. The exporter embeds [Open Sans](assets/fonts/OFL.txt) and uses system fallback fonts. Browser and font versions affect pagination. Keep images within the document folder or its subdirectories. The exporter rejects remote images, raw HTML, unsupported destinations and broken anchors. It measures tables, images and math at the selected printable width. Check pagination and font coverage visually in the preview.
+
+Reading view, PDF and HTML support Markdown footnotes, `$…$`, `$$…$$` and fenced `math`, `tex`, `latex` and `mermaid` blocks. Inline TeX and reference definitions open in source mode to preserve the original. Math and diagrams also need local Chrome or Chromium. The bundled [KaTeX](assets/renderer/katex.LICENSE) and [Mermaid](assets/renderer/mermaid.LICENSE) scripts run in a temporary profile with network access restricted. The resulting math is MathML and diagrams are static SVG images. Diagram configuration and click directives are unsupported. See the [third-party notices](assets/renderer/mermaid.NOTICES). To rebuild the compressed assets, run `go generate .` in this directory with npm installed. The update script checks the pinned package hashes before extracting them.
+
+## Command line
+
+From this directory, run `go run . --help` for all commands. Help and human-readable statistics follow `LC_ALL`, `LC_MESSAGES` and `LANG` in that order. JSON field names are stable.
+
+```sh
+go run . export notes.md -o notes.pdf
+go run . export notes.md -o pocket.pdf --paper A5 --margin-mm 15 --page-numbers
+printf '# Hello\n' | go run . export - --pdf > hello.pdf
+LC_ALL=fr_CA.UTF-8 go run . --help
+```
+
+## Contributing translations
+
+Edit the YAML files in `locales/`. Use `en.yaml` as the source for application keys and keep parameter names, Markdown, keyboard shortcuts and CLI flags intact. Set `languageName` to the language’s own name. For languages missing in the pinned NSGo version, the package sections in each YAML file also translate shared controls. Check for newly supplied translations when upgrading NSGo.
+
+Run these commands from `apps/desktop` with the NSGo CLI matching the repository’s `go.mod`. Commit the generated `locales/catalog_gen.go` alongside the YAML files.
+
+```sh
+nsgo i18n
+go test ./...
+go vet ./...
+```
+
+On macOS with Chrome or Chromium installed, run `JIMO_TEST_PDF=1 go test -count=1 ./...` to include PDF export. To test native language selection, a mixed Arabic/English draft and switching between rendered and source views, run
+
+```sh
+nsgo test -target macos -timeout 6m -run '^Test(LanguageSwitch|LanguagePicker|SavedLanguage|BidiWorkspace|EscapeAfterLanguageChange)$'
+```

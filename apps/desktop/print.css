@@ -1,0 +1,42 @@
+* { box-sizing: border-box; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+html { font-size: 9.09pt; }
+body {
+  margin: 0; padding: 1rem 0 0;
+  color: #333; font: 1rem/1.6 "Open Sans", var(--cjk, "PingFang SC"), sans-serif;
+  overflow-wrap: anywhere; orphans: 1; widows: 1;
+}
+p, pre, blockquote, table, ol, ul { margin: 1rem 0; }
+h1, h2, h3, h4, h5, h6 {
+  margin: 1rem 0; line-height: 1.25; font-weight: 700;
+  break-after: avoid; break-inside: avoid;
+}
+body > :first-child { margin-top: 0; }
+h1, h2 { border-bottom: 0.6pt solid #eee; }
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5, h6 { font-size: 1rem; }
+h6 { color: #777; }
+ul, ol { padding-inline-start: 3rem; }
+li { padding-inline-start: .05rem; margin: .45rem 0; }
+li > ul, li > ol, li > p { margin: 0; }
+li > pre:last-child { margin-bottom: 1.15rem; }
+a { color: #4183c4; text-decoration: underline; }
+blockquote { margin-inline-start: 0; padding-inline-start: 1rem; color: #777; border-inline-start: .25rem solid #ddd; }
+hr { border: none; height: .2rem; background: #eee; margin: 1.5rem 0; }
+img { max-width: 100%; max-height: min(720pt, 95vh); }
+table { width: 100%; border-collapse: collapse; break-inside: avoid; overflow-wrap: break-word; }
+table.wide { table-layout: fixed; overflow-wrap: anywhere; }
+td, th { padding: .43rem .9rem; border: .6pt solid #ddd; text-align: inherit; }
+tr, img { break-inside: avoid; }
+thead { display: table-header-group; }
+thead, tbody tr:nth-child(even) { background: #f8f8f8; }
+:lang(ja) { --cjk: "Hiragino Sans"; }
+:lang(ko) { --cjk: "Apple SD Gothic Neo"; }
+pre, code { direction: ltr; unicode-bidi: isolate; text-align: left; font-family: Courier, var(--cjk, "PingFang SC"), monospace; background: #f8f8f8; border: .6pt solid #e7eaed; border-radius: 2pt; }
+/* Integer CSS pixels keep PDFKit from moving underscores to separate lines. */
+code { font-size: 11px; padding: 0 .15em; }
+pre { font-size: 11px; line-height: 12.66pt; padding: .58rem .9rem; white-space: pre-wrap; tab-size: 4; }
+pre code { font: inherit; background: none; padding: 0; border: none; }
+pre.compact { widows: 6; orphans: 5; }

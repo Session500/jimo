@@ -1,14 +1,18 @@
 package main
 
 import (
+	"jimo/apps/desktop/locales"
+
 	"bytes"
-	"errors"
+	"context"
 	"fmt"
 	"html"
 	"os"
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/yuin/goldmark/text"
 )
 
 type document struct {
@@ -36,7 +40,7 @@ func readDocument(path string) (document, error) {
 
 func decodeDocument(name string, data []byte) (document, error) {
 	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
-		return document{}, errors.New("请选择 UTF-8 编码的文本文件")
+		return document{}, issue(locales.Messages.UtfOnly)
 	}
 	raw := string(data)
 	d := document{path: name, disk: data, bom: strings.HasPrefix(raw, "\ufeff"), crlf: strings.Contains(raw, "\r\n")}
@@ -57,7 +61,7 @@ func (d document) encode(source string) []byte {
 	return []byte(source)
 }
 
-var errChanged = errors.New("磁盘上的文件已更改。请另存为新文件，避免覆盖外部修改。")
+var errChanged = issue(locales.Messages.Changed)
 
 func (d *document) save(source string) error {
 	data := d.encode(source)
@@ -105,12 +109,17 @@ func (d document) replace(data []byte) error {
 	return nil
 }
 
+var htmlPublisher = publication()
+
 func exportHTML(title, source string) ([]byte, error) {
+	data := []byte(source)
+	root := htmlPublisher.Parser().Parse(text.NewReader(data))
+	lang := prepareTypography(root, data)
 	var b bytes.Buffer
-	fmt.Fprintf(&b, `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>body{max-width:46rem;margin:4rem auto;padding:0 2rem;font:17px/1.7 system-ui;color:#37352f;overflow-wrap:anywhere}pre,code{background:#f6f5f4;border-radius:6px}pre{padding:1em;overflow:auto}blockquote{margin-left:0;padding-left:1em;border-left:3px solid #c8c4be}table{border-collapse:collapse}td,th{border:1px solid #e5e3df;padding:.4em .8em}img{max-width:100%%}a{color:#0075de}</style><body>`, html.EscapeString(title))
-	if err := markdown.Convert([]byte(source), &b); err != nil {
+	fmt.Fprintf(&b, `<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>body{max-width:46rem;margin:4rem auto;padding:0 2rem;font:17px/1.7 system-ui;color:#37352f;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate;text-align:left;background:#f6f5f4;border-radius:6px}pre{padding:1em;overflow:auto}blockquote{margin-inline-start:0;padding-inline-start:1em;border-inline-start:3px solid #c8c4be}table{border-collapse:collapse}td,th{border:1px solid #e5e3df;padding:.4em .8em}img{max-width:100%%}a{color:#0075de}%s</style><body>`, lang, html.EscapeString(title), typesetStyles)
+	if err := htmlPublisher.Renderer().Render(&b, data, root); err != nil {
 		return nil, err
 	}
 	b.WriteString("</body></html>")
-	return b.Bytes(), nil
+	return typeset(context.Background(), b.Bytes())
 }

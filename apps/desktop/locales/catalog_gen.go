@@ -3,19 +3,12161 @@
 package locales
 
 import (
+	baselocales "github.com/nsgo-dev/nsgo/base/locales"
+	textviewlocales "github.com/nsgo-dev/nsgo/base/textview/locales"
 	"github.com/nsgo-dev/nsgo/core"
+	desktoplocales "github.com/nsgo-dev/nsgo/desktop/locales"
 	"github.com/nsgo-dev/nsgo/i18n"
+	mobilelocales "github.com/nsgo-dev/nsgo/mobile/locales"
+	updaterlocales "github.com/nsgo-dev/nsgo/updater/locales"
+	"maps"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // Source is the language the messages are written in.
 const Source = "en"
 
-// Catalog holds the messages' languages: en, the source, zh-Hans, zh-Hant, and those other packages supply.
-var Catalog = i18n.NewCatalog("en", "zh-Hans", "zh-Hant")
+// Catalog holds the messages' languages: en, the source, ar, bg, bn, ca, cs, da, de, el, es, et, fa, fi, fil, fr, gu, he, hi, hr, hu, id, it, ja, ko, lt, lv, ml, mr, ms, nb, ne, nl, pl, pt-BR, ro, ru, sk, sl, sr, sv, sw, ta, te, th, tr, uk, ur, vi, zh-Hans, zh-Hant, and those other packages supply.
+var Catalog = i18n.NewCatalog("en", "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "es", "et", "fa", "fi", "fil", "fr", "gu", "he", "hi", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "ml", "mr", "ms", "nb", "ne", "nl", "pl", "pt-BR", "ro", "ru", "sk", "sl", "sr", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "vi", "zh-Hans", "zh-Hant")
 
 // The catalog's languages are the app's: those it shows.
 func init() {
 	i18n.SetApp(Catalog)
+}
+
+// The messages this package supplies to others.
+func init() {
+	baselocales.Supply("ar", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "توسيع الكل",
+			"diffStage":                 "مرحلة",
+			"diffDiscardChanges":        "تجاهل التغييرات…",
+			"collapseMerge":             "تقلص الدمج",
+			"expandMerge":               "توسيع الدمج",
+			"colorHue":                  "اللون",
+			"colorAlpha":                "الشفافية",
+			"colorSaturationBrightness": "الاشباع والسطوع",
+			"colorHex":                  "لون عشري",
+			"colorEyeDropper":           "اختر لونًا من الشاشة",
+			"colorFormat":               "تنسيق اللون",
+			"colorCopy":                 "نسخ اللون",
+			"colorRed":                  "أحمر",
+			"colorGreen":                "أخضر",
+			"colorBlue":                 "أزرق",
+			"colorHueDegrees":           "درجات اللون",
+			"colorSaturationPercent":    "نسبة الإشباع",
+			"colorBrightnessPercent":    "نسبة السطوع",
+			"colorLightnessPercent":     "نسبة الإضاءة",
+			"colorOpacityPercent":       "نسبة الشفافية",
+			"calendarPrevious":          "الشهر السابق",
+			"calendarNext":              "الشهر التالي",
+			"listClear":                 "مسح",
+			"listNothingFound":          "لا توجد نتائج",
+			"listSearch":                "بحث",
+			"commandSearch":             "بحث أوامر",
+			"commandSearchPlaceholder":  "بحث أوامر…",
+			"commandNoMatches":          "لا توجد أوامر مطابقة",
+			"commandLoading":            "جاري التحميل…",
+			"commandList":               "الأوامر",
+			"breadcrumbsMore":           "أكثر",
+			"emojiPicker":               "مختار الرموز التعبيرية",
+			"emojiSearch":               "بحث رموز تعبيرية",
+			"emojiSearchPlaceholder":    "بحث رموز تعبيرية…",
+			"emojiNoMatches":            "لا توجد رموز تعبيرية مطابقة",
+			"emojiCategories":           "فئات الرموز التعبيرية",
+			"emojiSkinTone":             "لون البشرة",
+			"emojiSkinToneDefault":      "لون البشرة الافتراضي",
+			"emojiSkinToneLight":        "لون البشرة فاتح",
+			"emojiSkinToneMediumLight":  "لون البشرة فاتح متوسط",
+			"emojiSkinToneMedium":       "لون البشرة متوسط",
+			"emojiSkinToneMediumDark":   "لون البشرة داكن متوسط",
+			"emojiSkinToneDark":         "لون البشرة الداكن",
+			"emojiCategoryRecent":       "مستخدم حديثًا",
+			"emojiCategorySmileys":      "إيموجي و مشاعر",
+			"emojiCategoryPeople":       "أشخاص وجسم",
+			"emojiCategoryAnimals":      "حيوانات وطبيعة",
+			"emojiCategoryFood":         "طعام ومشروبات",
+			"emojiCategoryTravel":       "رحلات وأماكن",
+			"emojiCategoryActivities":   "أنشطة",
+			"emojiCategoryObjects":      "أشياء",
+			"emojiCategorySymbols":      "رموز",
+			"emojiCategoryFlags":        "أعلام",
+		},
+		SortBy: func(column string) string {
+			return "فرز حسب " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "السطور غير المتغيرة: " + i18n.FormatNumber("ar", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ar"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ar"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ar"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ar"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ar"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "العقد: " + i18n.FormatNumber("ar", float64(nodes)) + "، الحواف: " + i18n.FormatNumber("ar", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return "قيمة " + value + " من " + i18n.FormatNumber("ar", float64(max_)) + " نجوم"
+		},
+		ListResults: func(n int) string {
+			return "النتائج: " + i18n.FormatNumber("ar", float64(n))
+		},
+	})
+	baselocales.Supply("bg", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Разшири всички",
+			"diffStage":                 "Етап",
+			"diffDiscardChanges":        "Премахване на промените…",
+			"collapseMerge":             "Свиван на съчетаване",
+			"expandMerge":               "Разширяване на съчетаване",
+			"colorHue":                  "Тон",
+			"colorAlpha":                "Прозрачност",
+			"colorSaturationBrightness": "Ситеност и яркост",
+			"colorHex":                  "Хексов цвят",
+			"colorEyeDropper":           "Изберете цвят от екрана",
+			"colorFormat":               "Формат на цвят",
+			"colorCopy":                 "Копиране на цвят",
+			"colorRed":                  "Червен",
+			"colorGreen":                "Зелен",
+			"colorBlue":                 "Син",
+			"colorHueDegrees":           "Тон в градуси",
+			"colorSaturationPercent":    "Ситеност в проценти",
+			"colorBrightnessPercent":    "Яркост в проценти",
+			"colorLightnessPercent":     "Лайтнес в проценти",
+			"colorOpacityPercent":       "Прозрачност в проценти",
+			"calendarPrevious":          "Предишен месец",
+			"calendarNext":              "Следващ месец",
+			"listClear":                 "Изчистване",
+			"listNothingFound":          "Няма резултати",
+			"listSearch":                "Търсене",
+			"commandSearch":             "Търсене на команди",
+			"commandSearchPlaceholder":  "Търсене на команди…",
+			"commandNoMatches":          "Няма съвпадащи команди",
+			"commandLoading":            "Зареждане…",
+			"commandList":               "Команди",
+			"breadcrumbsMore":           "По-далеч",
+			"emojiPicker":               "Изборник на емоти",
+			"emojiSearch":               "Търсене на емоти",
+			"emojiSearchPlaceholder":    "Търсене на емоти…",
+			"emojiNoMatches":            "Няма съвпадащи емоти",
+			"emojiCategories":           "Категории на емоти",
+			"emojiSkinTone":             "Тон на кожата",
+			"emojiSkinToneDefault":      "Стандартен тон на кожата",
+			"emojiSkinToneLight":        "Лайт тон на кожата",
+			"emojiSkinToneMediumLight":  "Средно-светъл тон на кожата",
+			"emojiSkinToneMedium":       "Среден тон на кожата",
+			"emojiSkinToneMediumDark":   "Средно-тъмен тон на кожата",
+			"emojiSkinToneDark":         "Тъмна кожа",
+			"emojiCategoryRecent":       "Най-скоро използвани",
+			"emojiCategorySmileys":      "Смайли и емоции",
+			"emojiCategoryPeople":       "Люди и тяло",
+			"emojiCategoryAnimals":      "Животни и природа",
+			"emojiCategoryFood":         "Храна и напитки",
+			"emojiCategoryTravel":       "Пътешествия и места",
+			"emojiCategoryActivities":   "Дейности",
+			"emojiCategoryObjects":      "Обекти",
+			"emojiCategorySymbols":      "Символи",
+			"emojiCategoryFlags":        "Флаги",
+		},
+		SortBy: func(column string) string {
+			return "Сортиране по " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Непроменени редове: " + i18n.FormatNumber("bg", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bg"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bg"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bg"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bg"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bg"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Узлови: " + i18n.FormatNumber("bg", float64(nodes)) + ", ребра: " + i18n.FormatNumber("bg", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " от " + i18n.FormatNumber("bg", float64(max_)) + " звезди"
+		},
+		ListResults: func(n int) string {
+			return "Резултати: " + i18n.FormatNumber("bg", float64(n))
+		},
+	})
+	baselocales.Supply("bn", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "সব প্রসারিত করুন",
+			"diffStage":                 "পর্ব",
+			"diffDiscardChanges":        "পরিবর্তন বাদ দিন…",
+			"collapseMerge":             "মেজ্জিং সংকুচিত করুন",
+			"expandMerge":               "মেজ্জিং প্রসারিত করুন",
+			"colorHue":                  "হুই",
+			"colorAlpha":                "অপ্যাসিটি",
+			"colorSaturationBrightness": "স্যাচুরেশন এবং ব্রাইটনেস",
+			"colorHex":                  "হেক্স কালার",
+			"colorEyeDropper":           "স্ক্রিন থেকে কালার নির্বাচন করুন",
+			"colorFormat":               "কালার ফরম্যাট",
+			"colorCopy":                 "কপি কালার",
+			"colorRed":                  "লাল",
+			"colorGreen":                "হরি",
+			"colorBlue":                 "নীল",
+			"colorHueDegrees":           "হুই ডিগ্রি",
+			"colorSaturationPercent":    "স্যাচুরেশন শতাংশ",
+			"colorBrightnessPercent":    "ব্রাইটনেস শতাংশ",
+			"colorLightnessPercent":     "লাইটনেস শতাংশ",
+			"colorOpacityPercent":       "অপ্যাসিটি শতাংশ",
+			"calendarPrevious":          "আগামী মাস",
+			"calendarNext":              "পরবর্তী মাস",
+			"listClear":                 "পরিষ্কার",
+			"listNothingFound":          "কিছু পাওয়া যায়নি",
+			"listSearch":                "অনুসন্ধান",
+			"commandSearch":             "কমান্ড অনুসন্ধান",
+			"commandSearchPlaceholder":  "কমান্ড অনুসন্ধান…",
+			"commandNoMatches":          "কোনো মিলিত কমান্ড নেই",
+			"commandLoading":            "লোড হচ্ছে…",
+			"commandList":               "কমান্ড",
+			"breadcrumbsMore":           "আরও",
+			"emojiPicker":               "ইমোজি পিকার",
+			"emojiSearch":               "ইমোজি অনুসন্ধান",
+			"emojiSearchPlaceholder":    "ইমোজি অনুসন্ধান…",
+			"emojiNoMatches":            "কোনো মিলিত ইমোজি নেই",
+			"emojiCategories":           "ইমোজি ক্যাটাগরি",
+			"emojiSkinTone":             "স্কিন টোন",
+			"emojiSkinToneDefault":      "ডিফল্ট স্কিন টোন",
+			"emojiSkinToneLight":        "হালকা স্কিন টোন",
+			"emojiSkinToneMediumLight":  "মধ্যম-হালকা স্কিন টোন",
+			"emojiSkinToneMedium":       "মধ্যম স্কিন টোন",
+			"emojiSkinToneMediumDark":   "মধ্যম-গাঢ় স্কিন টোন",
+			"emojiSkinToneDark":         "গাঢ় ত্বকের রঙ",
+			"emojiCategoryRecent":       "সম্প্রতি ব্যবহৃত",
+			"emojiCategorySmileys":      "মুখভাব ও অনুভূতি",
+			"emojiCategoryPeople":       "মানুষ ও শরীর",
+			"emojiCategoryAnimals":      "প্রাণী ও প্রকৃতি",
+			"emojiCategoryFood":         "খাবার ও পানীয়",
+			"emojiCategoryTravel":       "ভ্রমণ ও স্থান",
+			"emojiCategoryActivities":   "কর্মসূচি",
+			"emojiCategoryObjects":      "বস্তু",
+			"emojiCategorySymbols":      "সিগ্ন্যাল",
+			"emojiCategoryFlags":        "পতাকা",
+		},
+		SortBy: func(column string) string {
+			return column + " অনুযায়ী সাজানো"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "পরিবর্তনশীল লাইন: " + i18n.FormatNumber("bn", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bn"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bn"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bn"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bn"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("bn"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "নোড: " + i18n.FormatNumber("bn", float64(nodes)) + ", এজ: " + i18n.FormatNumber("bn", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + "টি " + i18n.FormatNumber("bn", float64(max_)) + " তারার মধ্যে"
+		},
+		ListResults: func(n int) string {
+			return "ফলাফল: " + i18n.FormatNumber("bn", float64(n))
+		},
+	})
+	baselocales.Supply("ca", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Expandeix tot",
+			"diffStage":                 "Etapa",
+			"diffDiscardChanges":        "Descartar canvis…",
+			"collapseMerge":             "Rebaixar fusió",
+			"expandMerge":               "Expandre fusió",
+			"colorHue":                  "Mata",
+			"colorAlpha":                "Opacitat",
+			"colorSaturationBrightness": "Saturació i brillantor",
+			"colorHex":                  "Color hexadecimal",
+			"colorEyeDropper":           "Tria un color de la pantalla",
+			"colorFormat":               "Format de color",
+			"colorCopy":                 "Copiar color",
+			"colorRed":                  "Vermell",
+			"colorGreen":                "Verd",
+			"colorBlue":                 "Blau",
+			"colorHueDegrees":           "Graus de mata",
+			"colorSaturationPercent":    "Percentatge de saturació",
+			"colorBrightnessPercent":    "Percentatge de brillantor",
+			"colorLightnessPercent":     "Percentatge de lluminositat",
+			"colorOpacityPercent":       "Percentatge d'opacitat",
+			"calendarPrevious":          "Mes anterior",
+			"calendarNext":              "Pròxim mes",
+			"listClear":                 "Netejar",
+			"listNothingFound":          "No s’ha trobat res",
+			"listSearch":                "Cercar",
+			"commandSearch":             "Cercar comandes",
+			"commandSearchPlaceholder":  "Cercar comandes…",
+			"commandNoMatches":          "Cap comanda coincident",
+			"commandLoading":            "Carregant…",
+			"commandList":               "Comandes",
+			"breadcrumbsMore":           "Més",
+			"emojiPicker":               "Selector d'emojis",
+			"emojiSearch":               "Cercar emoji",
+			"emojiSearchPlaceholder":    "Cercar emoji…",
+			"emojiNoMatches":            "Cap emoji coincident",
+			"emojiCategories":           "Categories d'emojis",
+			"emojiSkinTone":             "Toque de pell",
+			"emojiSkinToneDefault":      "Toque de pell per defecte",
+			"emojiSkinToneLight":        "Toque de pell clar",
+			"emojiSkinToneMediumLight":  "Toque de pell mitjà-clar",
+			"emojiSkinToneMedium":       "Toque de pell mitjà",
+			"emojiSkinToneMediumDark":   "Toque de pell mitjà-fosc",
+			"emojiSkinToneDark":         "Toque de pell negre",
+			"emojiCategoryRecent":       "Utilitzat recentment",
+			"emojiCategorySmileys":      "Emoticons i emocions",
+			"emojiCategoryPeople":       "Persones i cos",
+			"emojiCategoryAnimals":      "Animals i naturalesa",
+			"emojiCategoryFood":         "Aliment i beguda",
+			"emojiCategoryTravel":       "Viatge i llocs",
+			"emojiCategoryActivities":   "Activitats",
+			"emojiCategoryObjects":      "Objectes",
+			"emojiCategorySymbols":      "Símbols",
+			"emojiCategoryFlags":        "Banderes",
+		},
+		SortBy: func(column string) string {
+			return "Ordena per " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Línies sense canvis: " + i18n.FormatNumber("ca", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ca"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ca"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ca"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ca"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ca"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Nodos: " + i18n.FormatNumber("ca", float64(nodes)) + ", vores: " + i18n.FormatNumber("ca", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " de " + i18n.FormatNumber("ca", float64(max_)) + " estrelles"
+		},
+		ListResults: func(n int) string {
+			return "Resultats: " + i18n.FormatNumber("ca", float64(n))
+		},
+	})
+	baselocales.Supply("cs", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Rozbalit vše",
+			"diffStage":                 "Fáze",
+			"diffDiscardChanges":        "Zrušit změny…",
+			"collapseMerge":             "Zbalit sloučení",
+			"expandMerge":               "Rozbalit sloučení",
+			"colorHue":                  "Odstín",
+			"colorAlpha":                "Průhlednost",
+			"colorSaturationBrightness": "Nasycení a jasnost",
+			"colorHex":                  "Hexadecimální barva",
+			"colorEyeDropper":           "Vyberte barvu ze obrazovky",
+			"colorFormat":               "Formát barvy",
+			"colorCopy":                 "Zkopírovat barvu",
+			"colorRed":                  "Červená",
+			"colorGreen":                "Zelená",
+			"colorBlue":                 "Modrá",
+			"colorHueDegrees":           "Odstín v stupních",
+			"colorSaturationPercent":    "Nasycení v procentech",
+			"colorBrightnessPercent":    "Jasnost v procentech",
+			"colorLightnessPercent":     "Jasnost v procentech",
+			"colorOpacityPercent":       "Průhlednost v procentech",
+			"calendarPrevious":          "Předchozí měsíc",
+			"calendarNext":              "Další měsíc",
+			"listClear":                 "Vyčistit",
+			"listNothingFound":          "Nic nenalezeno",
+			"listSearch":                "Hledat",
+			"commandSearch":             "Hledat příkazy",
+			"commandSearchPlaceholder":  "Hledat příkazy…",
+			"commandNoMatches":          "Žádné odpovídající příkazy",
+			"commandLoading":            "Načítání…",
+			"commandList":               "Příkazy",
+			"breadcrumbsMore":           "Více",
+			"emojiPicker":               "Výběr emotikon",
+			"emojiSearch":               "Hledat emotikona",
+			"emojiSearchPlaceholder":    "Hledat emotikona…",
+			"emojiNoMatches":            "Žádné odpovídající emotikony",
+			"emojiCategories":           "Kategorie emotikon",
+			"emojiSkinTone":             "Tón pleti",
+			"emojiSkinToneDefault":      "Výchozí tón pleti",
+			"emojiSkinToneLight":        "Jemně světlý tón pleti",
+			"emojiSkinToneMediumLight":  "Středně světlý tón pleti",
+			"emojiSkinToneMedium":       "Střední tón pleti",
+			"emojiSkinToneMediumDark":   "Středně tmavý tón pleti",
+			"emojiSkinToneDark":         "Tmavá kůže",
+			"emojiCategoryRecent":       "Nejnověji použité",
+			"emojiCategorySmileys":      "Smajlíky a emoce",
+			"emojiCategoryPeople":       "Lidé a tělo",
+			"emojiCategoryAnimals":      "Zviry a příroda",
+			"emojiCategoryFood":         "Jídlo a nápoje",
+			"emojiCategoryTravel":       "Cesty a místa",
+			"emojiCategoryActivities":   "Aktivity",
+			"emojiCategoryObjects":      "Předměty",
+			"emojiCategorySymbols":      "Symboly",
+			"emojiCategoryFlags":        "Prapory",
+		},
+		SortBy: func(column string) string {
+			return "Seřadit podle sloupce " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Neměněné řádky: " + i18n.FormatNumber("cs", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("cs"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("cs"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("cs"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("cs"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("cs"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Uzly: " + i18n.FormatNumber("cs", float64(nodes)) + ", hrany: " + i18n.FormatNumber("cs", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " z " + i18n.FormatNumber("cs", float64(max_)) + " hvězdiček"
+		},
+		ListResults: func(n int) string {
+			return "Výsledky: " + i18n.FormatNumber("cs", float64(n))
+		},
+	})
+	baselocales.Supply("da", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Udvid alt",
+			"diffStage":                 "Fase",
+			"diffDiscardChanges":        "Kassér ændringer…",
+			"collapseMerge":             "Kollaps sammenlægning",
+			"expandMerge":               "Udvid sammenlægning",
+			"colorHue":                  "Farve",
+			"colorAlpha":                "Gennemsigtighed",
+			"colorSaturationBrightness": "Mætning og lysstyrke",
+			"colorHex":                  "Hex-farve",
+			"colorEyeDropper":           "Vælg en farve fra skærmen",
+			"colorFormat":               "Farveformat",
+			"colorCopy":                 "Kopier farve",
+			"colorRed":                  "Rød",
+			"colorGreen":                "Grøn",
+			"colorBlue":                 "Blå",
+			"colorHueDegrees":           "Farvegrader",
+			"colorSaturationPercent":    "Mætning procent",
+			"colorBrightnessPercent":    "Lysstyrke procent",
+			"colorLightnessPercent":     "Lyshed procent",
+			"colorOpacityPercent":       "Gennemsigtighed procent",
+			"calendarPrevious":          "Forrige måned",
+			"calendarNext":              "Næste måned",
+			"listClear":                 "Tøm",
+			"listNothingFound":          "Intet fundet",
+			"listSearch":                "Søg",
+			"commandSearch":             "Søg kommandoer",
+			"commandSearchPlaceholder":  "Søg kommandoer…",
+			"commandNoMatches":          "Ingen matchende kommandoer",
+			"commandLoading":            "Indlæser…",
+			"commandList":               "Kommandoer",
+			"breadcrumbsMore":           "Mere",
+			"emojiPicker":               "Emotikonvælgner",
+			"emojiSearch":               "Søg emotikon",
+			"emojiSearchPlaceholder":    "Søg emotikon…",
+			"emojiNoMatches":            "Ingen matchende emotikoner",
+			"emojiCategories":           "Emotikonkategorier",
+			"emojiSkinTone":             "Hudtone",
+			"emojiSkinToneDefault":      "Standard hudtone",
+			"emojiSkinToneLight":        "Lys hudtone",
+			"emojiSkinToneMediumLight":  "Mellemlys hudtone",
+			"emojiSkinToneMedium":       "Middel hudtone",
+			"emojiSkinToneMediumDark":   "Mellemmørk hudtone",
+			"emojiSkinToneDark":         "Mørk hudtone",
+			"emojiCategoryRecent":       "Nyligt brugt",
+			"emojiCategorySmileys":      "Smileys & Emotioner",
+			"emojiCategoryPeople":       "Personer & Krods",
+			"emojiCategoryAnimals":      "Dyr & Natur",
+			"emojiCategoryFood":         "Mad & Drikkevarer",
+			"emojiCategoryTravel":       "Rejser & Steder",
+			"emojiCategoryActivities":   "Aktiviteter",
+			"emojiCategoryObjects":      "Objekter",
+			"emojiCategorySymbols":      "Symboler",
+			"emojiCategoryFlags":        "Flag",
+		},
+		SortBy: func(column string) string {
+			return "Sorter efter " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Uændrede linjer: " + i18n.FormatNumber("da", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("da"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("da"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("da"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("da"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("da"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Noder: " + i18n.FormatNumber("da", float64(nodes)) + ", kanter: " + i18n.FormatNumber("da", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " af " + i18n.FormatNumber("da", float64(max_)) + " stjerner"
+		},
+		ListResults: func(n int) string {
+			return "Resultater: " + i18n.FormatNumber("da", float64(n))
+		},
+	})
+	baselocales.Supply("de", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Alle aufklappen",
+			"diffStage":                 "Vormerken",
+			"diffDiscardChanges":        "Änderungen verwerfen…",
+			"collapseMerge":             "Zusammenführung einklappen",
+			"expandMerge":               "Zusammenführung aufklappen",
+			"colorHue":                  "Farbton",
+			"colorAlpha":                "Deckkraft",
+			"colorSaturationBrightness": "Sättigung und Helligkeit",
+			"colorHex":                  "Hex-Farbwert",
+			"colorEyeDropper":           "Farbe vom Bildschirm aufnehmen",
+			"colorFormat":               "Farbformat",
+			"colorCopy":                 "Farbe kopieren",
+			"colorRed":                  "Rot",
+			"colorGreen":                "Grün",
+			"colorBlue":                 "Blau",
+			"colorHueDegrees":           "Farbton in Grad",
+			"colorSaturationPercent":    "Sättigung in Prozent",
+			"colorBrightnessPercent":    "Helligkeit in Prozent",
+			"colorLightnessPercent":     "Helligkeit (HSL) in Prozent",
+			"colorOpacityPercent":       "Deckkraft in Prozent",
+			"calendarPrevious":          "Vorheriger Monat",
+			"calendarNext":              "Nächster Monat",
+			"listClear":                 "Leeren",
+			"listNothingFound":          "Nichts gefunden",
+			"listSearch":                "Suchen",
+			"commandSearch":             "Befehle suchen",
+			"commandSearchPlaceholder":  "Befehle suchen…",
+			"commandNoMatches":          "Keine passenden Befehle",
+			"commandLoading":            "Wird geladen…",
+			"commandList":               "Befehle",
+			"breadcrumbsMore":           "Mehr",
+			"emojiPicker":               "Emoji-Auswahl",
+			"emojiSearch":               "Emojis suchen",
+			"emojiSearchPlaceholder":    "Emojis suchen…",
+			"emojiNoMatches":            "Keine passenden Emojis",
+			"emojiCategories":           "Emoji-Kategorien",
+			"emojiSkinTone":             "Hautfarbe",
+			"emojiSkinToneDefault":      "Standardhautfarbe",
+			"emojiSkinToneLight":        "Helle Hautfarbe",
+			"emojiSkinToneMediumLight":  "Mittelhelle Hautfarbe",
+			"emojiSkinToneMedium":       "Mittlere Hautfarbe",
+			"emojiSkinToneMediumDark":   "Mitteldunkle Hautfarbe",
+			"emojiSkinToneDark":         "Dunkle Hautfarbe",
+			"emojiCategoryRecent":       "Zuletzt verwendet",
+			"emojiCategorySmileys":      "Smileys und Emotionen",
+			"emojiCategoryPeople":       "Menschen und Körper",
+			"emojiCategoryAnimals":      "Tiere und Natur",
+			"emojiCategoryFood":         "Essen und Trinken",
+			"emojiCategoryTravel":       "Reisen und Orte",
+			"emojiCategoryActivities":   "Aktivitäten",
+			"emojiCategoryObjects":      "Objekte",
+			"emojiCategorySymbols":      "Symbole",
+			"emojiCategoryFlags":        "Flaggen",
+		},
+		SortBy: func(column string) string {
+			return "Nach " + column + " sortieren"
+		},
+		DiffUnchangedLines: func(n int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("de", float64(n)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("de", float64(n)))
+				b.WriteString(" unveränderte Zeile")
+			default:
+				b.WriteString(i18n.FormatNumber("de", float64(n)))
+				b.WriteString(" unveränderte Zeilen")
+			}
+			return b.String()
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("de", float64(nodes)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("de", float64(nodes)))
+				b.WriteString(" Knoten")
+			default:
+				b.WriteString(i18n.FormatNumber("de", float64(nodes)))
+				b.WriteString(" Knoten")
+			}
+			b.WriteString(", ")
+			switch i18n.Cardinal("de", float64(edges)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("de", float64(edges)))
+				b.WriteString(" Kante")
+			default:
+				b.WriteString(i18n.FormatNumber("de", float64(edges)))
+				b.WriteString(" Kanten")
+			}
+			return b.String()
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " von " + i18n.FormatNumber("de", float64(max_)) + " Sternen"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("Keine Ergebnisse")
+			default:
+				switch i18n.Cardinal("de", float64(n)) {
+				case i18n.One:
+					b.WriteString(i18n.FormatNumber("de", float64(n)))
+					b.WriteString(" Ergebnis")
+				default:
+					b.WriteString(i18n.FormatNumber("de", float64(n)))
+					b.WriteString(" Ergebnisse")
+				}
+			}
+			return b.String()
+		},
+	})
+	baselocales.Supply("el", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Εκφύλαξε όλα",
+			"diffStage":                 "Φάση",
+			"diffDiscardChanges":        "Απόρριψη αλλαγών…",
+			"collapseMerge":             "Συμπίεση ενσωμάτωσης",
+			"expandMerge":               "Εκφύλαξη ενσωμάτωσης",
+			"colorHue":                  "Τόνος",
+			"colorAlpha":                "Διαφάνεια",
+			"colorSaturationBrightness": "Σατούραση και φωτεινότητα",
+			"colorHex":                  "Χρωματικός κώδικας",
+			"colorEyeDropper":           "Επιλογή χρώματος από την οθόνη",
+			"colorFormat":               "Δομή χρώματος",
+			"colorCopy":                 "Αντιγραφή χρώματος",
+			"colorRed":                  "Κόκκινο",
+			"colorGreen":                "Πράσινο",
+			"colorBlue":                 "Μπλε",
+			"colorHueDegrees":           "Τόνος σε μοίρες",
+			"colorSaturationPercent":    "Σατούραση σε ποσοστά",
+			"colorBrightnessPercent":    "Φωτεινότητα σε ποσοστά",
+			"colorLightnessPercent":     "Φωτεινότητα σε ποσοστά",
+			"colorOpacityPercent":       "Διαφάνεια σε ποσοστά",
+			"calendarPrevious":          "Προηγούμενος μήνας",
+			"calendarNext":              "Επόμενος μήνας",
+			"listClear":                 "Καθαρισμός",
+			"listNothingFound":          "Δεν βρέθηκαν αποτελέσματα",
+			"listSearch":                "Αναζήτηση",
+			"commandSearch":             "Αναζήτηση εντολών",
+			"commandSearchPlaceholder":  "Αναζήτηση εντολών…",
+			"commandNoMatches":          "Δεν υπάρχουν ταιριαστές εντολές",
+			"commandLoading":            "Φόρτωση…",
+			"commandList":               "Εντολές",
+			"breadcrumbsMore":           "Περισσότερα",
+			"emojiPicker":               "Επιλογή εμωγιού",
+			"emojiSearch":               "Αναζήτηση εμωγιού",
+			"emojiSearchPlaceholder":    "Αναζήτηση εμωγιού…",
+			"emojiNoMatches":            "Δεν υπάρχουν ταιριαστικά εμωγια",
+			"emojiCategories":           "Κατηγορίες εμωγιού",
+			"emojiSkinTone":             "Τόνος δέρματος",
+			"emojiSkinToneDefault":      "Επιφανειακός τόνος δέρματος",
+			"emojiSkinToneLight":        "Ελαφρύς τόνος δέρματος",
+			"emojiSkinToneMediumLight":  "Μεσαίο-ελαφρύς τόνος δέρματος",
+			"emojiSkinToneMedium":       "Μεσαίος τόνος δέρματος",
+			"emojiSkinToneMediumDark":   "Μεσαίο-σκούρος τόνος δέρματος",
+			"emojiSkinToneDark":         "Σκούρος χρωματισμός δέρματος",
+			"emojiCategoryRecent":       "Προσφατικά χρησιμοποιημένα",
+			"emojiCategorySmileys":      "Σμυλιές & Emotion",
+			"emojiCategoryPeople":       "Άνθρωποι & Σώμα",
+			"emojiCategoryAnimals":      "Ζώα & Φύση",
+			"emojiCategoryFood":         "Τρόφιμα & Ποτά",
+			"emojiCategoryTravel":       "Δουλειά & Μέρη",
+			"emojiCategoryActivities":   "Δραστηριότητες",
+			"emojiCategoryObjects":      "Αντικείμενα",
+			"emojiCategorySymbols":      "Συμβόλματα",
+			"emojiCategoryFlags":        "Σήματα",
+		},
+		SortBy: func(column string) string {
+			return "Ταξινόμηση κατά " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Αμετάβλητες γραμμές: " + i18n.FormatNumber("el", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("el"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("el"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("el"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("el"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("el"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Νόδοι: " + i18n.FormatNumber("el", float64(nodes)) + ", άκρες: " + i18n.FormatNumber("el", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " από " + i18n.FormatNumber("el", float64(max_)) + " αστέρια"
+		},
+		ListResults: func(n int) string {
+			return "Αποτελέσματα: " + i18n.FormatNumber("el", float64(n))
+		},
+	})
+	baselocales.Supply("es", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Expandir todo",
+			"diffStage":                 "Preparar",
+			"diffDiscardChanges":        "Descartar cambios…",
+			"collapseMerge":             "Contraer combinación",
+			"expandMerge":               "Expandir combinación",
+			"colorHue":                  "Tono",
+			"colorAlpha":                "Opacidad",
+			"colorSaturationBrightness": "Saturación y brillo",
+			"colorHex":                  "Color hexadecimal",
+			"colorEyeDropper":           "Seleccionar un color de la pantalla",
+			"colorFormat":               "Formato de color",
+			"colorCopy":                 "Copiar color",
+			"colorRed":                  "Rojo",
+			"colorGreen":                "Verde",
+			"colorBlue":                 "Azul",
+			"colorHueDegrees":           "Tono en grados",
+			"colorSaturationPercent":    "Porcentaje de saturación",
+			"colorBrightnessPercent":    "Porcentaje de brillo",
+			"colorLightnessPercent":     "Porcentaje de luminosidad",
+			"colorOpacityPercent":       "Porcentaje de opacidad",
+			"calendarPrevious":          "Mes anterior",
+			"calendarNext":              "Mes siguiente",
+			"listClear":                 "Borrar",
+			"listNothingFound":          "Sin resultados",
+			"listSearch":                "Buscar",
+			"commandSearch":             "Buscar comandos",
+			"commandSearchPlaceholder":  "Buscar comandos…",
+			"commandNoMatches":          "No hay comandos coincidentes",
+			"commandLoading":            "Cargando…",
+			"commandList":               "Comandos",
+			"breadcrumbsMore":           "Más",
+			"emojiPicker":               "Selector de emojis",
+			"emojiSearch":               "Buscar emojis",
+			"emojiSearchPlaceholder":    "Buscar emojis…",
+			"emojiNoMatches":            "No hay emojis coincidentes",
+			"emojiCategories":           "Categorías de emojis",
+			"emojiSkinTone":             "Tono de piel",
+			"emojiSkinToneDefault":      "Tono de piel predeterminado",
+			"emojiSkinToneLight":        "Tono de piel claro",
+			"emojiSkinToneMediumLight":  "Tono de piel medio claro",
+			"emojiSkinToneMedium":       "Tono de piel medio",
+			"emojiSkinToneMediumDark":   "Tono de piel medio oscuro",
+			"emojiSkinToneDark":         "Tono de piel oscuro",
+			"emojiCategoryRecent":       "Usados recientemente",
+			"emojiCategorySmileys":      "Caras y emociones",
+			"emojiCategoryPeople":       "Personas y cuerpo",
+			"emojiCategoryAnimals":      "Animales y naturaleza",
+			"emojiCategoryFood":         "Comida y bebida",
+			"emojiCategoryTravel":       "Viajes y lugares",
+			"emojiCategoryActivities":   "Actividades",
+			"emojiCategoryObjects":      "Objetos",
+			"emojiCategorySymbols":      "Símbolos",
+			"emojiCategoryFlags":        "Banderas",
+		},
+		SortBy: func(column string) string {
+			return "Ordenar por " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("es", float64(n)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("es", float64(n)))
+				b.WriteString(" línea sin cambios")
+			default:
+				b.WriteString(i18n.FormatNumber("es", float64(n)))
+				b.WriteString(" líneas sin cambios")
+			}
+			return b.String()
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("es", float64(nodes)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("es", float64(nodes)))
+				b.WriteString(" nodo")
+			default:
+				b.WriteString(i18n.FormatNumber("es", float64(nodes)))
+				b.WriteString(" nodos")
+			}
+			b.WriteString(", ")
+			switch i18n.Cardinal("es", float64(edges)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("es", float64(edges)))
+				b.WriteString(" conexión")
+			default:
+				b.WriteString(i18n.FormatNumber("es", float64(edges)))
+				b.WriteString(" conexiones")
+			}
+			return b.String()
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " de " + i18n.FormatNumber("es", float64(max_)) + " estrellas"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("Sin resultados")
+			default:
+				switch i18n.Cardinal("es", float64(n)) {
+				case i18n.One:
+					b.WriteString(i18n.FormatNumber("es", float64(n)))
+					b.WriteString(" resultado")
+				default:
+					b.WriteString(i18n.FormatNumber("es", float64(n)))
+					b.WriteString(" resultados")
+				}
+			}
+			return b.String()
+		},
+	})
+	baselocales.Supply("et", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Lahenda kõik",
+			"diffStage":                 "Etapp",
+			"diffDiscardChanges":        "Tühista muudatused…",
+			"collapseMerge":             "Lahenda ühinemine",
+			"expandMerge":               "Lahenda ühinemine",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Transpandus",
+			"colorSaturationBrightness": "Saturatsioon ja valgus",
+			"colorHex":                  "Heksaideeriv värv",
+			"colorEyeDropper":           "Vali värv ekraanist",
+			"colorFormat":               "Värvifaas",
+			"colorCopy":                 "Kopeeri värv",
+			"colorRed":                  "Punane",
+			"colorGreen":                "Rohe",
+			"colorBlue":                 "Sinine",
+			"colorHueDegrees":           "Hue kraadi",
+			"colorSaturationPercent":    "Saturatsioon protsent",
+			"colorBrightnessPercent":    "Valgus protsent",
+			"colorLightnessPercent":     "Heledus protsent",
+			"colorOpacityPercent":       "Transpandus protsent",
+			"calendarPrevious":          "Eelmise kuu",
+			"calendarNext":              "Järgmise kuu",
+			"listClear":                 "Tühjenda",
+			"listNothingFound":          "Tulemusi ei leitud",
+			"listSearch":                "Otsi",
+			"commandSearch":             "Otsi käsklusi",
+			"commandSearchPlaceholder":  "Otsi käsklusi…",
+			"commandNoMatches":          "Kõrvaldatud käsklusi",
+			"commandLoading":            "Laadimine…",
+			"commandList":               "Käsklused",
+			"breadcrumbsMore":           "Rohkem",
+			"emojiPicker":               "Emotikon valija",
+			"emojiSearch":               "Otsi emotikone",
+			"emojiSearchPlaceholder":    "Otsi emotikone…",
+			"emojiNoMatches":            "Kõrvaldatud emotikone",
+			"emojiCategories":           "Emotikoni kategooriad",
+			"emojiSkinTone":             "Nahatoon",
+			"emojiSkinToneDefault":      "Vaikimisi nahatoon",
+			"emojiSkinToneLight":        "Hele nahatoon",
+			"emojiSkinToneMediumLight":  "Keskne-hele nahatoon",
+			"emojiSkinToneMedium":       "Keskne nahatoon",
+			"emojiSkinToneMediumDark":   "Keskne-tume nahatoon",
+			"emojiSkinToneDark":         "Tume nahavärv",
+			"emojiCategoryRecent":       "Viimati kasutatud",
+			"emojiCategorySmileys":      "Naeruvad emootioonid",
+			"emojiCategoryPeople":       "Inimesed ja keha",
+			"emojiCategoryAnimals":      "Loomad ja loodus",
+			"emojiCategoryFood":         "Toit ja joogid",
+			"emojiCategoryTravel":       "Reisid ja kohad",
+			"emojiCategoryActivities":   "Aktiivsused",
+			"emojiCategoryObjects":      "Objektid",
+			"emojiCategorySymbols":      "Sümbolid",
+			"emojiCategoryFlags":        "Lipnähud",
+		},
+		SortBy: func(column string) string {
+			return "Sordi veeru " + column + " järgi"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Moodustatud jooned: " + i18n.FormatNumber("et", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("et"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("et"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("et"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("et"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("et"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Nõlud: " + i18n.FormatNumber("et", float64(nodes)) + ", servad: " + i18n.FormatNumber("et", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " tähest " + i18n.FormatNumber("et", float64(max_)) + " tähest"
+		},
+		ListResults: func(n int) string {
+			return "Tulemused: " + i18n.FormatNumber("et", float64(n))
+		},
+	})
+	baselocales.Supply("fa", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "باز کردن همه",
+			"diffStage":                 "مرحله",
+			"diffDiscardChanges":        "رد کردن تغییرات…",
+			"collapseMerge":             "انقباض ادغام",
+			"expandMerge":               "باز کردن ادغام",
+			"colorHue":                  "رنگ\u200cآمیزی",
+			"colorAlpha":                "شفافیت",
+			"colorSaturationBrightness": "اشباع\u200cشدگی و روشنایی",
+			"colorHex":                  "رنگ هگزادسیمال",
+			"colorEyeDropper":           "انتخاب رنگ از صفحه",
+			"colorFormat":               "فرمت رنگ",
+			"colorCopy":                 "کپی رنگ",
+			"colorRed":                  "قرمز",
+			"colorGreen":                "سبز",
+			"colorBlue":                 "آبی",
+			"colorHueDegrees":           "درجه رنگ\u200cآمیزی",
+			"colorSaturationPercent":    "درصد اشباع\u200cشدگی",
+			"colorBrightnessPercent":    "درصد روشنایی",
+			"colorLightnessPercent":     "درصد روشن\u200cرنگی",
+			"colorOpacityPercent":       "درصد شفافیت",
+			"calendarPrevious":          "ماه قبل",
+			"calendarNext":              "ماه بعد",
+			"listClear":                 "پاک کردن",
+			"listNothingFound":          "نتیجه\u200cای یافت نشد",
+			"listSearch":                "جستجو",
+			"commandSearch":             "جستجوی دستورات",
+			"commandSearchPlaceholder":  "جستجوی دستورات…",
+			"commandNoMatches":          "دستورات مطابقی وجود ندارد",
+			"commandLoading":            "در حال بارگذاری…",
+			"commandList":               "دستورات",
+			"breadcrumbsMore":           "بیشتر",
+			"emojiPicker":               "انتخابگر ایموجی",
+			"emojiSearch":               "جستجوی ایموجی",
+			"emojiSearchPlaceholder":    "جستجوی ایموجی…",
+			"emojiNoMatches":            "هیچ ایموجی مطابقی وجود ندارد",
+			"emojiCategories":           "دسته\u200cبندی\u200cهای ایموجی",
+			"emojiSkinTone":             "رنگ پوست",
+			"emojiSkinToneDefault":      "رنگ پوست پیش\u200cفرض",
+			"emojiSkinToneLight":        "رنگ پوست روشن",
+			"emojiSkinToneMediumLight":  "رنگ پوست متوسط-روشن",
+			"emojiSkinToneMedium":       "رنگ پوست متوسط",
+			"emojiSkinToneMediumDark":   "رنگ پوست متوسط-تیره",
+			"emojiSkinToneDark":         "رنگ پوست تیره",
+			"emojiCategoryRecent":       "آخرین\u200cها",
+			"emojiCategorySmileys":      "ایموجی\u200cها و احساسات",
+			"emojiCategoryPeople":       "افراد و بدن",
+			"emojiCategoryAnimals":      "حیوانات و طبیعت",
+			"emojiCategoryFood":         "غذا و نوشیدنی",
+			"emojiCategoryTravel":       "سفر و مکان\u200cها",
+			"emojiCategoryActivities":   "فعالیت\u200cها",
+			"emojiCategoryObjects":      "ابزارها",
+			"emojiCategorySymbols":      "نمادها",
+			"emojiCategoryFlags":        "پرچم\u200cها",
+		},
+		SortBy: func(column string) string {
+			return "مرتب\u200cسازی بر اساس " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "خطوط بدون تغییر: " + i18n.FormatNumber("fa", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fa"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fa"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fa"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fa"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fa"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "گره\u200cها: " + i18n.FormatNumber("fa", float64(nodes)) + "، حاشیه\u200cها: " + i18n.FormatNumber("fa", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " از " + i18n.FormatNumber("fa", float64(max_)) + " ستاره"
+		},
+		ListResults: func(n int) string {
+			return "نتایج: " + i18n.FormatNumber("fa", float64(n))
+		},
+	})
+	baselocales.Supply("fi", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Laajenna kaikki",
+			"diffStage":                 "Vaihe",
+			"diffDiscardChanges":        "Hylkää muutokset…",
+			"collapseMerge":             "Laajenna yhdistelmä",
+			"expandMerge":               "Laajenna yhdistelmä",
+			"colorHue":                  "Väri",
+			"colorAlpha":                "Läpinäkyvyys",
+			"colorSaturationBrightness": "Tykyys ja kirkkaus",
+			"colorHex":                  "Heksa-dekimaaliväri",
+			"colorEyeDropper":           "Valitse väri ruudusta",
+			"colorFormat":               "Värimuoto",
+			"colorCopy":                 "Kopio väri",
+			"colorRed":                  "Punainen",
+			"colorGreen":                "Vihreä",
+			"colorBlue":                 "Sininen",
+			"colorHueDegrees":           "Väriasteet",
+			"colorSaturationPercent":    "Tykyysprosentti",
+			"colorBrightnessPercent":    "Kirkkausprosentti",
+			"colorLightnessPercent":     "Valoisuusprosentti",
+			"colorOpacityPercent":       "Läpinäkyvyysprosentti",
+			"calendarPrevious":          "Edellinen kuukausi",
+			"calendarNext":              "Seuraava kuukausi",
+			"listClear":                 "Tyhjennä",
+			"listNothingFound":          "Ei tuloksia",
+			"listSearch":                "Etsi",
+			"commandSearch":             "Etsi komentoja",
+			"commandSearchPlaceholder":  "Etsi komentoja…",
+			"commandNoMatches":          "Ei vastaavia komentoja",
+			"commandLoading":            "Ladataan…",
+			"commandList":               "Komennot",
+			"breadcrumbsMore":           "Enemmän",
+			"emojiPicker":               "Emojinvalitsin",
+			"emojiSearch":               "Etsi emoji",
+			"emojiSearchPlaceholder":    "Etsi emoji…",
+			"emojiNoMatches":            "Ei vastaavia emojiä",
+			"emojiCategories":           "Emojin kategoriat",
+			"emojiSkinTone":             "Ihoäly",
+			"emojiSkinToneDefault":      "Oletus ihoäly",
+			"emojiSkinToneLight":        "Vaalea ihoäly",
+			"emojiSkinToneMediumLight":  "Keski-vaalea ihoäly",
+			"emojiSkinToneMedium":       "Keski ihoäly",
+			"emojiSkinToneMediumDark":   "Keski-tumma ihoäly",
+			"emojiSkinToneDark":         "Pimeä ihon sävy",
+			"emojiCategoryRecent":       "Viimeaikaisesti käytetty",
+			"emojiCategorySmileys":      "Hymyt ja tunteet",
+			"emojiCategoryPeople":       "Hengitykset ja ruumis",
+			"emojiCategoryAnimals":      "Eläimet ja luonto",
+			"emojiCategoryFood":         "Ruoka ja juoma",
+			"emojiCategoryTravel":       "Matkustaminen ja paikat",
+			"emojiCategoryActivities":   "Toimet",
+			"emojiCategoryObjects":      "Esineet",
+			"emojiCategorySymbols":      "Symbolit",
+			"emojiCategoryFlags":        "Liput",
+		},
+		SortBy: func(column string) string {
+			return "Lajittele sarakkeen " + column + " mukaan"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Muuttumattomat rivit: " + i18n.FormatNumber("fi", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fi"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fi"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fi"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fi"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fi"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Solmut: " + i18n.FormatNumber("fi", float64(nodes)) + ", reunat: " + i18n.FormatNumber("fi", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " tähteä " + i18n.FormatNumber("fi", float64(max_)) + " täristä"
+		},
+		ListResults: func(n int) string {
+			return "Tulokset: " + i18n.FormatNumber("fi", float64(n))
+		},
+	})
+	baselocales.Supply("fil", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Palawakin lahat",
+			"diffStage":                 "Talaan",
+			"diffDiscardChanges":        "Itapon ang mga pagbabago…",
+			"collapseMerge":             "I-collapse ang merge",
+			"expandMerge":               "Palawakin ang merge",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Opacity",
+			"colorSaturationBrightness": "Saturation at brightness",
+			"colorHex":                  "Hex color",
+			"colorEyeDropper":           "Piliin ang kulay mula sa screen",
+			"colorFormat":               "Format ng kulay",
+			"colorCopy":                 "Kopyahin ang kulay",
+			"colorRed":                  "Pula",
+			"colorGreen":                "Berde",
+			"colorBlue":                 "Asul",
+			"colorHueDegrees":           "Hue degrees",
+			"colorSaturationPercent":    "Saturation porsyento",
+			"colorBrightnessPercent":    "Brightness porsyento",
+			"colorLightnessPercent":     "Lightness porsyento",
+			"colorOpacityPercent":       "Opacity porsyento",
+			"calendarPrevious":          "Nakaraang buwan",
+			"calendarNext":              "Susunod na buwan",
+			"listClear":                 "I-clear",
+			"listNothingFound":          "Walang nahanap",
+			"listSearch":                "Maghanap",
+			"commandSearch":             "Maghanap ng mga command",
+			"commandSearchPlaceholder":  "Maghanap ng mga command…",
+			"commandNoMatches":          "Walang tumutugma na mga command",
+			"commandLoading":            "Naglo-load…",
+			"commandList":               "Mga command",
+			"breadcrumbsMore":           "Higit pa",
+			"emojiPicker":               "Pili ng emoji",
+			"emojiSearch":               "Maghanap ng emoji",
+			"emojiSearchPlaceholder":    "Maghanap ng emoji…",
+			"emojiNoMatches":            "Walang tumutugma na emoji",
+			"emojiCategories":           "Kategorya ng emoji",
+			"emojiSkinTone":             "Skin tone",
+			"emojiSkinToneDefault":      "Default na skin tone",
+			"emojiSkinToneLight":        "Maputing balat",
+			"emojiSkinToneMediumLight":  "Medium-light na skin tone",
+			"emojiSkinToneMedium":       "Medium na skin tone",
+			"emojiSkinToneMediumDark":   "Medium-dark na skin tone",
+			"emojiSkinToneDark":         "Maitim na balat",
+			"emojiCategoryRecent":       "Kamakailang ginamit",
+			"emojiCategorySmileys":      "Smileys at Emotion",
+			"emojiCategoryPeople":       "Mga tao at katawan",
+			"emojiCategoryAnimals":      "Hayop at kalikasan",
+			"emojiCategoryFood":         "Pagkain at inumin",
+			"emojiCategoryTravel":       "Paglalakbay at lugar",
+			"emojiCategoryActivities":   "Gawain",
+			"emojiCategoryObjects":      "Mga bagay",
+			"emojiCategorySymbols":      "Mga simbolo",
+			"emojiCategoryFlags":        "Bandila",
+		},
+		SortBy: func(column string) string {
+			return "Iayos ayon sa " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Mga linyang hindi nagbago: " + i18n.FormatNumber("fil", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fil"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fil"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fil"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fil"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fil"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Nodes: " + i18n.FormatNumber("fil", float64(nodes)) + ", edges: " + i18n.FormatNumber("fil", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " sa " + i18n.FormatNumber("fil", float64(max_)) + " bituin"
+		},
+		ListResults: func(n int) string {
+			return "Mga resulta: " + i18n.FormatNumber("fil", float64(n))
+		},
+	})
+	baselocales.Supply("fr", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Tout développer",
+			"diffStage":                 "Indexer",
+			"diffDiscardChanges":        "Ignorer les modifications…",
+			"collapseMerge":             "Réduire la fusion",
+			"expandMerge":               "Développer la fusion",
+			"colorHue":                  "Teinte",
+			"colorAlpha":                "Opacité",
+			"colorSaturationBrightness": "Saturation et luminosité",
+			"colorHex":                  "Couleur hexadécimale",
+			"colorEyeDropper":           "Prélever une couleur à l’écran",
+			"colorFormat":               "Format de couleur",
+			"colorCopy":                 "Copier la couleur",
+			"colorRed":                  "Rouge",
+			"colorGreen":                "Vert",
+			"colorBlue":                 "Bleu",
+			"colorHueDegrees":           "Teinte en degrés",
+			"colorSaturationPercent":    "Pourcentage de saturation",
+			"colorBrightnessPercent":    "Pourcentage de luminosité",
+			"colorLightnessPercent":     "Pourcentage de clarté",
+			"colorOpacityPercent":       "Pourcentage d’opacité",
+			"calendarPrevious":          "Mois précédent",
+			"calendarNext":              "Mois suivant",
+			"listClear":                 "Effacer",
+			"listNothingFound":          "Aucun résultat",
+			"listSearch":                "Rechercher",
+			"commandSearch":             "Rechercher des commandes",
+			"commandSearchPlaceholder":  "Rechercher des commandes…",
+			"commandNoMatches":          "Aucune commande correspondante",
+			"commandLoading":            "Chargement…",
+			"commandList":               "Commandes",
+			"breadcrumbsMore":           "Plus",
+			"emojiPicker":               "Sélecteur d’émojis",
+			"emojiSearch":               "Rechercher des émojis",
+			"emojiSearchPlaceholder":    "Rechercher des émojis…",
+			"emojiNoMatches":            "Aucun émoji correspondant",
+			"emojiCategories":           "Catégories d’émojis",
+			"emojiSkinTone":             "Teint",
+			"emojiSkinToneDefault":      "Teint par défaut",
+			"emojiSkinToneLight":        "Teint clair",
+			"emojiSkinToneMediumLight":  "Teint moyennement clair",
+			"emojiSkinToneMedium":       "Teint moyen",
+			"emojiSkinToneMediumDark":   "Teint moyennement foncé",
+			"emojiSkinToneDark":         "Teint foncé",
+			"emojiCategoryRecent":       "Utilisés récemment",
+			"emojiCategorySmileys":      "Visages et émotions",
+			"emojiCategoryPeople":       "Personnes et corps",
+			"emojiCategoryAnimals":      "Animaux et nature",
+			"emojiCategoryFood":         "Aliments et boissons",
+			"emojiCategoryTravel":       "Voyages et lieux",
+			"emojiCategoryActivities":   "Activités",
+			"emojiCategoryObjects":      "Objets",
+			"emojiCategorySymbols":      "Symboles",
+			"emojiCategoryFlags":        "Drapeaux",
+		},
+		SortBy: func(column string) string {
+			return "Trier par " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("fr", float64(n)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("fr", float64(n)))
+				b.WriteString(" ligne inchangée")
+			default:
+				b.WriteString(i18n.FormatNumber("fr", float64(n)))
+				b.WriteString(" lignes inchangées")
+			}
+			return b.String()
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("fr", float64(nodes)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("fr", float64(nodes)))
+				b.WriteString(" nœud")
+			default:
+				b.WriteString(i18n.FormatNumber("fr", float64(nodes)))
+				b.WriteString(" nœuds")
+			}
+			b.WriteString(", ")
+			switch i18n.Cardinal("fr", float64(edges)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("fr", float64(edges)))
+				b.WriteString(" lien")
+			default:
+				b.WriteString(i18n.FormatNumber("fr", float64(edges)))
+				b.WriteString(" liens")
+			}
+			return b.String()
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " étoiles sur " + i18n.FormatNumber("fr", float64(max_))
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("Aucun résultat")
+			default:
+				switch i18n.Cardinal("fr", float64(n)) {
+				case i18n.One:
+					b.WriteString(i18n.FormatNumber("fr", float64(n)))
+					b.WriteString(" résultat")
+				default:
+					b.WriteString(i18n.FormatNumber("fr", float64(n)))
+					b.WriteString(" résultats")
+				}
+			}
+			return b.String()
+		},
+	})
+	baselocales.Supply("gu", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "સાધારણ બધું વિસ્તારિત કરો",
+			"diffStage":                 "સ્તર",
+			"diffDiscardChanges":        "પરિવર્તનો નાખી દો…",
+			"collapseMerge":             "મેર્જ સંકુચિત કરો",
+			"expandMerge":               "મેર્જ વિસ્તારિત કરો",
+			"colorHue":                  "હ્યુ",
+			"colorAlpha":                "અપારેપિટી",
+			"colorSaturationBrightness": "સેચ્યુરેશન અને પ્રકાશિત",
+			"colorHex":                  "હેક્સ કલર",
+			"colorEyeDropper":           "સ્ક્રીનમાંથી કલર પસંદ કરો",
+			"colorFormat":               "કલર ફોર્મેટ",
+			"colorCopy":                 "કોપી કરો કલર",
+			"colorRed":                  "લાલ",
+			"colorGreen":                "હીન",
+			"colorBlue":                 "લાવ",
+			"colorHueDegrees":           "હ્યુ ડિગ્રી",
+			"colorSaturationPercent":    "સેચ્યુરેશન ટક",
+			"colorBrightnessPercent":    "પ્રકાશિત ટક",
+			"colorLightnessPercent":     "લાઈટનેસ ટક",
+			"colorOpacityPercent":       "અપારેપિટી ટક",
+			"calendarPrevious":          "પૂર્વ મહિના",
+			"calendarNext":              "અગાઉ મહિના",
+			"listClear":                 "સાફ કરો",
+			"listNothingFound":          "કોઈ પરિણામ મળ્યું નથી",
+			"listSearch":                "શોધો",
+			"commandSearch":             "કમાન્ડ શોધો",
+			"commandSearchPlaceholder":  "કમાન્ડ શોધો…",
+			"commandNoMatches":          "કોઈ મેચિંગ કમાન્ડ નથી",
+			"commandLoading":            "લોડિંગ…",
+			"commandList":               "કમાન્ડ",
+			"breadcrumbsMore":           "વધુ",
+			"emojiPicker":               "ઇમોજી પિકર",
+			"emojiSearch":               "ઇમોજી શોધો",
+			"emojiSearchPlaceholder":    "ઇમોજી શોધો…",
+			"emojiNoMatches":            "કોઈ મેચિંગ ઇમોજી નથી",
+			"emojiCategories":           "ઇમોજી કટેગરી",
+			"emojiSkinTone":             "સ્કિન ટોન",
+			"emojiSkinToneDefault":      "ડિફોલ્ટ સ્કિન ટોન",
+			"emojiSkinToneLight":        "હળવો સ્કિન ટોન",
+			"emojiSkinToneMediumLight":  "મિડિયમ-લાઈટ સ્કિન ટોન",
+			"emojiSkinToneMedium":       "મિડિયમ સ્કિન ટોન",
+			"emojiSkinToneMediumDark":   "મિડિયમ-ડાર્ક સ્કિન ટોન",
+			"emojiSkinToneDark":         "ગુરુત્વપૂર્ણ ત્વચાનો રંગ",
+			"emojiCategoryRecent":       "અગાઉથી વપરાયેલું",
+			"emojiCategorySmileys":      "મુખ્યલક્ષણો અને ભાવ",
+			"emojiCategoryPeople":       "લોકો અને શરીર",
+			"emojiCategoryAnimals":      "પશુપતિ અને પ્રકૃતિ",
+			"emojiCategoryFood":         "ખાવાનું અને પીવાનું",
+			"emojiCategoryTravel":       "સવારતી અને સ્થળ",
+			"emojiCategoryActivities":   "ક્રિયાકારક",
+			"emojiCategoryObjects":      "વસ્તુ",
+			"emojiCategorySymbols":      "સંકેત",
+			"emojiCategoryFlags":        "ચિહ્ન",
+		},
+		SortBy: func(column string) string {
+			return column + " મુજબ ક્રમબદ્ધ કરો"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "અલગ રહેલા લાઈન: " + i18n.FormatNumber("gu", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("gu"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("gu"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("gu"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("gu"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("gu"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "નોડ્સ: " + i18n.FormatNumber("gu", float64(nodes)) + ", એજ્ઝ: " + i18n.FormatNumber("gu", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " " + i18n.FormatNumber("gu", float64(max_)) + " તારાઓમાં"
+		},
+		ListResults: func(n int) string {
+			return "ફળ: " + i18n.FormatNumber("gu", float64(n))
+		},
+	})
+	baselocales.Supply("he", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "הרחב הכל",
+			"diffStage":                 "מסגרת",
+			"diffDiscardChanges":        "ביטול שינויים…",
+			"collapseMerge":             "הסרת שילוב",
+			"expandMerge":               "הרחבת שילוב",
+			"colorHue":                  "טון",
+			"colorAlpha":                "שקיפות",
+			"colorSaturationBrightness": "צבע ובהירות",
+			"colorHex":                  "צבע שש-עשרוני",
+			"colorEyeDropper":           "בחירת צבע מהמסך",
+			"colorFormat":               "פורמט צבע",
+			"colorCopy":                 "העתק צבע",
+			"colorRed":                  "אדום",
+			"colorGreen":                "ירוק",
+			"colorBlue":                 "כחול",
+			"colorHueDegrees":           "דרגות טון",
+			"colorSaturationPercent":    "אחוז רוויה",
+			"colorBrightnessPercent":    "אחוז בהירות",
+			"colorLightnessPercent":     "אחוז קלילות",
+			"colorOpacityPercent":       "אחוז שקיפות",
+			"calendarPrevious":          "חודש הקודם",
+			"calendarNext":              "חודש הבא",
+			"listClear":                 "ניקוי",
+			"listNothingFound":          "לא נמצאו תוצאות",
+			"listSearch":                "חיפוש",
+			"commandSearch":             "חיפוש פקודות",
+			"commandSearchPlaceholder":  "חיפוש פקודות…",
+			"commandNoMatches":          "אין פקודות מתאימות",
+			"commandLoading":            "טעינה…",
+			"commandList":               "פקודות",
+			"breadcrumbsMore":           "נרשם",
+			"emojiPicker":               "בחירת אימוג'י",
+			"emojiSearch":               "חיפוש אימוג'י",
+			"emojiSearchPlaceholder":    "חיפוש אימוג'י…",
+			"emojiNoMatches":            "אין אימוג'י מתאים",
+			"emojiCategories":           "קטגוריות אימוג'י",
+			"emojiSkinTone":             "טון עור",
+			"emojiSkinToneDefault":      "טון עור מוביל",
+			"emojiSkinToneLight":        "טון עור בהיר",
+			"emojiSkinToneMediumLight":  "טון עור קל-בינוני",
+			"emojiSkinToneMedium":       "טון עור בינוני",
+			"emojiSkinToneMediumDark":   "טון עור כהה-בינוני",
+			"emojiSkinToneDark":         "צבע עור כהה",
+			"emojiCategoryRecent":       "שימוש אחרון",
+			"emojiCategorySmileys":      "אייקונים ורגשות",
+			"emojiCategoryPeople":       "אנשים וגוף",
+			"emojiCategoryAnimals":      "חיות ותבליט",
+			"emojiCategoryFood":         "מזון ושתייה",
+			"emojiCategoryTravel":       "טיול ומקומות",
+			"emojiCategoryActivities":   "פעילויות",
+			"emojiCategoryObjects":      "אובייקטים",
+			"emojiCategorySymbols":      "סמלים",
+			"emojiCategoryFlags":        "דגלים",
+		},
+		SortBy: func(column string) string {
+			return "מיון לפי " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "קווים ללא שינוי: " + i18n.FormatNumber("he", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("he"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("he"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("he"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("he"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("he"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "עוקפים: " + i18n.FormatNumber("he", float64(nodes)) + ", קווים: " + i18n.FormatNumber("he", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " מתוך " + i18n.FormatNumber("he", float64(max_)) + " כוכבים"
+		},
+		ListResults: func(n int) string {
+			return "תוצאות: " + i18n.FormatNumber("he", float64(n))
+		},
+	})
+	baselocales.Supply("hi", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "सभी विस्तारित करें",
+			"diffStage":                 "स्थान",
+			"diffDiscardChanges":        "परिवर्तनों को त्यागें…",
+			"collapseMerge":             "मर्ज को संकुचित करें",
+			"expandMerge":               "मर्ज को विस्तारित करें",
+			"colorHue":                  "ह्यू",
+			"colorAlpha":                "अपारदर्शिता",
+			"colorSaturationBrightness": "सैचुरेशन और चमक",
+			"colorHex":                  "हेक्स रंग",
+			"colorEyeDropper":           "स्क्रीन से रंग चुनें",
+			"colorFormat":               "रंग का प्रारूप",
+			"colorCopy":                 "रंग कॉपी करें",
+			"colorRed":                  "लाल",
+			"colorGreen":                "हरा",
+			"colorBlue":                 "नीला",
+			"colorHueDegrees":           "ह्यू डिग्री",
+			"colorSaturationPercent":    "सैचुरेशन प्रतिशत",
+			"colorBrightnessPercent":    "चमक प्रतिशत",
+			"colorLightnessPercent":     "लाइटनेस प्रतिशत",
+			"colorOpacityPercent":       "अपारदर्शिता प्रतिशत",
+			"calendarPrevious":          "पिछला महीना",
+			"calendarNext":              "अगला महीना",
+			"listClear":                 "साफ़ करें",
+			"listNothingFound":          "कोई नतीजा नहीं मिला",
+			"listSearch":                "खोजें",
+			"commandSearch":             "कमांड खोजें",
+			"commandSearchPlaceholder":  "कमांड खोजें…",
+			"commandNoMatches":          "कोई मेलिंग कमांड नहीं",
+			"commandLoading":            "लोड हो रहा है…",
+			"commandList":               "कमांड",
+			"breadcrumbsMore":           "अधिक",
+			"emojiPicker":               "ईमोजी पिकर",
+			"emojiSearch":               "ईमोजी खोजें",
+			"emojiSearchPlaceholder":    "ईमोजी खोजें…",
+			"emojiNoMatches":            "कोई मेलिंग ईमोजी नहीं",
+			"emojiCategories":           "ईमोजी श्रेणियाँ",
+			"emojiSkinTone":             "स्किन टोन",
+			"emojiSkinToneDefault":      "डिफ़ॉल्ट स्किन टोन",
+			"emojiSkinToneLight":        "हल्का स्किन टोन",
+			"emojiSkinToneMediumLight":  "मध्यम-हल्का स्किन टोन",
+			"emojiSkinToneMedium":       "मध्यम स्किन टोन",
+			"emojiSkinToneMediumDark":   "मध्यम-गहरा स्किन टोन",
+			"emojiSkinToneDark":         "गहरे त्वचा का रंग",
+			"emojiCategoryRecent":       "हाल में उपयोग किए गए",
+			"emojiCategorySmileys":      "मुस्कुराने वाले और भावनात्मक",
+			"emojiCategoryPeople":       "लोग और शरीर",
+			"emojiCategoryAnimals":      "पशु और प्रकृति",
+			"emojiCategoryFood":         "खाना और पेय",
+			"emojiCategoryTravel":       "यात्रा और स्थान",
+			"emojiCategoryActivities":   "काम",
+			"emojiCategoryObjects":      "वस्तुएं",
+			"emojiCategorySymbols":      "संकेत",
+			"emojiCategoryFlags":        "पात",
+		},
+		SortBy: func(column string) string {
+			return column + " द्वारा क्रमबद्ध करें"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "अपरिवर्तित लाइनें: " + i18n.FormatNumber("hi", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hi"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hi"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hi"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hi"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hi"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "नोड्स: " + i18n.FormatNumber("hi", float64(nodes)) + ", एज्स: " + i18n.FormatNumber("hi", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " " + i18n.FormatNumber("hi", float64(max_)) + " तारों में"
+		},
+		ListResults: func(n int) string {
+			return "परिणाम: " + i18n.FormatNumber("hi", float64(n))
+		},
+	})
+	baselocales.Supply("hr", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Proširi sve",
+			"diffStage":                 "Faza",
+			"diffDiscardChanges":        "Odbaci promjene…",
+			"collapseMerge":             "Skloni spajanje",
+			"expandMerge":               "Proširi spajanje",
+			"colorHue":                  "Tona",
+			"colorAlpha":                "Oprostenje",
+			"colorSaturationBrightness": "Saturacija i svjetlina",
+			"colorHex":                  "Heksadecimalna boja",
+			"colorEyeDropper":           "Odaberite boju s ekrana",
+			"colorFormat":               "Format boje",
+			"colorCopy":                 "Kopiraj boju",
+			"colorRed":                  "Crvena",
+			"colorGreen":                "Zelena",
+			"colorBlue":                 "Plava",
+			"colorHueDegrees":           "Tonski stupovi",
+			"colorSaturationPercent":    "Postotak saturacije",
+			"colorBrightnessPercent":    "Postotak svjetline",
+			"colorLightnessPercent":     "Postotak blistavosti",
+			"colorOpacityPercent":       "Postotak oproštenja",
+			"calendarPrevious":          "Prethodni mjesec",
+			"calendarNext":              "Sljedeći mjesec",
+			"listClear":                 "Očisti",
+			"listNothingFound":          "Nema rezultata",
+			"listSearch":                "Pretraži",
+			"commandSearch":             "Pretraži naredbe",
+			"commandSearchPlaceholder":  "Pretraži naredbe…",
+			"commandNoMatches":          "Nema odgovarajućih naredbi",
+			"commandLoading":            "Učitavanje…",
+			"commandList":               "Naredbe",
+			"breadcrumbsMore":           "Više",
+			"emojiPicker":               "Odabir emojija",
+			"emojiSearch":               "Pretraži emojije",
+			"emojiSearchPlaceholder":    "Pretraži emojije…",
+			"emojiNoMatches":            "Nema odgovarajućih emojija",
+			"emojiCategories":           "Kategorije emojija",
+			"emojiSkinTone":             "Boja kože",
+			"emojiSkinToneDefault":      "Podrazumijetna boja kože",
+			"emojiSkinToneLight":        "Svijetla boja kože",
+			"emojiSkinToneMediumLight":  "Srednje-svijetla boja kože",
+			"emojiSkinToneMedium":       "Srednja boja kože",
+			"emojiSkinToneMediumDark":   "Srednje-tamna boja kože",
+			"emojiSkinToneDark":         "Tamna boja kože",
+			"emojiCategoryRecent":       "Nedavno korišteno",
+			"emojiCategorySmileys":      "Smajliji i emocije",
+			"emojiCategoryPeople":       "Ljudi i tijelo",
+			"emojiCategoryAnimals":      "Životinje i priroda",
+			"emojiCategoryFood":         "Hrana i piće",
+			"emojiCategoryTravel":       "Putovanja i mjesta",
+			"emojiCategoryActivities":   "Aktivnosti",
+			"emojiCategoryObjects":      "Predmeti",
+			"emojiCategorySymbols":      "Simboli",
+			"emojiCategoryFlags":        "Značke",
+		},
+		SortBy: func(column string) string {
+			return "Razvrstaj po stupcu " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Nepromijenjene linije: " + i18n.FormatNumber("hr", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hr"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hr"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hr"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hr"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hr"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Čvorovi: " + i18n.FormatNumber("hr", float64(nodes)) + ", rubove: " + i18n.FormatNumber("hr", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " od " + i18n.FormatNumber("hr", float64(max_)) + " zvjezdica"
+		},
+		ListResults: func(n int) string {
+			return "Rezultati: " + i18n.FormatNumber("hr", float64(n))
+		},
+	})
+	baselocales.Supply("hu", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Bővítés mind",
+			"diffStage":                 "Fázis",
+			"diffDiscardChanges":        "Visszavonás…",
+			"collapseMerge":             "Összecsomagolás egyesítés",
+			"expandMerge":               "Bővítés egyesítés",
+			"colorHue":                  "Hangsúly",
+			"colorAlpha":                "Átlátszóság",
+			"colorSaturationBrightness": "Telítettség és fényerősség",
+			"colorHex":                  "Hex színek",
+			"colorEyeDropper":           "Színek kiválasztása a képernyőről",
+			"colorFormat":               "Színek formátuma",
+			"colorCopy":                 "Másolás színek",
+			"colorRed":                  "Vörös",
+			"colorGreen":                "Zöld",
+			"colorBlue":                 "Kék",
+			"colorHueDegrees":           "Hangsúly fok",
+			"colorSaturationPercent":    "Telítettség százalék",
+			"colorBrightnessPercent":    "Fényerősség százalék",
+			"colorLightnessPercent":     "Világosság százalék",
+			"colorOpacityPercent":       "Átlátszóság százalék",
+			"calendarPrevious":          "Előző hónap",
+			"calendarNext":              "Következő hónap",
+			"listClear":                 "Törlés",
+			"listNothingFound":          "Nincs találat",
+			"listSearch":                "Keresés",
+			"commandSearch":             "Parancsok keresése",
+			"commandSearchPlaceholder":  "Parancsok keresése…",
+			"commandNoMatches":          "Nincs megfelelő parancs",
+			"commandLoading":            "Betöltés…",
+			"commandList":               "Parancsok",
+			"breadcrumbsMore":           "Több",
+			"emojiPicker":               "Emoji kiválasztó",
+			"emojiSearch":               "Emoji keresése",
+			"emojiSearchPlaceholder":    "Emoji keresése…",
+			"emojiNoMatches":            "Nincs megfelelő emoji",
+			"emojiCategories":           "Emoji kategóriák",
+			"emojiSkinTone":             "Bőrkártya",
+			"emojiSkinToneDefault":      "Alap bőrkártya",
+			"emojiSkinToneLight":        "Világos bőrkártya",
+			"emojiSkinToneMediumLight":  "Közepes-világos bőrkártya",
+			"emojiSkinToneMedium":       "Közepes bőrkártya",
+			"emojiSkinToneMediumDark":   "Közepes-sötét bőrkártya",
+			"emojiSkinToneDark":         "Sötétbőrű",
+			"emojiCategoryRecent":       "Legutóban használt",
+			"emojiCategorySmileys":      "Arcos és érzelmi",
+			"emojiCategoryPeople":       "Emberek és test",
+			"emojiCategoryAnimals":      "Állatok és természet",
+			"emojiCategoryFood":         "Étel és ital",
+			"emojiCategoryTravel":       "Utazás és helyek",
+			"emojiCategoryActivities":   "Tevékenységek",
+			"emojiCategoryObjects":      "Tárgyak",
+			"emojiCategorySymbols":      "Szimbólumok",
+			"emojiCategoryFlags":        "Címerek",
+		},
+		SortBy: func(column string) string {
+			return "Rendezés a(z) " + column + " oszlop szerint"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Módosított sorok: " + i18n.FormatNumber("hu", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hu"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hu"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hu"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hu"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("hu"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Csomópontok: " + i18n.FormatNumber("hu", float64(nodes)) + ", élek: " + i18n.FormatNumber("hu", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " csillagból " + i18n.FormatNumber("hu", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "Eredmények: " + i18n.FormatNumber("hu", float64(n))
+		},
+	})
+	baselocales.Supply("id", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Lewati semua",
+			"diffStage":                 "Tahap",
+			"diffDiscardChanges":        "Buang Perubahan…",
+			"collapseMerge":             "Kompres Gabungan",
+			"expandMerge":               "Lewati Gabungan",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Kecerapan",
+			"colorSaturationBrightness": "Kekuatan dan kecerahan",
+			"colorHex":                  "Warna heksadesimal",
+			"colorEyeDropper":           "Pilih warna dari layar",
+			"colorFormat":               "Format warna",
+			"colorCopy":                 "Salin warna",
+			"colorRed":                  "Merah",
+			"colorGreen":                "Hijau",
+			"colorBlue":                 "Biru",
+			"colorHueDegrees":           "Derajat Hue",
+			"colorSaturationPercent":    "Persen Kekuatan",
+			"colorBrightnessPercent":    "Persen Kecerahan",
+			"colorLightnessPercent":     "Persen Kecerahan",
+			"colorOpacityPercent":       "Persen Kecerapan",
+			"calendarPrevious":          "Bulan sebelumnya",
+			"calendarNext":              "Bulan berikutnya",
+			"listClear":                 "Bersihkan",
+			"listNothingFound":          "Tidak ada yang ditemukan",
+			"listSearch":                "Cari",
+			"commandSearch":             "Perintah pencarian",
+			"commandSearchPlaceholder":  "Perintah pencarian…",
+			"commandNoMatches":          "Tidak ada perintah yang cocok",
+			"commandLoading":            "Memuat…",
+			"commandList":               "Perintah",
+			"breadcrumbsMore":           "Lainnya",
+			"emojiPicker":               "Pilih emoji",
+			"emojiSearch":               "Cari emoji",
+			"emojiSearchPlaceholder":    "Cari emoji…",
+			"emojiNoMatches":            "Tidak ada emoji yang cocok",
+			"emojiCategories":           "Kategori emoji",
+			"emojiSkinTone":             "Nada kulit",
+			"emojiSkinToneDefault":      "Nada kulit default",
+			"emojiSkinToneLight":        "Nada kulit terang",
+			"emojiSkinToneMediumLight":  "Nada kulit terang sedang",
+			"emojiSkinToneMedium":       "Nada kulit sedang",
+			"emojiSkinToneMediumDark":   "Nada kulit sedang gelap",
+			"emojiSkinToneDark":         "Nuansa kulit gelap",
+			"emojiCategoryRecent":       "Baru digunakan",
+			"emojiCategorySmileys":      "Wajah & Emosi",
+			"emojiCategoryPeople":       "Orang & Tubuh",
+			"emojiCategoryAnimals":      "Hewan & Alam",
+			"emojiCategoryFood":         "Makanan & Minuman",
+			"emojiCategoryTravel":       "Perjalanan & Tempat",
+			"emojiCategoryActivities":   "Kegiatan",
+			"emojiCategoryObjects":      "Benda",
+			"emojiCategorySymbols":      "Simbol",
+			"emojiCategoryFlags":        "Bendera",
+		},
+		SortBy: func(column string) string {
+			return "Urutkan menurut " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Baris yang tidak berubah: " + i18n.FormatNumber("id", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("id"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("id"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("id"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("id"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("id"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Node: " + i18n.FormatNumber("id", float64(nodes)) + ", sisi: " + i18n.FormatNumber("id", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " dari " + i18n.FormatNumber("id", float64(max_)) + " bintang"
+		},
+		ListResults: func(n int) string {
+			return "Hasil: " + i18n.FormatNumber("id", float64(n))
+		},
+	})
+	baselocales.Supply("it", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Espandi tutto",
+			"diffStage":                 "Fase",
+			"diffDiscardChanges":        "Scarta le modifiche…",
+			"collapseMerge":             "Ripiega Merge",
+			"expandMerge":               "Espandi Merge",
+			"colorHue":                  "Tonalità",
+			"colorAlpha":                "Opacità",
+			"colorSaturationBrightness": "Saturazione e luminosità",
+			"colorHex":                  "Codice colore esadecimale",
+			"colorEyeDropper":           "Seleziona un colore dallo schermo",
+			"colorFormat":               "Formato colore",
+			"colorCopy":                 "Copia colore",
+			"colorRed":                  "Rosso",
+			"colorGreen":                "Verde",
+			"colorBlue":                 "Blu",
+			"colorHueDegrees":           "Gradi di tonalità",
+			"colorSaturationPercent":    "Percentuale di saturazione",
+			"colorBrightnessPercent":    "Percentuale di luminosità",
+			"colorLightnessPercent":     "Percentuale di luminosità",
+			"colorOpacityPercent":       "Percentuale di opacità",
+			"calendarPrevious":          "Mese precedente",
+			"calendarNext":              "Mese successivo",
+			"listClear":                 "Pulisci",
+			"listNothingFound":          "Nessun risultato",
+			"listSearch":                "Ricerca",
+			"commandSearch":             "Ricerca comandi",
+			"commandSearchPlaceholder":  "Ricerca comandi…",
+			"commandNoMatches":          "Nessun comando corrispondente",
+			"commandLoading":            "Caricamento…",
+			"commandList":               "Comandi",
+			"breadcrumbsMore":           "Di più",
+			"emojiPicker":               "Selettore emoji",
+			"emojiSearch":               "Ricerca emoji",
+			"emojiSearchPlaceholder":    "Ricerca emoji…",
+			"emojiNoMatches":            "Nessun emoji corrispondente",
+			"emojiCategories":           "Categorie emoji",
+			"emojiSkinTone":             "Tono di pelle",
+			"emojiSkinToneDefault":      "Tono di pelle predefinito",
+			"emojiSkinToneLight":        "Tono di pelle chiaro",
+			"emojiSkinToneMediumLight":  "Tono di pelle medio-chiaro",
+			"emojiSkinToneMedium":       "Tono di pelle medio",
+			"emojiSkinToneMediumDark":   "Tono di pelle medio-scuro",
+			"emojiSkinToneDark":         "Tono della pelle scuro",
+			"emojiCategoryRecent":       "Recentemente utilizzato",
+			"emojiCategorySmileys":      "Smiley ed emozioni",
+			"emojiCategoryPeople":       "Persone e corpo",
+			"emojiCategoryAnimals":      "Animali e natura",
+			"emojiCategoryFood":         "Cibo e bevande",
+			"emojiCategoryTravel":       "Viaggi e luoghi",
+			"emojiCategoryActivities":   "Attività",
+			"emojiCategoryObjects":      "Oggetti",
+			"emojiCategorySymbols":      "Simboli",
+			"emojiCategoryFlags":        "Bandiere",
+		},
+		SortBy: func(column string) string {
+			return "Ordina per " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Righe invariato: " + i18n.FormatNumber("it", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("it"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("it"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("it"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("it"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("it"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Nodi: " + i18n.FormatNumber("it", float64(nodes)) + ", archi: " + i18n.FormatNumber("it", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " su " + i18n.FormatNumber("it", float64(max_)) + " stelle"
+		},
+		ListResults: func(n int) string {
+			return "Risultati: " + i18n.FormatNumber("it", float64(n))
+		},
+	})
+	baselocales.Supply("ko", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "모두 펼치기",
+			"diffStage":                 "스테이징",
+			"diffDiscardChanges":        "변경 사항 버리기…",
+			"collapseMerge":             "병합 접기",
+			"expandMerge":               "병합 펼치기",
+			"colorHue":                  "색상",
+			"colorAlpha":                "불투명도",
+			"colorSaturationBrightness": "채도 및 밝기",
+			"colorHex":                  "16진수 색상",
+			"colorEyeDropper":           "화면에서 색상 선택",
+			"colorFormat":               "색상 형식",
+			"colorCopy":                 "색상 복사",
+			"colorRed":                  "빨간색",
+			"colorGreen":                "초록색",
+			"colorBlue":                 "파란색",
+			"colorHueDegrees":           "색상 각도",
+			"colorSaturationPercent":    "채도 백분율",
+			"colorBrightnessPercent":    "밝기 백분율",
+			"colorLightnessPercent":     "명도 백분율",
+			"colorOpacityPercent":       "불투명도 백분율",
+			"calendarPrevious":          "이전 달",
+			"calendarNext":              "다음 달",
+			"listClear":                 "지우기",
+			"listNothingFound":          "검색 결과 없음",
+			"listSearch":                "검색",
+			"commandSearch":             "명령 검색",
+			"commandSearchPlaceholder":  "명령 검색…",
+			"commandNoMatches":          "일치하는 명령 없음",
+			"commandLoading":            "불러오는 중…",
+			"commandList":               "명령",
+			"breadcrumbsMore":           "더 보기",
+			"emojiPicker":               "이모티콘 선택기",
+			"emojiSearch":               "이모티콘 검색",
+			"emojiSearchPlaceholder":    "이모티콘 검색…",
+			"emojiNoMatches":            "일치하는 이모티콘 없음",
+			"emojiCategories":           "이모티콘 카테고리",
+			"emojiSkinTone":             "피부색",
+			"emojiSkinToneDefault":      "기본 피부색",
+			"emojiSkinToneLight":        "밝은 피부색",
+			"emojiSkinToneMediumLight":  "약간 밝은 피부색",
+			"emojiSkinToneMedium":       "중간 피부색",
+			"emojiSkinToneMediumDark":   "약간 어두운 피부색",
+			"emojiSkinToneDark":         "어두운 피부색",
+			"emojiCategoryRecent":       "최근 사용",
+			"emojiCategorySmileys":      "표정 및 감정",
+			"emojiCategoryPeople":       "사람 및 신체",
+			"emojiCategoryAnimals":      "동물 및 자연",
+			"emojiCategoryFood":         "음식 및 음료",
+			"emojiCategoryTravel":       "여행 및 장소",
+			"emojiCategoryActivities":   "활동",
+			"emojiCategoryObjects":      "사물",
+			"emojiCategorySymbols":      "기호",
+			"emojiCategoryFlags":        "깃발",
+		},
+		SortBy: func(column string) string {
+			return column + " 기준 정렬"
+		},
+		DiffUnchangedLines: func(n int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("ko", float64(n)) {
+			default:
+				b.WriteString("변경되지 않은 ")
+				b.WriteString(i18n.FormatNumber("ko", float64(n)))
+				b.WriteString("줄")
+			}
+			return b.String()
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("ko", float64(nodes)) {
+			default:
+				b.WriteString("노드 ")
+				b.WriteString(i18n.FormatNumber("ko", float64(nodes)))
+				b.WriteString("개")
+			}
+			b.WriteString(", ")
+			switch i18n.Cardinal("ko", float64(edges)) {
+			default:
+				b.WriteString("연결 ")
+				b.WriteString(i18n.FormatNumber("ko", float64(edges)))
+				b.WriteString("개")
+			}
+			return b.String()
+		},
+		RatingValue: func(value string, max_ int) string {
+			return "별 " + i18n.FormatNumber("ko", float64(max_)) + "개 중 " + value + "개"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("결과 없음")
+			default:
+				switch i18n.Cardinal("ko", float64(n)) {
+				default:
+					b.WriteString("결과 ")
+					b.WriteString(i18n.FormatNumber("ko", float64(n)))
+					b.WriteString("개")
+				}
+			}
+			return b.String()
+		},
+	})
+	baselocales.Supply("lt", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Išplėsk viską",
+			"diffStage":                 "Etapas",
+			"diffDiscardChanges":        "Atmesti pokyčius…",
+			"collapseMerge":             "Suspausti sujungimą",
+			"expandMerge":               "Išplėsti sujungimą",
+			"colorHue":                  "Atspalvis",
+			"colorAlpha":                "Opacitetas",
+			"colorSaturationBrightness": "Satyracija ir ryškumas",
+			"colorHex":                  "Hex spalva",
+			"colorEyeDropper":           "Pasirinkite spalvą iš ekrano",
+			"colorFormat":               "Spalvos formatas",
+			"colorCopy":                 "Nukopijuoti spalvą",
+			"colorRed":                  "Raudona",
+			"colorGreen":                "Žalia",
+			"colorBlue":                 "Mėlyna",
+			"colorHueDegrees":           "Atspalvio laipsniai",
+			"colorSaturationPercent":    "Satyracijos procentas",
+			"colorBrightnessPercent":    "Ryškumo procentas",
+			"colorLightnessPercent":     "Šviesos procentas",
+			"colorOpacityPercent":       "Opaciteto procentas",
+			"calendarPrevious":          "Priešėjantis mėnuo",
+			"calendarNext":              "Sekantis mėnuo",
+			"listClear":                 "Išvalyti",
+			"listNothingFound":          "Nieko nerasta",
+			"listSearch":                "Ieškoti",
+			"commandSearch":             "Ieškoti komandų",
+			"commandSearchPlaceholder":  "Ieškoti komandų…",
+			"commandNoMatches":          "Nėra atitinkamų komandų",
+			"commandLoading":            "Krovimas…",
+			"commandList":               "Komandos",
+			"breadcrumbsMore":           "Daugiau",
+			"emojiPicker":               "Emojų rinkinys",
+			"emojiSearch":               "Ieškoti emojį",
+			"emojiSearchPlaceholder":    "Ieškoti emojį…",
+			"emojiNoMatches":            "Nėra atitinkamų emojų",
+			"emojiCategories":           "Emojų kategorijos",
+			"emojiSkinTone":             "Odos atspalvis",
+			"emojiSkinToneDefault":      "Numatytoji odos spalva",
+			"emojiSkinToneLight":        "Šviesi oda",
+			"emojiSkinToneMediumLight":  "Vidutinio šviesumo odos spalva",
+			"emojiSkinToneMedium":       "Vidutinė oda",
+			"emojiSkinToneMediumDark":   "Vidutinio tamsumo odos spalva",
+			"emojiSkinToneDark":         "Tamsa oda",
+			"emojiCategoryRecent":       "Naujausiai naudoti",
+			"emojiCategorySmileys":      "Smileyai ir emocijos",
+			"emojiCategoryPeople":       "Žmonės ir kūnas",
+			"emojiCategoryAnimals":      "Gyvūnai ir gamta",
+			"emojiCategoryFood":         "Mityba ir gėrimai",
+			"emojiCategoryTravel":       "Keliaujimas ir vietos",
+			"emojiCategoryActivities":   "Veiklos",
+			"emojiCategoryObjects":      "Daiktai",
+			"emojiCategorySymbols":      "Simboliai",
+			"emojiCategoryFlags":        "Vėliavos",
+		},
+		SortBy: func(column string) string {
+			return "Rikiuok pagal " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Nereaguojančios eilutės: " + i18n.FormatNumber("lt", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lt"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lt"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lt"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lt"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lt"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Muzikiniai elementai: " + i18n.FormatNumber("lt", float64(nodes)) + ", kraštutės: " + i18n.FormatNumber("lt", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " žvaigždžių iš " + i18n.FormatNumber("lt", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "Rezultatai: " + i18n.FormatNumber("lt", float64(n))
+		},
+	})
+	baselocales.Supply("lv", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Paplašināt visu",
+			"diffStage":                 "Stadija",
+			"diffDiscardChanges":        "Atcelt izmaiņas…",
+			"collapseMerge":             "Salocīt apvienošanu",
+			"expandMerge":               "Paplašināt apvienošanu",
+			"colorHue":                  "Hroma",
+			"colorAlpha":                "Transparence",
+			"colorSaturationBrightness": "Saturācija un spilgtums",
+			"colorHex":                  "Hroma krāsa",
+			"colorEyeDropper":           "Izvēlēties krāsu ekrānā",
+			"colorFormat":               "Krāsu formāts",
+			"colorCopy":                 "Kopēt krāsu",
+			"colorRed":                  "Sarkans",
+			"colorGreen":                "Zaļš",
+			"colorBlue":                 "Zils",
+			"colorHueDegrees":           "Hroma grādi",
+			"colorSaturationPercent":    "Saturācijas procents",
+			"colorBrightnessPercent":    "Spilgtuma procents",
+			"colorLightnessPercent":     "Gaismuma procents",
+			"colorOpacityPercent":       "Transparences procents",
+			"calendarPrevious":          "Pēdējais mēnesis",
+			"calendarNext":              "Nākamais mēnesis",
+			"listClear":                 "Notīrīt",
+			"listNothingFound":          "Nekas nav atrasts",
+			"listSearch":                "Meklēt",
+			"commandSearch":             "Meklēt komandas",
+			"commandSearchPlaceholder":  "Meklēt komandas…",
+			"commandNoMatches":          "Nekādu sakrītošo komandu",
+			"commandLoading":            "Lādēšana…",
+			"commandList":               "Komandas",
+			"breadcrumbsMore":           "Vairāk",
+			"emojiPicker":               "Emotikona izvēlētājs",
+			"emojiSearch":               "Meklēt emotikonu",
+			"emojiSearchPlaceholder":    "Meklēt emotikonu…",
+			"emojiNoMatches":            "Nekādu sakrītošo emotikonu",
+			"emojiCategories":           "Emotikonu kategorijas",
+			"emojiSkinTone":             "Adu āda",
+			"emojiSkinToneDefault":      "Noklusēta āda",
+			"emojiSkinToneLight":        "Gaiša āda",
+			"emojiSkinToneMediumLight":  "Vidēji gaiša āda",
+			"emojiSkinToneMedium":       "Vidēja āda",
+			"emojiSkinToneMediumDark":   "Vidēji tumša āda",
+			"emojiSkinToneDark":         "Tumšā āda",
+			"emojiCategoryRecent":       "Nesen izmantotie",
+			"emojiCategorySmileys":      "Smileji un emocijas",
+			"emojiCategoryPeople":       "Pēdējie un ķermeņa daļas",
+			"emojiCategoryAnimals":      "Dzīvnieki un dabas",
+			"emojiCategoryFood":         "Pārtika un dzērieni",
+			"emojiCategoryTravel":       "Ceļojumi un vietas",
+			"emojiCategoryActivities":   "Aktivitātes",
+			"emojiCategoryObjects":      "Objekti",
+			"emojiCategorySymbols":      "Simboli",
+			"emojiCategoryFlags":        "Sarkanās karogu",
+		},
+		SortBy: func(column string) string {
+			return "Kārtot pēc kolonnas " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Nemainītas rindas: " + i18n.FormatNumber("lv", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lv"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lv"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lv"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lv"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("lv"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Mēri: " + i18n.FormatNumber("lv", float64(nodes)) + ", malas: " + i18n.FormatNumber("lv", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " no " + i18n.FormatNumber("lv", float64(max_)) + " zvaigžņām"
+		},
+		ListResults: func(n int) string {
+			return "Rezultāti: " + i18n.FormatNumber("lv", float64(n))
+		},
+	})
+	baselocales.Supply("ml", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "എല്ലാം വികസിപ്പിക്കുക",
+			"diffStage":                 "ഘട്ടം",
+			"diffDiscardChanges":        "മാറ്റങ്ങൾ ഒഴിവാക്കുക…",
+			"collapseMerge":             "മർജ്ജ് കോളാപ് ചെയുക",
+			"expandMerge":               "മർജ്ജ് എക്സ്പാൻഡ് ചെയുക",
+			"colorHue":                  "ഹ്യൂ",
+			"colorAlpha":                "ഓപ്പാസിറ്റി",
+			"colorSaturationBrightness": "സാറ്റുറേഷൻയും ബ്രൈറ്റ്നസും",
+			"colorHex":                  "ഹെക്സ് കോളർ",
+			"colorEyeDropper":           "സ്ക്രീനിൽ നിന്ന് ഒരു കോളർ തിരഞ്ഞെടുക്കുക",
+			"colorFormat":               "കോളർ ഫോർമാറ്റ്",
+			"colorCopy":                 "കോളർ കോപ്പി ചെയുക",
+			"colorRed":                  "ചുവപ്പ്",
+			"colorGreen":                "നീലം",
+			"colorBlue":                 "നീലം",
+			"colorHueDegrees":           "ഹ്യൂ ഡിഗ്രീസുകൾ",
+			"colorSaturationPercent":    "സാറ്റുറേഷൻ ശതമാനം",
+			"colorBrightnessPercent":    "ബ്രൈറ്റ്നസ് ശതമാനം",
+			"colorLightnessPercent":     "ലൈറ്റ്നസ് ശതമാനം",
+			"colorOpacityPercent":       "ഓപ്പാസിറ്റി ശതമാനം",
+			"calendarPrevious":          "മുമ്പത്തെ മാസം",
+			"calendarNext":              "അടുത്ത മാസം",
+			"listClear":                 "തീർക്കുക",
+			"listNothingFound":          "ഒന്നും കണ്ടെത്തിയില്ല",
+			"listSearch":                "തിരയുക",
+			"commandSearch":             "കമാൻഡുകൾ തിരയുക",
+			"commandSearchPlaceholder":  "കമാൻഡുകൾ തിരയുക…",
+			"commandNoMatches":          "മൊത്തം കമാൻഡുകൾ ഇല്ല",
+			"commandLoading":            "ലോഡിംഗ്…",
+			"commandList":               "കമാൻഡുകൾ",
+			"breadcrumbsMore":           "കൂടുതൽ",
+			"emojiPicker":               "ഈമോജി പീക്കർ",
+			"emojiSearch":               "ഈമോജി തിരയുക",
+			"emojiSearchPlaceholder":    "ഈമോജി തിരയുക…",
+			"emojiNoMatches":            "മൊത്തം ഈമോജുകൾ ഇല്ല",
+			"emojiCategories":           "ഈമോജി ക്ലാസുകൾ",
+			"emojiSkinTone":             "സ്കിൻ ടോൺ",
+			"emojiSkinToneDefault":      "ഡെഫോൾട്ട് സ്കിൻ ടോൺ",
+			"emojiSkinToneLight":        "ലൈറ്റ് സ്കിൻ ടോൺ",
+			"emojiSkinToneMediumLight":  "മീഡിയം-ലൈറ്റ് സ്കിൻ ടോൺ",
+			"emojiSkinToneMedium":       "മീഡിയം സ്കിൻ ടോൺ",
+			"emojiSkinToneMediumDark":   "മീഡിയം-ഡാർക്ക് സ്കിൻ ടോൺ",
+			"emojiSkinToneDark":         "കറുത്ത തിരഞ്ഞെടുത്ത നിറം",
+			"emojiCategoryRecent":       "സമീപകാലം ഉപയോഗിച്ചത്",
+			"emojiCategorySmileys":      "സ്മൈലിസുകൾ & ഭാവങ്ങൾ",
+			"emojiCategoryPeople":       "പേർ & ശരീരം",
+			"emojiCategoryAnimals":      "ജന്തുക്കൾ & സ്വാഭാവിക ലോകം",
+			"emojiCategoryFood":         "ഭക്ഷണം & പാനീയം",
+			"emojiCategoryTravel":       "യാത്ര & സ്ഥലങ്ങൾ",
+			"emojiCategoryActivities":   "പ്രവർത്തനങ്ങൾ",
+			"emojiCategoryObjects":      "വസ്തുക്കൾ",
+			"emojiCategorySymbols":      "സംകേതങ്ങൾ",
+			"emojiCategoryFlags":        "തളർത്തുകൾ",
+		},
+		SortBy: func(column string) string {
+			return column + " തുടർന്നു"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "മാറ്റമില്ലാത്ത ലൈനുകൾ: " + i18n.FormatNumber("ml", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ml"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ml"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ml"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ml"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ml"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "നോഡുകൾ: " + i18n.FormatNumber("ml", float64(nodes)) + ", എഡ്ജുകൾ: " + i18n.FormatNumber("ml", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " താരങ്ങളിൽ " + i18n.FormatNumber("ml", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "ഫലങ്ങൾ: " + i18n.FormatNumber("ml", float64(n))
+		},
+	})
+	baselocales.Supply("mr", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "सर्व विस्तारित करा",
+			"diffStage":                 "दरवाजा",
+			"diffDiscardChanges":        "परिवर्तनांचे निराकरण…",
+			"collapseMerge":             "मिळवणी संकुचित करा",
+			"expandMerge":               "मिळवणी विस्तारित करा",
+			"colorHue":                  "रंग",
+			"colorAlpha":                "अदृश्यता",
+			"colorSaturationBrightness": "सॅचुरेशन आणि प्रकाशता",
+			"colorHex":                  "हेक्स रंग",
+			"colorEyeDropper":           "स्क्रीनमधून रंग निवडा",
+			"colorFormat":               "रंग स्वरूप",
+			"colorCopy":                 "रंग प्रतकॉपी करा",
+			"colorRed":                  "लाल",
+			"colorGreen":                "हिरवा",
+			"colorBlue":                 "नील",
+			"colorHueDegrees":           "रंगाचे अंश (डिग्री)",
+			"colorSaturationPercent":    "सॅचुरेशन टक्केवारी",
+			"colorBrightnessPercent":    "प्रकाशता टक्केवारी",
+			"colorLightnessPercent":     "लाइटनेस टक्केवारी",
+			"colorOpacityPercent":       "अदृश्यता टक्केवारी",
+			"calendarPrevious":          "मासिक पूर्वी",
+			"calendarNext":              "मासिक नंतर",
+			"listClear":                 "साफ करा",
+			"listNothingFound":          "काहीही सापडले नाही",
+			"listSearch":                "शोधा",
+			"commandSearch":             "कमांड शोधा",
+			"commandSearchPlaceholder":  "कमांड शोधा…",
+			"commandNoMatches":          "कोणतीही जुळणारी कमांड नाही",
+			"commandLoading":            "लोड होत आहे…",
+			"commandList":               "कमांड",
+			"breadcrumbsMore":           "अधिक",
+			"emojiPicker":               "ईमोजी निवडक",
+			"emojiSearch":               "ईमोजी शोधा",
+			"emojiSearchPlaceholder":    "ईमोजी शोधा…",
+			"emojiNoMatches":            "कोणतीही जुळणारी ईमोजी नाही",
+			"emojiCategories":           "ईमोजी वर्गांक",
+			"emojiSkinTone":             "त्वचा रंग",
+			"emojiSkinToneDefault":      "मूल्य त्वचा रंग",
+			"emojiSkinToneLight":        "हलका त्वचा रंग",
+			"emojiSkinToneMediumLight":  "मध्यम-हलका त्वचा रंग",
+			"emojiSkinToneMedium":       "मध्यम त्वचा रंग",
+			"emojiSkinToneMediumDark":   "मध्यम-डार्क त्वचा रंग",
+			"emojiSkinToneDark":         "डार्क त्वचा रंग",
+			"emojiCategoryRecent":       "हाताळून वापरलेले",
+			"emojiCategorySmileys":      "स्मिलीज आणि भावना",
+			"emojiCategoryPeople":       "लोक आणि शरीर",
+			"emojiCategoryAnimals":      "जिवंत प्राणी आणि प्रकृती",
+			"emojiCategoryFood":         "खानेपान आणि पेय",
+			"emojiCategoryTravel":       "यात्रा आणि ठिकाणे",
+			"emojiCategoryActivities":   "क्रियाकलाप",
+			"emojiCategoryObjects":      "वस्तू",
+			"emojiCategorySymbols":      "संकेत",
+			"emojiCategoryFlags":        "पातळी",
+		},
+		SortBy: func(column string) string {
+			return column + " स्तंभानुसार क्रमवारी करा"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "अपरिवर्तित रेषा: " + i18n.FormatNumber("mr", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("mr"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("mr"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("mr"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("mr"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("mr"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "नोड्स: " + i18n.FormatNumber("mr", float64(nodes)) + ", एज्स: " + i18n.FormatNumber("mr", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " स्टार " + i18n.FormatNumber("mr", float64(max_)) + " मधील"
+		},
+		ListResults: func(n int) string {
+			return "परिणाम: " + i18n.FormatNumber("mr", float64(n))
+		},
+	})
+	baselocales.Supply("ms", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Lebarkan semua",
+			"diffStage":                 "Fasa",
+			"diffDiscardChanges":        "Buang Perubahan…",
+			"collapseMerge":             "Sempitkan Gabungan",
+			"expandMerge":               "Lebarkan Gabungan",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Kecerapan",
+			"colorSaturationBrightness": "Kecemerlangan dan kecerahan",
+			"colorHex":                  "Warna heks",
+			"colorEyeDropper":           "Pilih warna dari skrin",
+			"colorFormat":               "Format warna",
+			"colorCopy":                 "Salin warna",
+			"colorRed":                  "Merah",
+			"colorGreen":                "Hijau",
+			"colorBlue":                 "Biru",
+			"colorHueDegrees":           "Darjah Hue",
+			"colorSaturationPercent":    "Persen Kecemerlangan",
+			"colorBrightnessPercent":    "Persen Kecerahan",
+			"colorLightnessPercent":     "Persen Kecerapan",
+			"colorOpacityPercent":       "Persen Kecerapan",
+			"calendarPrevious":          "Bulan lepas",
+			"calendarNext":              "Bulan seterusnya",
+			"listClear":                 "Kosongkan",
+			"listNothingFound":          "Tiada hasil ditemui",
+			"listSearch":                "Cari",
+			"commandSearch":             "Cari arahan",
+			"commandSearchPlaceholder":  "Cari arahan…",
+			"commandNoMatches":          "Tiada arahan sepadan",
+			"commandLoading":            "Memuatkan…",
+			"commandList":               "Arahan",
+			"breadcrumbsMore":           "Lainnya",
+			"emojiPicker":               "Pilih emoji",
+			"emojiSearch":               "Cari emoji",
+			"emojiSearchPlaceholder":    "Cari emoji…",
+			"emojiNoMatches":            "Tiada emoji sepadan",
+			"emojiCategories":           "Kategori emoji",
+			"emojiSkinTone":             "Nada kulit",
+			"emojiSkinToneDefault":      "Nada kulit lalai",
+			"emojiSkinToneLight":        "Nada kulit terang",
+			"emojiSkinToneMediumLight":  "Nada kulit sederhana terang",
+			"emojiSkinToneMedium":       "Nada kulit sederhana",
+			"emojiSkinToneMediumDark":   "Nada kulit sederhana gelap",
+			"emojiSkinToneDark":         "Tone kulit gelap",
+			"emojiCategoryRecent":       "Baru digunakan",
+			"emojiCategorySmileys":      "Wajah & Emosi",
+			"emojiCategoryPeople":       "Orang & Badan",
+			"emojiCategoryAnimals":      "Hewan & Alam",
+			"emojiCategoryFood":         "Makanan & Minuman",
+			"emojiCategoryTravel":       "Pelancongan & Tempat",
+			"emojiCategoryActivities":   "Kegiatan",
+			"emojiCategoryObjects":      "Benda-benda",
+			"emojiCategorySymbols":      "Simbol",
+			"emojiCategoryFlags":        "Bendera",
+		},
+		SortBy: func(column string) string {
+			return "Susun mengikut " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Baris tidak berubah: " + i18n.FormatNumber("ms", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ms"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ms"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ms"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ms"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ms"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Node: " + i18n.FormatNumber("ms", float64(nodes)) + ", tepu: " + i18n.FormatNumber("ms", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return "Nilai " + value + " daripada " + i18n.FormatNumber("ms", float64(max_)) + " bintang"
+		},
+		ListResults: func(n int) string {
+			return "Hasil: " + i18n.FormatNumber("ms", float64(n))
+		},
+	})
+	baselocales.Supply("nb", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Utvit alle",
+			"diffStage":                 "Stadium",
+			"diffDiscardChanges":        "Kast endringer…",
+			"collapseMerge":             "Kollapset for sammenføyning",
+			"expandMerge":               "Utvit for sammenføyning",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Gjennomsiktighet",
+			"colorSaturationBrightness": "Mætning og lysstyrke",
+			"colorHex":                  "Hex-farge",
+			"colorEyeDropper":           "Velg en farge fra skjermen",
+			"colorFormat":               "Fargeformat",
+			"colorCopy":                 "Kopier farge",
+			"colorRed":                  "Rød",
+			"colorGreen":                "Grønn",
+			"colorBlue":                 "Blå",
+			"colorHueDegrees":           "Hue grader",
+			"colorSaturationPercent":    "Mætning prosent",
+			"colorBrightnessPercent":    "Lysstyrke prosent",
+			"colorLightnessPercent":     "Lyshet prosent",
+			"colorOpacityPercent":       "Gjennomsiktighet prosent",
+			"calendarPrevious":          "Forrige måned",
+			"calendarNext":              "Neste måned",
+			"listClear":                 "Tøm",
+			"listNothingFound":          "Ingenting funnet",
+			"listSearch":                "Søk",
+			"commandSearch":             "Søk kommandoer",
+			"commandSearchPlaceholder":  "Søk kommandoer…",
+			"commandNoMatches":          "Ingen tilsvarende kommandoer",
+			"commandLoading":            "Laster…",
+			"commandList":               "Kommandoer",
+			"breadcrumbsMore":           "Mer",
+			"emojiPicker":               "Emojivalg",
+			"emojiSearch":               "Søk emoji",
+			"emojiSearchPlaceholder":    "Søk emoji…",
+			"emojiNoMatches":            "Ingen tilsvarende emoji",
+			"emojiCategories":           "Emojikategorier",
+			"emojiSkinTone":             "Hudtone",
+			"emojiSkinToneDefault":      "Standard hudtone",
+			"emojiSkinToneLight":        "Lyst hudtone",
+			"emojiSkinToneMediumLight":  "Medium-lyst hudtone",
+			"emojiSkinToneMedium":       "Medium hudtone",
+			"emojiSkinToneMediumDark":   "Medium-dunkel hudtone",
+			"emojiSkinToneDark":         "Mørk hudtone",
+			"emojiCategoryRecent":       "Nylig brukt",
+			"emojiCategorySmileys":      "Smileyer & Emosjoner",
+			"emojiCategoryPeople":       "Mennesker & Kropp",
+			"emojiCategoryAnimals":      "Dyr & Natur",
+			"emojiCategoryFood":         "Mat & Drikke",
+			"emojiCategoryTravel":       "Reise & Steder",
+			"emojiCategoryActivities":   "Aktiviteter",
+			"emojiCategoryObjects":      "Objekter",
+			"emojiCategorySymbols":      "Symboler",
+			"emojiCategoryFlags":        "Flagg",
+		},
+		SortBy: func(column string) string {
+			return "Sorter etter " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Uendrede linjer: " + i18n.FormatNumber("nb", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nb"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nb"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nb"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nb"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nb"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Noder: " + i18n.FormatNumber("nb", float64(nodes)) + ", kanter: " + i18n.FormatNumber("nb", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " av " + i18n.FormatNumber("nb", float64(max_)) + " stjerner"
+		},
+		ListResults: func(n int) string {
+			return "Resultater: " + i18n.FormatNumber("nb", float64(n))
+		},
+	})
+	baselocales.Supply("ne", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "सबै विस्तार गर्नुहोस्",
+			"diffStage":                 "स्थान",
+			"diffDiscardChanges":        "परिवर्तनहरू त्यागनुहोस्…",
+			"collapseMerge":             "संयोजन संक्षिप्त गर्नुहोस्",
+			"expandMerge":               "संयोजन विस्तार गर्नुहोस्",
+			"colorHue":                  "रङ",
+			"colorAlpha":                "अदृश्यता",
+			"colorSaturationBrightness": "सन्तृप्ति र चमक",
+			"colorHex":                  "हेक्स रङ",
+			"colorEyeDropper":           "स्क्रीनबाट रङ छान्नुहोस्",
+			"colorFormat":               "रङको प्रारूप",
+			"colorCopy":                 "रङ प्रतिलिपि गर्नुहोस्",
+			"colorRed":                  "लाल",
+			"colorGreen":                "हरे",
+			"colorBlue":                 "नील",
+			"colorHueDegrees":           "रङ डिग्रीहरू",
+			"colorSaturationPercent":    "सन्तृप्ति प्रतिशत",
+			"colorBrightnessPercent":    "चमक प्रतिशत",
+			"colorLightnessPercent":     "हल्का प्रतिशत",
+			"colorOpacityPercent":       "अदृश्यता प्रतिशत",
+			"calendarPrevious":          "अघिल्लो महिना",
+			"calendarNext":              "अर्को महिना",
+			"listClear":                 "सफा गर्नुहोस्",
+			"listNothingFound":          "केही फेला परेन",
+			"listSearch":                "खोज्नुहोस्",
+			"commandSearch":             "कमाँडहरू खोज्नुहोस्",
+			"commandSearchPlaceholder":  "कमाँडहरू खोज्नुहोस्…",
+			"commandNoMatches":          "कुनै पनि मेल हुने कमाँडहरू छैन",
+			"commandLoading":            "लोड गरिरहेको…",
+			"commandList":               "कमाँडहरू",
+			"breadcrumbsMore":           "अधिक",
+			"emojiPicker":               "इमोजि छान्ने उपकरण",
+			"emojiSearch":               "इमोजि खोज्नुहोस्",
+			"emojiSearchPlaceholder":    "इमोजि खोज्नुहोस्…",
+			"emojiNoMatches":            "कुनै पनि मेल हुने इमोजि छैन",
+			"emojiCategories":           "इमोजि श्रेणीहरू",
+			"emojiSkinTone":             "त्वचाको रङ",
+			"emojiSkinToneDefault":      "मूल त्वचाको रङ",
+			"emojiSkinToneLight":        "हल्का त्वचाको रङ",
+			"emojiSkinToneMediumLight":  "मध्यम-हल्का त्वचाको रङ",
+			"emojiSkinToneMedium":       "मध्यम त्वचाको रङ",
+			"emojiSkinToneMediumDark":   "मध्यम-गहिरा त्वचाको रङ",
+			"emojiSkinToneDark":         "गहिरा त्वचाको रङ",
+			"emojiCategoryRecent":       "हाल प्रयोग गरिएको",
+			"emojiCategorySmileys":      "मुस्कुरावाट र भावना",
+			"emojiCategoryPeople":       "मानिस र शरीर",
+			"emojiCategoryAnimals":      "पशु-पक्षी र प्राकृतिक वातावरण",
+			"emojiCategoryFood":         "खान-पान र पेय",
+			"emojiCategoryTravel":       "यात्रा र ठाउँ",
+			"emojiCategoryActivities":   "क्रियाकलाप",
+			"emojiCategoryObjects":      "वस्तुहरू",
+			"emojiCategorySymbols":      "प्रतीकहरू",
+			"emojiCategoryFlags":        "झण्डाहरू",
+		},
+		SortBy: func(column string) string {
+			return column + " अनुसार व्यवस्थित गर्नुहोस्"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "परिवर्तन नभएका रेखाहरू: " + i18n.FormatNumber("ne", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ne"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ne"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ne"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ne"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ne"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "नोडहरू: " + i18n.FormatNumber("ne", float64(nodes)) + ", एजहरू: " + i18n.FormatNumber("ne", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " ताराहरूमा " + i18n.FormatNumber("ne", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "परिणामहरू: " + i18n.FormatNumber("ne", float64(n))
+		},
+	})
+	baselocales.Supply("nl", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Alles uitbreiden",
+			"diffStage":                 "Stadium",
+			"diffDiscardChanges":        "Verwijder wijzigingen…",
+			"collapseMerge":             "Samenvoeging inkrimpen",
+			"expandMerge":               "Samenvoeging uitbreiden",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Doorzichtigheid",
+			"colorSaturationBrightness": "Satigatie en helderheid",
+			"colorHex":                  "Hex-kleurecode",
+			"colorEyeDropper":           "Kies een kleur van het scherm",
+			"colorFormat":               "Kleurformaat",
+			"colorCopy":                 "Kleur kopiëren",
+			"colorRed":                  "Rood",
+			"colorGreen":                "Groen",
+			"colorBlue":                 "Blauw",
+			"colorHueDegrees":           "Huegraden",
+			"colorSaturationPercent":    "Satigatiepercentage",
+			"colorBrightnessPercent":    "Helderheidspercentage",
+			"colorLightnessPercent":     "Lichtheidspercentage",
+			"colorOpacityPercent":       "Doorzichtigheidspercentage",
+			"calendarPrevious":          "Vorige maand",
+			"calendarNext":              "Volgende maand",
+			"listClear":                 "Leegmaken",
+			"listNothingFound":          "Niets gevonden",
+			"listSearch":                "Zoeken",
+			"commandSearch":             "Zoek op commando's",
+			"commandSearchPlaceholder":  "Zoek op commando's…",
+			"commandNoMatches":          "Geen overeenkomende commando's",
+			"commandLoading":            "Laden…",
+			"commandList":               "Commando's",
+			"breadcrumbsMore":           "Meer",
+			"emojiPicker":               "Emotie-picker",
+			"emojiSearch":               "Zoek emotie",
+			"emojiSearchPlaceholder":    "Zoek emotie…",
+			"emojiNoMatches":            "Geen overeenkomende emotie",
+			"emojiCategories":           "Emotie-categorieën",
+			"emojiSkinTone":             "Huidskleurtint",
+			"emojiSkinToneDefault":      "Standaard huidskleurtint",
+			"emojiSkinToneLight":        "Lichte huidskleurtint",
+			"emojiSkinToneMediumLight":  "Medium-lichte huidskleurtint",
+			"emojiSkinToneMedium":       "Medium huidskleurtint",
+			"emojiSkinToneMediumDark":   "Medium-dunkle huidskleurtint",
+			"emojiSkinToneDark":         "Donkere huidskleur",
+			"emojiCategoryRecent":       "Recent gebruikt",
+			"emojiCategorySmileys":      "Gemoontjes & emoties",
+			"emojiCategoryPeople":       "Mensen & lichaam",
+			"emojiCategoryAnimals":      "Dieren & natuur",
+			"emojiCategoryFood":         "Voedsel & drank",
+			"emojiCategoryTravel":       "Reizen & plekken",
+			"emojiCategoryActivities":   "Activiteiten",
+			"emojiCategoryObjects":      "Objecten",
+			"emojiCategorySymbols":      "Symbolen",
+			"emojiCategoryFlags":        "Vlaggen",
+		},
+		SortBy: func(column string) string {
+			return "Sorteren op " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Ongebruikte lijnen: " + i18n.FormatNumber("nl", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nl"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nl"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nl"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nl"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("nl"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Knopen: " + i18n.FormatNumber("nl", float64(nodes)) + ", randen: " + i18n.FormatNumber("nl", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " van " + i18n.FormatNumber("nl", float64(max_)) + " sterren"
+		},
+		ListResults: func(n int) string {
+			return "Resultaten: " + i18n.FormatNumber("nl", float64(n))
+		},
+	})
+	baselocales.Supply("pl", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Rozwiń wszystko",
+			"diffStage":                 "Etap",
+			"diffDiscardChanges":        "Odrzuć zmiany…",
+			"collapseMerge":             "Zmień grupowanie",
+			"expandMerge":               "Rozwiń grupowanie",
+			"colorHue":                  "Odcień",
+			"colorAlpha":                "Przezroczystość",
+			"colorSaturationBrightness": "Nasycenie i jasność",
+			"colorHex":                  "Kolor hexowy",
+			"colorEyeDropper":           "Wybierz kolor ze ekranu",
+			"colorFormat":               "Format koloru",
+			"colorCopy":                 "Skopiuj kolor",
+			"colorRed":                  "Czerwony",
+			"colorGreen":                "Zielony",
+			"colorBlue":                 "Niebieski",
+			"colorHueDegrees":           "Stopnie odcienia",
+			"colorSaturationPercent":    "Procent nasycenia",
+			"colorBrightnessPercent":    "Procent jasności",
+			"colorLightnessPercent":     "Procent jaśności",
+			"colorOpacityPercent":       "Procent przezroczystości",
+			"calendarPrevious":          "Miesiąc poprzedni",
+			"calendarNext":              "Następny miesiąc",
+			"listClear":                 "Wyczyść",
+			"listNothingFound":          "Brak wyników",
+			"listSearch":                "Szukaj",
+			"commandSearch":             "Szukaj poleceń",
+			"commandSearchPlaceholder":  "Szukaj poleceń…",
+			"commandNoMatches":          "Brak pasujących poleceń",
+			"commandLoading":            "Ładowanie…",
+			"commandList":               "Polecenia",
+			"breadcrumbsMore":           "Więcej",
+			"emojiPicker":               "Wybieracz emotikonów",
+			"emojiSearch":               "Szukaj emotikonu",
+			"emojiSearchPlaceholder":    "Szukaj emotikonu…",
+			"emojiNoMatches":            "Brak pasujących emotikonów",
+			"emojiCategories":           "Kategorie emotikonów",
+			"emojiSkinTone":             "Ton skóry",
+			"emojiSkinToneDefault":      "Domyślny ton skóry",
+			"emojiSkinToneLight":        "Jasny ton skóry",
+			"emojiSkinToneMediumLight":  "Średnio-jasny ton skóry",
+			"emojiSkinToneMedium":       "Średni ton skóry",
+			"emojiSkinToneMediumDark":   "Średnio-ciemny ton skóry",
+			"emojiSkinToneDark":         "Ciemny odcień skóry",
+			"emojiCategoryRecent":       "Ostatnio użyte",
+			"emojiCategorySmileys":      "Smile'y i emocje",
+			"emojiCategoryPeople":       "Ludzie i ciało",
+			"emojiCategoryAnimals":      "Zwierzęta i natura",
+			"emojiCategoryFood":         "Jedzenie i napoje",
+			"emojiCategoryTravel":       "Podróże i miejsca",
+			"emojiCategoryActivities":   "Aktywności",
+			"emojiCategoryObjects":      "Obiekty",
+			"emojiCategorySymbols":      "Symbole",
+			"emojiCategoryFlags":        "Flagi",
+		},
+		SortBy: func(column string) string {
+			return "Sortuj według kolumny " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Niezmiennych linii: " + i18n.FormatNumber("pl", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pl"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pl"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pl"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pl"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pl"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Węzły: " + i18n.FormatNumber("pl", float64(nodes)) + ", krawędzie: " + i18n.FormatNumber("pl", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " gwiazdek z " + i18n.FormatNumber("pl", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "Wyniki: " + i18n.FormatNumber("pl", float64(n))
+		},
+	})
+	baselocales.Supply("pt-BR", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Expandir tudo",
+			"diffStage":                 "Preparar",
+			"diffDiscardChanges":        "Descartar alterações…",
+			"collapseMerge":             "Recolher mesclagem",
+			"expandMerge":               "Expandir mesclagem",
+			"colorHue":                  "Matiz",
+			"colorAlpha":                "Opacidade",
+			"colorSaturationBrightness": "Saturação e brilho",
+			"colorHex":                  "Cor hexadecimal",
+			"colorEyeDropper":           "Selecionar uma cor da tela",
+			"colorFormat":               "Formato de cor",
+			"colorCopy":                 "Copiar cor",
+			"colorRed":                  "Vermelho",
+			"colorGreen":                "Verde",
+			"colorBlue":                 "Azul",
+			"colorHueDegrees":           "Matiz em graus",
+			"colorSaturationPercent":    "Porcentagem de saturação",
+			"colorBrightnessPercent":    "Porcentagem de brilho",
+			"colorLightnessPercent":     "Porcentagem de luminosidade",
+			"colorOpacityPercent":       "Porcentagem de opacidade",
+			"calendarPrevious":          "Mês anterior",
+			"calendarNext":              "Próximo mês",
+			"listClear":                 "Limpar",
+			"listNothingFound":          "Nenhum resultado",
+			"listSearch":                "Buscar",
+			"commandSearch":             "Buscar comandos",
+			"commandSearchPlaceholder":  "Buscar comandos…",
+			"commandNoMatches":          "Nenhum comando encontrado",
+			"commandLoading":            "Carregando…",
+			"commandList":               "Comandos",
+			"breadcrumbsMore":           "Mais",
+			"emojiPicker":               "Seletor de emojis",
+			"emojiSearch":               "Buscar emojis",
+			"emojiSearchPlaceholder":    "Buscar emojis…",
+			"emojiNoMatches":            "Nenhum emoji encontrado",
+			"emojiCategories":           "Categorias de emojis",
+			"emojiSkinTone":             "Tom de pele",
+			"emojiSkinToneDefault":      "Tom de pele padrão",
+			"emojiSkinToneLight":        "Tom de pele claro",
+			"emojiSkinToneMediumLight":  "Tom de pele médio claro",
+			"emojiSkinToneMedium":       "Tom de pele médio",
+			"emojiSkinToneMediumDark":   "Tom de pele médio escuro",
+			"emojiSkinToneDark":         "Tom de pele escuro",
+			"emojiCategoryRecent":       "Usados recentemente",
+			"emojiCategorySmileys":      "Rostos e emoções",
+			"emojiCategoryPeople":       "Pessoas e corpo",
+			"emojiCategoryAnimals":      "Animais e natureza",
+			"emojiCategoryFood":         "Comidas e bebidas",
+			"emojiCategoryTravel":       "Viagens e lugares",
+			"emojiCategoryActivities":   "Atividades",
+			"emojiCategoryObjects":      "Objetos",
+			"emojiCategorySymbols":      "Símbolos",
+			"emojiCategoryFlags":        "Bandeiras",
+		},
+		SortBy: func(column string) string {
+			return "Ordenar por " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("pt-BR", float64(n)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
+				b.WriteString(" linha sem alterações")
+			default:
+				b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
+				b.WriteString(" linhas sem alterações")
+			}
+			return b.String()
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("pt-BR", float64(nodes)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("pt-BR", float64(nodes)))
+				b.WriteString(" nó")
+			default:
+				b.WriteString(i18n.FormatNumber("pt-BR", float64(nodes)))
+				b.WriteString(" nós")
+			}
+			b.WriteString(", ")
+			switch i18n.Cardinal("pt-BR", float64(edges)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("pt-BR", float64(edges)))
+				b.WriteString(" conexão")
+			default:
+				b.WriteString(i18n.FormatNumber("pt-BR", float64(edges)))
+				b.WriteString(" conexões")
+			}
+			return b.String()
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " de " + i18n.FormatNumber("pt-BR", float64(max_)) + " estrelas"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("Nenhum resultado")
+			default:
+				switch i18n.Cardinal("pt-BR", float64(n)) {
+				case i18n.One:
+					b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
+					b.WriteString(" resultado")
+				default:
+					b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
+					b.WriteString(" resultados")
+				}
+			}
+			return b.String()
+		},
+	})
+	baselocales.Supply("ro", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Extinde tot",
+			"diffStage":                 "Fază",
+			"diffDiscardChanges":        "Anulează modificările…",
+			"collapseMerge":             "Contractă fuziune",
+			"expandMerge":               "Extinde fuziune",
+			"colorHue":                  "Nuanță",
+			"colorAlpha":                "Opacitate",
+			"colorSaturationBrightness": "Saturație și luminozitate",
+			"colorHex":                  "Culor hexadecimală",
+			"colorEyeDropper":           "Alege o culoare de pe ecran",
+			"colorFormat":               "Format de culoare",
+			"colorCopy":                 "Copiază culoarea",
+			"colorRed":                  "Roșu",
+			"colorGreen":                "Verde",
+			"colorBlue":                 "Albastru",
+			"colorHueDegrees":           "Grade de nuanță",
+			"colorSaturationPercent":    "Procent saturație",
+			"colorBrightnessPercent":    "Procent luminozitate",
+			"colorLightnessPercent":     "Procent luminositate",
+			"colorOpacityPercent":       "Procent opacitate",
+			"calendarPrevious":          "Luna anterioară",
+			"calendarNext":              "Luna următoare",
+			"listClear":                 "Șterge",
+			"listNothingFound":          "Niciun rezultat",
+			"listSearch":                "Căutare",
+			"commandSearch":             "Căutare comenzi",
+			"commandSearchPlaceholder":  "Căutare comenzi…",
+			"commandNoMatches":          "Niciun comandă corespunzător",
+			"commandLoading":            "Se încarcă…",
+			"commandList":               "Comenzi",
+			"breadcrumbsMore":           "Mai mult",
+			"emojiPicker":               "Selector emoji",
+			"emojiSearch":               "Căutare emoji",
+			"emojiSearchPlaceholder":    "Căutare emoji…",
+			"emojiNoMatches":            "Niciun emoji corespunzător",
+			"emojiCategories":           "Categorii emoji",
+			"emojiSkinTone":             "Ton de piele",
+			"emojiSkinToneDefault":      "Ton de piele implicit",
+			"emojiSkinToneLight":        "Ton de piele deschis",
+			"emojiSkinToneMediumLight":  "Ton de piele deschis-mijlociu",
+			"emojiSkinToneMedium":       "Ton de piele mijlociu",
+			"emojiSkinToneMediumDark":   "Ton de piele închis-mijlociu",
+			"emojiSkinToneDark":         "Tonul pielii închis",
+			"emojiCategoryRecent":       "Cele mai recente utilizate",
+			"emojiCategorySmileys":      "Emoții și zâmbete",
+			"emojiCategoryPeople":       "Oameni și corp",
+			"emojiCategoryAnimals":      "Animale și natură",
+			"emojiCategoryFood":         "Mâncare și băuturi",
+			"emojiCategoryTravel":       "Vlăjire și locuri",
+			"emojiCategoryActivities":   "Activități",
+			"emojiCategoryObjects":      "Obiecte",
+			"emojiCategorySymbols":      "Simboluri",
+			"emojiCategoryFlags":        "Drapele",
+		},
+		SortBy: func(column string) string {
+			return "Sortare după " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Linii neschimbate: " + i18n.FormatNumber("ro", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ro"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ro"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ro"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ro"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ro"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Noduri: " + i18n.FormatNumber("ro", float64(nodes)) + ", muchii: " + i18n.FormatNumber("ro", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " din " + i18n.FormatNumber("ro", float64(max_)) + " stele"
+		},
+		ListResults: func(n int) string {
+			return "Resultate: " + i18n.FormatNumber("ro", float64(n))
+		},
+	})
+	baselocales.Supply("ru", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Раскрыть все",
+			"diffStage":                 "Этап",
+			"diffDiscardChanges":        "Отменить изменения…",
+			"collapseMerge":             "Свернуть слияние",
+			"expandMerge":               "Раскрыть слияние",
+			"colorHue":                  "Оттенок",
+			"colorAlpha":                "Прозрачность",
+			"colorSaturationBrightness": "Насыщенность и яркость",
+			"colorHex":                  "Шестнадцатеричный цвет",
+			"colorEyeDropper":           "Выбрать цвет со экрана",
+			"colorFormat":               "Формат цвета",
+			"colorCopy":                 "Копировать цвет",
+			"colorRed":                  "Красный",
+			"colorGreen":                "Зеленый",
+			"colorBlue":                 "Синий",
+			"colorHueDegrees":           "Углы оттенка",
+			"colorSaturationPercent":    "Процент насыщенности",
+			"colorBrightnessPercent":    "Процент яркости",
+			"colorLightnessPercent":     "Процент светлоты",
+			"colorOpacityPercent":       "Процент прозрачности",
+			"calendarPrevious":          "Предыдущий месяц",
+			"calendarNext":              "Следующий месяц",
+			"listClear":                 "Очистить",
+			"listNothingFound":          "Ничего не найдено",
+			"listSearch":                "Поиск",
+			"commandSearch":             "Поиск команд",
+			"commandSearchPlaceholder":  "Поиск команд…",
+			"commandNoMatches":          "Нет совпадающих команд",
+			"commandLoading":            "Загрузка…",
+			"commandList":               "Команды",
+			"breadcrumbsMore":           "Другое",
+			"emojiPicker":               "Выборник эмодзи",
+			"emojiSearch":               "Поиск эмодзи",
+			"emojiSearchPlaceholder":    "Поиск эмодзи…",
+			"emojiNoMatches":            "Нет совпадающих эмодзи",
+			"emojiCategories":           "Категории эмодзи",
+			"emojiSkinTone":             "Тон кожи",
+			"emojiSkinToneDefault":      "Тон кожи по умолчанию",
+			"emojiSkinToneLight":        "Светлый тон кожи",
+			"emojiSkinToneMediumLight":  "Средне-светлый тон кожи",
+			"emojiSkinToneMedium":       "Средний тон кожи",
+			"emojiSkinToneMediumDark":   "Средне-темный тон кожи",
+			"emojiSkinToneDark":         "Тёмный оттенок кожи",
+			"emojiCategoryRecent":       "Недавно использованные",
+			"emojiCategorySmileys":      "Смайлики и эмоции",
+			"emojiCategoryPeople":       "Люди и тело",
+			"emojiCategoryAnimals":      "Животные и природа",
+			"emojiCategoryFood":         "Еда и напитки",
+			"emojiCategoryTravel":       "Путешествия и места",
+			"emojiCategoryActivities":   "Деятельности",
+			"emojiCategoryObjects":      "Предметы",
+			"emojiCategorySymbols":      "Символы",
+			"emojiCategoryFlags":        "Флаги",
+		},
+		SortBy: func(column string) string {
+			return "Сортировка по " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Неизмененные строки: " + i18n.FormatNumber("ru", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Узлы: " + i18n.FormatNumber("ru", float64(nodes)) + ", ребра: " + i18n.FormatNumber("ru", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " из " + i18n.FormatNumber("ru", float64(max_)) + " звёзд"
+		},
+		ListResults: func(n int) string {
+			return "Результаты: " + i18n.FormatNumber("ru", float64(n))
+		},
+	})
+	baselocales.Supply("sk", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Rozvinuť všetko",
+			"diffStage":                 "Etapa",
+			"diffDiscardChanges":        "Zriadiť zmeny…",
+			"collapseMerge":             "Zložiť spájanie",
+			"expandMerge":               "Rozvinuť spájanie",
+			"colorHue":                  "Odtieň",
+			"colorAlpha":                "Priehľadnosť",
+			"colorSaturationBrightness": "Nasýtenosť a jas",
+			"colorHex":                  "Hexadecimálna farba",
+			"colorEyeDropper":           "Vyberte farbu z obrazovky",
+			"colorFormat":               "Formát farby",
+			"colorCopy":                 "Skopírovať farbu",
+			"colorRed":                  "Červená",
+			"colorGreen":                "Zelená",
+			"colorBlue":                 "Modrá",
+			"colorHueDegrees":           "Odtieň v stupňoch",
+			"colorSaturationPercent":    "Nasýtenosť v percentách",
+			"colorBrightnessPercent":    "Jas v percentách",
+			"colorLightnessPercent":     "Svetlosť v percentách",
+			"colorOpacityPercent":       "Priehľadnosť v percentách",
+			"calendarPrevious":          "Predchádzajúci mesiac",
+			"calendarNext":              "Nasledujúci mesiac",
+			"listClear":                 "Vymazať",
+			"listNothingFound":          "Nenašli sa žiadne výsledky",
+			"listSearch":                "Hľadať",
+			"commandSearch":             "Hľadať príkazy",
+			"commandSearchPlaceholder":  "Hľadať príkazy…",
+			"commandNoMatches":          "Žiadne zhodné príkazy",
+			"commandLoading":            "Načítavanie…",
+			"commandList":               "Príkazy",
+			"breadcrumbsMore":           "Ďalej",
+			"emojiPicker":               "Výber emódi",
+			"emojiSearch":               "Hľadať emódy",
+			"emojiSearchPlaceholder":    "Hľadať emódy…",
+			"emojiNoMatches":            "Žiadne zhodné emódy",
+			"emojiCategories":           "Kategorické emódy",
+			"emojiSkinTone":             "Tón pleti",
+			"emojiSkinToneDefault":      "Výchozí tón pleti",
+			"emojiSkinToneLight":        "Svetlý tón pleti",
+			"emojiSkinToneMediumLight":  "Stredne svetlý tón pleti",
+			"emojiSkinToneMedium":       "Stredný tón pleti",
+			"emojiSkinToneMediumDark":   "Stredne tmavý tón pleti",
+			"emojiSkinToneDark":         "Tmavá pleti",
+			"emojiCategoryRecent":       "Nedávno použité",
+			"emojiCategorySmileys":      "Smajlíky a emócie",
+			"emojiCategoryPeople":       "Osoby a telo",
+			"emojiCategoryAnimals":      "Zvieratá a príroda",
+			"emojiCategoryFood":         "Jedlo a nápoje",
+			"emojiCategoryTravel":       "Cesty a miesta",
+			"emojiCategoryActivities":   "Aktivity",
+			"emojiCategoryObjects":      "Predmety",
+			"emojiCategorySymbols":      "Symboly",
+			"emojiCategoryFlags":        "Vlajky",
+		},
+		SortBy: func(column string) string {
+			return "Zoradiť podľa stĺpca " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Nemenné riadky: " + i18n.FormatNumber("sk", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sk"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sk"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sk"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sk"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sk"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Uzly: " + i18n.FormatNumber("sk", float64(nodes)) + ", hrany: " + i18n.FormatNumber("sk", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " z " + i18n.FormatNumber("sk", float64(max_)) + " hviezdičiek"
+		},
+		ListResults: func(n int) string {
+			return "Výsledky: " + i18n.FormatNumber("sk", float64(n))
+		},
+	})
+	baselocales.Supply("sl", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Razširi vse",
+			"diffStage":                 "Faza",
+			"diffDiscardChanges":        "Zavrzi spremembe…",
+			"collapseMerge":             "Zloži združitev",
+			"expandMerge":               "Razširi združitev",
+			"colorHue":                  "Obarvanost",
+			"colorAlpha":                "Prosočnost",
+			"colorSaturationBrightness": "Nasititev in svetlost",
+			"colorHex":                  "Hex barva",
+			"colorEyeDropper":           "Izberi barvo s stekla",
+			"colorFormat":               "Format barve",
+			"colorCopy":                 "Kopiraj barvo",
+			"colorRed":                  "Rdeča",
+			"colorGreen":                "Zelena",
+			"colorBlue":                 "Modra",
+			"colorHueDegrees":           "Obarvanost v stopnjah",
+			"colorSaturationPercent":    "Nasititev v odstotkih",
+			"colorBrightnessPercent":    "Svetlost v odstotkih",
+			"colorLightnessPercent":     "Osvetljenost v odstotkih",
+			"colorOpacityPercent":       "Prosočnost v odstotkih",
+			"calendarPrevious":          "Prejšnji mesec",
+			"calendarNext":              "Naslednji mesec",
+			"listClear":                 "Počisti",
+			"listNothingFound":          "Ni zadetkov",
+			"listSearch":                "Iskanje",
+			"commandSearch":             "Iskanje ukazov",
+			"commandSearchPlaceholder":  "Iskanje ukazov…",
+			"commandNoMatches":          "Ni ustreznih ukazov",
+			"commandLoading":            "Nalaganje…",
+			"commandList":               "Ukazi",
+			"breadcrumbsMore":           "Več",
+			"emojiPicker":               "Izberalec emojij",
+			"emojiSearch":               "Iskanje emojij",
+			"emojiSearchPlaceholder":    "Iskanje emojij…",
+			"emojiNoMatches":            "Ni ustreznih emojij",
+			"emojiCategories":           "Kategorije emojij",
+			"emojiSkinTone":             "Ton kože",
+			"emojiSkinToneDefault":      "Privzeta točka kože",
+			"emojiSkinToneLight":        "Svetla točka kože",
+			"emojiSkinToneMediumLight":  "Srednje-svetla točka kože",
+			"emojiSkinToneMedium":       "Srednja točka kože",
+			"emojiSkinToneMediumDark":   "Srednje-tmerna točka kože",
+			"emojiSkinToneDark":         "Tintena kože",
+			"emojiCategoryRecent":       "Nedavno uporabljeno",
+			"emojiCategorySmileys":      "Smajleji in emocije",
+			"emojiCategoryPeople":       "Ljudje in telo",
+			"emojiCategoryAnimals":      "Živali in narava",
+			"emojiCategoryFood":         "Jeslavje in pijače",
+			"emojiCategoryTravel":       "Potovanja in kraji",
+			"emojiCategoryActivities":   "Dejavnosti",
+			"emojiCategoryObjects":      "Predmeti",
+			"emojiCategorySymbols":      "Simboli",
+			"emojiCategoryFlags":        "Zastavice",
+		},
+		SortBy: func(column string) string {
+			return "Razvrsti po stolpcu " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Neposredno spremenene vrstice: " + i18n.FormatNumber("sl", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sl"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sl"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sl"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sl"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sl"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Vrelišča: " + i18n.FormatNumber("sl", float64(nodes)) + ", roba: " + i18n.FormatNumber("sl", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " zvezd iz " + i18n.FormatNumber("sl", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "Rezultati: " + i18n.FormatNumber("sl", float64(n))
+		},
+	})
+	baselocales.Supply("sr", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Ширење свих",
+			"diffStage":                 "Фаза",
+			"diffDiscardChanges":        "Откачи промене…",
+			"collapseMerge":             "Савиј Merge",
+			"expandMerge":               "Ширење Merge",
+			"colorHue":                  "Тон",
+			"colorAlpha":                "Прозирност",
+			"colorSaturationBrightness": "Сатурација и светлина",
+			"colorHex":                  "Хекс боја",
+			"colorEyeDropper":           "Изабери боју из екрана",
+			"colorFormat":               "Формат боје",
+			"colorCopy":                 "Копирај боју",
+			"colorRed":                  "Црвена",
+			"colorGreen":                "Зелена",
+			"colorBlue":                 "Плава",
+			"colorHueDegrees":           "Тон степени",
+			"colorSaturationPercent":    "Сатурација проценти",
+			"colorBrightnessPercent":    "Светлина проценти",
+			"colorLightnessPercent":     "Светлост проценти",
+			"colorOpacityPercent":       "Прозирност проценти",
+			"calendarPrevious":          "Претходни месец",
+			"calendarNext":              "Следећи месец",
+			"listClear":                 "Очисти",
+			"listNothingFound":          "Нема резултата",
+			"listSearch":                "Претрага",
+			"commandSearch":             "Претрага команди",
+			"commandSearchPlaceholder":  "Претрага команди…",
+			"commandNoMatches":          "Нема одговарајућих команди",
+			"commandLoading":            "Учитавање…",
+			"commandList":               "Команде",
+			"breadcrumbsMore":           "Више",
+			"emojiPicker":               "Изборник емотикона",
+			"emojiSearch":               "Претрага емотикона",
+			"emojiSearchPlaceholder":    "Претрага емотикона…",
+			"emojiNoMatches":            "Нема одговарајућих емотикона",
+			"emojiCategories":           "Категорије емотикона",
+			"emojiSkinTone":             "Тон коже",
+			"emojiSkinToneDefault":      "Диферентна кожа",
+			"emojiSkinToneLight":        "Светла кожа",
+			"emojiSkinToneMediumLight":  "Средње-светла кожа",
+			"emojiSkinToneMedium":       "Средња кожа",
+			"emojiSkinToneMediumDark":   "Средње-тамна кожа",
+			"emojiSkinToneDark":         "Темна боја коже",
+			"emojiCategoryRecent":       "Недавно коришћено",
+			"emojiCategorySmileys":      "Емотикони и емоције",
+			"emojiCategoryPeople":       "Луди и тело",
+			"emojiCategoryAnimals":      "Животиње и природа",
+			"emojiCategoryFood":         "Храна и пиће",
+			"emojiCategoryTravel":       "Путовања и места",
+			"emojiCategoryActivities":   "Делатности",
+			"emojiCategoryObjects":      "Предмети",
+			"emojiCategorySymbols":      "Симболи",
+			"emojiCategoryFlags":        "Заставе",
+		},
+		SortBy: func(column string) string {
+			return "Сортирај по колони " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Непроменљене линије: " + i18n.FormatNumber("sr", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sr"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sr"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sr"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sr"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sr"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Чворови: " + i18n.FormatNumber("sr", float64(nodes)) + ", ребра: " + i18n.FormatNumber("sr", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return "Вредност " + value + " од " + i18n.FormatNumber("sr", float64(max_)) + " звездица"
+		},
+		ListResults: func(n int) string {
+			return "Резултати: " + i18n.FormatNumber("sr", float64(n))
+		},
+	})
+	baselocales.Supply("sv", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Utvida allt",
+			"diffStage":                 "Steg",
+			"diffDiscardChanges":        "Avvisa ändringar…",
+			"collapseMerge":             "Kollapsa sammanfogning",
+			"expandMerge":               "Utvida sammanfogning",
+			"colorHue":                  "Hue",
+			"colorAlpha":                "Ocklart",
+			"colorSaturationBrightness": "Mättighet och ljusstyrka",
+			"colorHex":                  "Hex-färg",
+			"colorEyeDropper":           "Välj en färg från skärmen",
+			"colorFormat":               "Färgformat",
+			"colorCopy":                 "Kopiera färg",
+			"colorRed":                  "Röd",
+			"colorGreen":                "Grön",
+			"colorBlue":                 "Blå",
+			"colorHueDegrees":           "Huegrader",
+			"colorSaturationPercent":    "Mättighetsprocent",
+			"colorBrightnessPercent":    "Ljusstyrkeprocent",
+			"colorLightnessPercent":     "Ljushetsprocent",
+			"colorOpacityPercent":       "Ocklartprocent",
+			"calendarPrevious":          "Föregående månad",
+			"calendarNext":              "Nästa månad",
+			"listClear":                 "Rensa",
+			"listNothingFound":          "Inga träffar",
+			"listSearch":                "Sök",
+			"commandSearch":             "Sök kommandon",
+			"commandSearchPlaceholder":  "Sök kommandon…",
+			"commandNoMatches":          "Inga matchande kommandon",
+			"commandLoading":            "Laddar…",
+			"commandList":               "Kommandon",
+			"breadcrumbsMore":           "Mer",
+			"emojiPicker":               "Emoji-urval",
+			"emojiSearch":               "Sök emoji",
+			"emojiSearchPlaceholder":    "Sök emoji…",
+			"emojiNoMatches":            "Inga matchande emoji",
+			"emojiCategories":           "Emoji-kategorier",
+			"emojiSkinTone":             "Hudton",
+			"emojiSkinToneDefault":      "Standardhudton",
+			"emojiSkinToneLight":        "Ljushudton",
+			"emojiSkinToneMediumLight":  "Medel-ljushudton",
+			"emojiSkinToneMedium":       "Medelhudton",
+			"emojiSkinToneMediumDark":   "Medel-mörk hudton",
+			"emojiSkinToneDark":         "Mörk hudton",
+			"emojiCategoryRecent":       "Senast använda",
+			"emojiCategorySmileys":      "Smileys & Emotioner",
+			"emojiCategoryPeople":       "Mänskliga figurer & kropp",
+			"emojiCategoryAnimals":      "Djur & natur",
+			"emojiCategoryFood":         "Mat & dryck",
+			"emojiCategoryTravel":       "Resor & platser",
+			"emojiCategoryActivities":   "Aktiviteter",
+			"emojiCategoryObjects":      "Objekt",
+			"emojiCategorySymbols":      "Symboler",
+			"emojiCategoryFlags":        "Flaggor",
+		},
+		SortBy: func(column string) string {
+			return "Sortera efter " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Oändrade rader: " + i18n.FormatNumber("sv", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sv"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sv"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sv"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sv"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sv"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Noder: " + i18n.FormatNumber("sv", float64(nodes)) + ", kanter: " + i18n.FormatNumber("sv", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " av " + i18n.FormatNumber("sv", float64(max_)) + " stjärnor"
+		},
+		ListResults: func(n int) string {
+			return "Resultat: " + i18n.FormatNumber("sv", float64(n))
+		},
+	})
+	baselocales.Supply("sw", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Fungua zote",
+			"diffStage":                 "Mstari",
+			"diffDiscardChanges":        "Futa Mabadiliko…",
+			"collapseMerge":             "Kukwama Ujumlishaji",
+			"expandMerge":               "Fungua Ujumlishaji",
+			"colorHue":                  "Ungufu",
+			"colorAlpha":                "Ukomo",
+			"colorSaturationBrightness": "Ukomo na mwanga",
+			"colorHex":                  "Rangi ya hex",
+			"colorEyeDropper":           "Chagua rangi kutoka kwenye skrini",
+			"colorFormat":               "Fomati ya rangi",
+			"colorCopy":                 "Nafaka",
+			"colorRed":                  "Vijvi",
+			"colorGreen":                "Blauni",
+			"colorBlue":                 "Blauni",
+			"colorHueDegrees":           "Ungufu wa mitaka",
+			"colorSaturationPercent":    "Ukomo wa asilimia",
+			"colorBrightnessPercent":    "Mwanga wa asilimia",
+			"colorLightnessPercent":     "Ukomo wa asilimia",
+			"colorOpacityPercent":       "Ukomo wa asilimia",
+			"calendarPrevious":          "Mwaka uliopita",
+			"calendarNext":              "Mwaka ujao",
+			"listClear":                 "Futa",
+			"listNothingFound":          "Hakuna matokeo",
+			"listSearch":                "Tafuta",
+			"commandSearch":             "Tafuta komando",
+			"commandSearchPlaceholder":  "Tafuta komando…",
+			"commandNoMatches":          "Hakuna komando zinazolingana",
+			"commandLoading":            "Inafungua…",
+			"commandList":               "Komando",
+			"breadcrumbsMore":           "Zaidi",
+			"emojiPicker":               "Pigoni la emoji",
+			"emojiSearch":               "Tafuta emoji",
+			"emojiSearchPlaceholder":    "Tafuta emoji…",
+			"emojiNoMatches":            "Hakuna emoji zinazolingana",
+			"emojiCategories":           "Vigawo vya emoji",
+			"emojiSkinTone":             "Ungufu wa mwili",
+			"emojiSkinToneDefault":      "Ungufu wa mwili wa kimsingi",
+			"emojiSkinToneLight":        "Ungufu wa mwili wa mwanga",
+			"emojiSkinToneMediumLight":  "Ungufu wa mwili wa kati",
+			"emojiSkinToneMedium":       "Ungufu wa mwili wa wa kati",
+			"emojiSkinToneMediumDark":   "Ungufu wa mwili wa ghafla",
+			"emojiSkinToneDark":         "Mwili mwenene",
+			"emojiCategoryRecent":       "Ilidhinishwa karibuni",
+			"emojiCategorySmileys":      "Wisho na Mawazo",
+			"emojiCategoryPeople":       "Watu na Jisio",
+			"emojiCategoryAnimals":      "Wanyama na Mazingira",
+			"emojiCategoryFood":         "Chakula na Matunda",
+			"emojiCategoryTravel":       "Makao na Miji",
+			"emojiCategoryActivities":   "Mashirika",
+			"emojiCategoryObjects":      "Viguvu",
+			"emojiCategorySymbols":      "Simu",
+			"emojiCategoryFlags":        "Bafu",
+		},
+		SortBy: func(column string) string {
+			return "Kusawazisha kwa " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Sehemu zisizobadilika: " + i18n.FormatNumber("sw", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sw"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sw"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sw"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sw"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("sw"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Mabano: " + i18n.FormatNumber("sw", float64(nodes)) + ", vigezo: " + i18n.FormatNumber("sw", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " ya " + i18n.FormatNumber("sw", float64(max_)) + " nyota"
+		},
+		ListResults: func(n int) string {
+			return "Matokeo: " + i18n.FormatNumber("sw", float64(n))
+		},
+	})
+	baselocales.Supply("ta", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "அனைத்தையும் விரிவுபடுத்தவும்",
+			"diffStage":                 "நிலை",
+			"diffDiscardChanges":        "மாற்றங்களை தவறவிடுங்கள்…",
+			"collapseMerge":             "சேர்க்கை இணைப்பை சுருக்கவும்",
+			"expandMerge":               "சேர்க்கை இணைப்பை விரிவுபடுத்தவும்",
+			"colorHue":                  "நிறம்",
+			"colorAlpha":                "பகுதி",
+			"colorSaturationBrightness": "செறிவு மற்றும் ஒளிச்சிதல்",
+			"colorHex":                  "எக்சா நிறம்",
+			"colorEyeDropper":           "திரையிலிருந்து ஒரு நிறத்தைத் தேர்ந்தெடுக்கவும்",
+			"colorFormat":               "நிற வடிவம்",
+			"colorCopy":                 "பிரதிநிதிப்படுத்தவும்",
+			"colorRed":                  "சிவப்பு",
+			"colorGreen":                "பச்சை",
+			"colorBlue":                 "நீலம்",
+			"colorHueDegrees":           "நிறம் படிக்கள்",
+			"colorSaturationPercent":    "செறிவு சதவீதம்",
+			"colorBrightnessPercent":    "ஒளிச்சிதல் சதவீதம்",
+			"colorLightnessPercent":     "குளிர்ச்சி சதவீதம்",
+			"colorOpacityPercent":       "பகுதி சதவீதம்",
+			"calendarPrevious":          "முந்தைய மாதம்",
+			"calendarNext":              "அடுத்த மாதம்",
+			"listClear":                 "கழித்துவிடு",
+			"listNothingFound":          "முடிவுகள் இல்லை",
+			"listSearch":                "தேடல்",
+			"commandSearch":             "கருவி கட்டளைகள்",
+			"commandSearchPlaceholder":  "கருவி கட்டளைகள்…",
+			"commandNoMatches":          "சுருக்கம் செய்யப்படாத கட்டளைகள்",
+			"commandLoading":            "மூலம்…",
+			"commandList":               "கட்டளைகள்",
+			"breadcrumbsMore":           "மேலும்",
+			"emojiPicker":               "ஐமோஜித் தேர்வு",
+			"emojiSearch":               "ஐமோஜியைத் தேடவும்",
+			"emojiSearchPlaceholder":    "ஐமோஜியைத் தேடவும்…",
+			"emojiNoMatches":            "சுருக்கம் செய்யப்படாத ஐமோஜிகள்",
+			"emojiCategories":           "ஐமோஜி வகைகள்",
+			"emojiSkinTone":             "தோல் நிறம்",
+			"emojiSkinToneDefault":      "தோல் நிறம் (தெளிவு)",
+			"emojiSkinToneLight":        "குறைந்த தோல் நிறம்",
+			"emojiSkinToneMediumLight":  "நடு-குறைந்த தோல் நிறம்",
+			"emojiSkinToneMedium":       "நடு தோல் நிறம்",
+			"emojiSkinToneMediumDark":   "நடு-குறைந்த தோல் நிறம்",
+			"emojiSkinToneDark":         "இளங்காலியின் நிறம்",
+			"emojiCategoryRecent":       "சமீபத்திய பயன்பாடுகள்",
+			"emojiCategorySmileys":      "கேடிகள் மற்றும் உணர்வுகள்",
+			"emojiCategoryPeople":       "மனிதர்கள் மற்றும் உடல்",
+			"emojiCategoryAnimals":      "விலங்குகள் மற்றும் இயற்கை",
+			"emojiCategoryFood":         "உணவு மற்றும் பானங்கள்",
+			"emojiCategoryTravel":       "பயணம் மற்றும் இடங்கள்",
+			"emojiCategoryActivities":   "செயல்பாடுகள்",
+			"emojiCategoryObjects":      "பொருட்கள்",
+			"emojiCategorySymbols":      "குறியீடுகள்",
+			"emojiCategoryFlags":        "கொடி",
+		},
+		SortBy: func(column string) string {
+			return column + " படிப்படியாக வரிசைப்படுத்தவும்"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "மாற்றப்படாத வரிசைகள்: " + i18n.FormatNumber("ta", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ta"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ta"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ta"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ta"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ta"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "நோடுகள்: " + i18n.FormatNumber("ta", float64(nodes)) + ", எல்லைகள்: " + i18n.FormatNumber("ta", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return i18n.FormatNumber("ta", float64(max_)) + " விளக்குகளில் " + value
+		},
+		ListResults: func(n int) string {
+			return "முடிவுகள்: " + i18n.FormatNumber("ta", float64(n))
+		},
+	})
+	baselocales.Supply("te", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "మొత్తం విస్తరించు",
+			"diffStage":                 "దశ",
+			"diffDiscardChanges":        "మార్పులను తొలగించు…",
+			"collapseMerge":             "మెర్జ్\u200cను సంకోచించు",
+			"expandMerge":               "మెర్జ్\u200cను విస్తరించు",
+			"colorHue":                  "హ్యూ",
+			"colorAlpha":                "అపాకృతి",
+			"colorSaturationBrightness": "సేచరేషన్ మరియు బ్రైట్నెస్",
+			"colorHex":                  "హెక్స్ రంగు",
+			"colorEyeDropper":           "స్క్రీన్ నుండి ఒక రంగు ఎంచుకో",
+			"colorFormat":               "రంగు ఫార్మాట్",
+			"colorCopy":                 "కాపీ రంగు",
+			"colorRed":                  "ఎరుపు",
+			"colorGreen":                "హరితం",
+			"colorBlue":                 "నీలం",
+			"colorHueDegrees":           "హ్యూ డిగ్రీలు",
+			"colorSaturationPercent":    "సేచరేషన్ శాతం",
+			"colorBrightnessPercent":    "బ్రైట్నెస్ శాతం",
+			"colorLightnessPercent":     "లైట్నెస్ శాతం",
+			"colorOpacityPercent":       "అపాకృతి శాతం",
+			"calendarPrevious":          "ముందు నెల",
+			"calendarNext":              "పిమ్మట నెల",
+			"listClear":                 "తొలగించు",
+			"listNothingFound":          "ఫలితాలు లేవు",
+			"listSearch":                "వెతకండి",
+			"commandSearch":             "కాండ్స్ అన్వేషించు",
+			"commandSearchPlaceholder":  "కాండ్స్ అన్వేషించు…",
+			"commandNoMatches":          "సరిపోలని కాండ్స్",
+			"commandLoading":            "లోడ్ అవుతోంది…",
+			"commandList":               "కాండ్స్",
+			"breadcrumbsMore":           "అదనం",
+			"emojiPicker":               "ఇమోజి పిక్\u200cర్",
+			"emojiSearch":               "ఇమోజి అన్వేషించు",
+			"emojiSearchPlaceholder":    "ఇమోజి అన్వేషించు…",
+			"emojiNoMatches":            "సరిపోలని ఇమోజి",
+			"emojiCategories":           "ఇమోజి కేటగిరీలు",
+			"emojiSkinTone":             "స్కిన్ టోన్",
+			"emojiSkinToneDefault":      "డిఫ్లెట్ స్కిన్ టోన్",
+			"emojiSkinToneLight":        "లైట్ స్కిన్ టోన్",
+			"emojiSkinToneMediumLight":  "మెడియం-లైట్ స్కిన్ టోన్",
+			"emojiSkinToneMedium":       "మెడియం స్కిన్ టోన్",
+			"emojiSkinToneMediumDark":   "మెడియం-డార్క్ స్కిన్ టోన్",
+			"emojiSkinToneDark":         "అరుదైన మృదుమేల",
+			"emojiCategoryRecent":       "చిన్నగా ఉపయోగించిన",
+			"emojiCategorySmileys":      "మోహనాలు & భావనలు",
+			"emojiCategoryPeople":       "మనుషులు & శరీరం",
+			"emojiCategoryAnimals":      "జంతువులు & స్వభావం",
+			"emojiCategoryFood":         "ఆహారం & పానీయం",
+			"emojiCategoryTravel":       "యాత్ర & ప్రదేశాలు",
+			"emojiCategoryActivities":   "కార్యకలాపాలు",
+			"emojiCategoryObjects":      "విషయాలు",
+			"emojiCategorySymbols":      "సంకేతాలు",
+			"emojiCategoryFlags":        "చిహ్నాలు",
+		},
+		SortBy: func(column string) string {
+			return column + " అనేది అమర్చు"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "మార్పులేని రేఖలు: " + i18n.FormatNumber("te", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("te"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("te"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("te"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("te"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("te"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "నోడ్స్: " + i18n.FormatNumber("te", float64(nodes)) + ", ఎడ్జ్స్: " + i18n.FormatNumber("te", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return i18n.FormatNumber("te", float64(max_)) + " నక్షత్రాలకు " + value
+		},
+		ListResults: func(n int) string {
+			return "ఫలితాలు: " + i18n.FormatNumber("te", float64(n))
+		},
+	})
+	baselocales.Supply("th", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "ขยายทั้งหมด",
+			"diffStage":                 "ช่วง",
+			"diffDiscardChanges":        "ยกเลิกการเปลี่ยนแปลง…",
+			"collapseMerge":             "พับการรวม",
+			"expandMerge":               "ขยายการรวม",
+			"colorHue":                  "สี",
+			"colorAlpha":                "ความโปร่งใส",
+			"colorSaturationBrightness": "ความอิ่มตัวและความสว่าง",
+			"colorHex":                  "สีแบบ hex",
+			"colorEyeDropper":           "เลือกสีจากหน้าจอ",
+			"colorFormat":               "รูปแบบสี",
+			"colorCopy":                 "คัดลอกสี",
+			"colorRed":                  "สีแดง",
+			"colorGreen":                "สีเขียว",
+			"colorBlue":                 "สีน้ำเงิน",
+			"colorHueDegrees":           "องศาสี",
+			"colorSaturationPercent":    "เปอร์เซ็นต์ความอิ่มตัว",
+			"colorBrightnessPercent":    "เปอร์เซ็นต์ความสว่าง",
+			"colorLightnessPercent":     "เปอร์เซ็นต์ความสว่างของแสง",
+			"colorOpacityPercent":       "เปอร์เซ็นต์ความโปร่งใส",
+			"calendarPrevious":          "เดือนก่อนหน้า",
+			"calendarNext":              "เดือนถัดไป",
+			"listClear":                 "ล้าง",
+			"listNothingFound":          "ไม่พบสิ่งใด",
+			"listSearch":                "ค้นหา",
+			"commandSearch":             "ค้นหาคำสั่ง",
+			"commandSearchPlaceholder":  "ค้นหาคำสั่ง…",
+			"commandNoMatches":          "ไม่มีคำสั่งที่ตรงกัน",
+			"commandLoading":            "กำลังโหลด…",
+			"commandList":               "คำสั่ง",
+			"breadcrumbsMore":           "เพิ่มเติม",
+			"emojiPicker":               "ตัวเลือกอิโมจิ",
+			"emojiSearch":               "ค้นหาอิโมจิ",
+			"emojiSearchPlaceholder":    "ค้นหาอิโมจิ…",
+			"emojiNoMatches":            "ไม่มีอิโมจิที่ตรงกัน",
+			"emojiCategories":           "หมวดหมู่อิโมจิ",
+			"emojiSkinTone":             "โทนผิว",
+			"emojiSkinToneDefault":      "โทนผิวเริ่มต้น",
+			"emojiSkinToneLight":        "โทนผิวสีอ่อน",
+			"emojiSkinToneMediumLight":  "โทนผิวสีอ่อนปานกลาง",
+			"emojiSkinToneMedium":       "โทนผิวปานกลาง",
+			"emojiSkinToneMediumDark":   "โทนผิวสีเข้มปานกลาง",
+			"emojiSkinToneDark":         "โทนผิวสีเข้ม",
+			"emojiCategoryRecent":       "เพิ่งใช้งาน",
+			"emojiCategorySmileys":      "อิโมจิและอารมณ์",
+			"emojiCategoryPeople":       "คนและร่างกาย",
+			"emojiCategoryAnimals":      "สัตว์และธรรมชาติ",
+			"emojiCategoryFood":         "อาหารและเครื่องดื่ม",
+			"emojiCategoryTravel":       "การเดินทางและสถานที่",
+			"emojiCategoryActivities":   "กิจกรรม",
+			"emojiCategoryObjects":      "วัตถุ",
+			"emojiCategorySymbols":      "สัญลักษณ์",
+			"emojiCategoryFlags":        "ธง",
+		},
+		SortBy: func(column string) string {
+			return "เรียงตาม " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "บรรทัดที่ไม่ได้เปลี่ยนแปลง: " + i18n.FormatNumber("th", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("th"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("th"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("th"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("th"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("th"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "โหนด: " + i18n.FormatNumber("th", float64(nodes)) + ", ขอบ: " + i18n.FormatNumber("th", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return "คะแนน " + value + " จาก " + i18n.FormatNumber("th", float64(max_)) + " ดาว"
+		},
+		ListResults: func(n int) string {
+			return "ผลลัพธ์: " + i18n.FormatNumber("th", float64(n))
+		},
+	})
+	baselocales.Supply("tr", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Hepsi genişlet",
+			"diffStage":                 "Aşama",
+			"diffDiscardChanges":        "Değişiklikleri İptal et…",
+			"collapseMerge":             "Birleştirme Daralt",
+			"expandMerge":               "Birleştirme Genişlet",
+			"colorHue":                  "Ton",
+			"colorAlpha":                "Yarı saydamlık",
+			"colorSaturationBrightness": "Doyma ve parlaklık",
+			"colorHex":                  "Ondalık renk",
+			"colorEyeDropper":           "Ekrandan bir renk seç",
+			"colorFormat":               "Renk formatı",
+			"colorCopy":                 "Renk kopyala",
+			"colorRed":                  "Kırmızı",
+			"colorGreen":                "Yeşil",
+			"colorBlue":                 "Mavi",
+			"colorHueDegrees":           "Ton derecesi",
+			"colorSaturationPercent":    "Doyma yüzdesi",
+			"colorBrightnessPercent":    "Parlaklık yüzdesi",
+			"colorLightnessPercent":     "Aydınlık yüzdesi",
+			"colorOpacityPercent":       "Yarı saydamlık yüzdesi",
+			"calendarPrevious":          "Önceki ay",
+			"calendarNext":              "Sonraki ay",
+			"listClear":                 "Temizle",
+			"listNothingFound":          "Sonuç bulunamadı",
+			"listSearch":                "Ara",
+			"commandSearch":             "Komutları ara",
+			"commandSearchPlaceholder":  "Komutları ara…",
+			"commandNoMatches":          "Eşleşmeyen komut yok",
+			"commandLoading":            "Yükleniyor…",
+			"commandList":               "Komutlar",
+			"breadcrumbsMore":           "Daha fazla",
+			"emojiPicker":               "Emojiler seçici",
+			"emojiSearch":               "Emoji ara",
+			"emojiSearchPlaceholder":    "Emoji ara…",
+			"emojiNoMatches":            "Eşleşmeyen emoji yok",
+			"emojiCategories":           "Emoji kategorileri",
+			"emojiSkinTone":             "Cilt tonu",
+			"emojiSkinToneDefault":      "Varsayılan cilt tonu",
+			"emojiSkinToneLight":        "Aydınlı cilt tonu",
+			"emojiSkinToneMediumLight":  "Orta-aydınlı cilt tonu",
+			"emojiSkinToneMedium":       "Orta cilt tonu",
+			"emojiSkinToneMediumDark":   "Orta-koyu cilt tonu",
+			"emojiSkinToneDark":         "Koyu tenek",
+			"emojiCategoryRecent":       "Son kullanılan",
+			"emojiCategorySmileys":      "Gülümsemeler & Duygular",
+			"emojiCategoryPeople":       "İnsanlar & Beden",
+			"emojiCategoryAnimals":      "Hayvanlar & Doğa",
+			"emojiCategoryFood":         "Yiyecek & İçecek",
+			"emojiCategoryTravel":       "Seyahat & Yerler",
+			"emojiCategoryActivities":   "Aktiviteler",
+			"emojiCategoryObjects":      "Nesneler",
+			"emojiCategorySymbols":      "Semboller",
+			"emojiCategoryFlags":        "Bayraklar",
+		},
+		SortBy: func(column string) string {
+			return column + " sütununa göre sırala"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Değiştirilmemiş satırlar: " + i18n.FormatNumber("tr", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("tr"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("tr"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("tr"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("tr"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("tr"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Düğüm: " + i18n.FormatNumber("tr", float64(nodes)) + ", kenar: " + i18n.FormatNumber("tr", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " yıldızdan " + i18n.FormatNumber("tr", float64(max_)) + " yıldız"
+		},
+		ListResults: func(n int) string {
+			return "Sonuçlar: " + i18n.FormatNumber("tr", float64(n))
+		},
+	})
+	baselocales.Supply("uk", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Розгорнути все",
+			"diffStage":                 "Етап",
+			"diffDiscardChanges":        "Скасувати зміни…",
+			"collapseMerge":             "Згорнути об'єднання",
+			"expandMerge":               "Розгорнути об'єднання",
+			"colorHue":                  "Тон",
+			"colorAlpha":                "Прозорість",
+			"colorSaturationBrightness": "Насиченість та яскравість",
+			"colorHex":                  "Шестнадцятковий колір",
+			"colorEyeDropper":           "Вибрати колір з екрану",
+			"colorFormat":               "Формат кольору",
+			"colorCopy":                 "Копіювати колір",
+			"colorRed":                  "Червоний",
+			"colorGreen":                "Зелений",
+			"colorBlue":                 "Синій",
+			"colorHueDegrees":           "Тон градусів",
+			"colorSaturationPercent":    "Насиченість відсотків",
+			"colorBrightnessPercent":    "Яскравість відсотків",
+			"colorLightnessPercent":     "Світлість відсотків",
+			"colorOpacityPercent":       "Прозорість відсотків",
+			"calendarPrevious":          "Прогід",
+			"calendarNext":              "Наступний місяць",
+			"listClear":                 "Очистити",
+			"listNothingFound":          "Нічого не знайдено",
+			"listSearch":                "Пошук",
+			"commandSearch":             "Пошук команд",
+			"commandSearchPlaceholder":  "Пошук команд…",
+			"commandNoMatches":          "Немає відповідних команд",
+			"commandLoading":            "Завантаження…",
+			"commandList":               "Команди",
+			"breadcrumbsMore":           "Більше",
+			"emojiPicker":               "Вибір емодзі",
+			"emojiSearch":               "Пошук емодзі",
+			"emojiSearchPlaceholder":    "Пошук емодзі…",
+			"emojiNoMatches":            "Немає відповідних емодзі",
+			"emojiCategories":           "Категорії емодзі",
+			"emojiSkinTone":             "Тон шкіри",
+			"emojiSkinToneDefault":      "Стандартний тон шкіри",
+			"emojiSkinToneLight":        "Світлий тон шкіри",
+			"emojiSkinToneMediumLight":  "Середньо-світлий тон шкіри",
+			"emojiSkinToneMedium":       "Середній тон шкіри",
+			"emojiSkinToneMediumDark":   "Середньо-темний тон шкіри",
+			"emojiSkinToneDark":         "Темний відтінок шкіри",
+			"emojiCategoryRecent":       "Нещодавно використані",
+			"emojiCategorySmileys":      "Смайлики та емоції",
+			"emojiCategoryPeople":       "Люди та тіло",
+			"emojiCategoryAnimals":      "Тварини та природа",
+			"emojiCategoryFood":         "Їжа та напої",
+			"emojiCategoryTravel":       "Подорожі та місця",
+			"emojiCategoryActivities":   "Діяльності",
+			"emojiCategoryObjects":      "Об'єкти",
+			"emojiCategorySymbols":      "Символи",
+			"emojiCategoryFlags":        "Прапорці",
+		},
+		SortBy: func(column string) string {
+			return "Сортувати за " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "Незмінені рядки: " + i18n.FormatNumber("uk", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("uk"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("uk"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("uk"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("uk"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("uk"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "Вузли: " + i18n.FormatNumber("uk", float64(nodes)) + ", ребра: " + i18n.FormatNumber("uk", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return "Кількість зірок: " + value + " з " + i18n.FormatNumber("uk", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "Результати: " + i18n.FormatNumber("uk", float64(n))
+		},
+	})
+	baselocales.Supply("ur", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "سبھی کچھ پھیلائیں",
+			"diffStage":                 "مرحلہ",
+			"diffDiscardChanges":        "تبدیلیاں ختم کریں…",
+			"collapseMerge":             "مرجہ کو کولپٹ کریں",
+			"expandMerge":               "مرجہ کو پھیلائیں",
+			"colorHue":                  "ہیو",
+			"colorAlpha":                "اپاکی",
+			"colorSaturationBrightness": "سچریشن اور روشنی",
+			"colorHex":                  "ہیکس رنگ",
+			"colorEyeDropper":           "اسکرین سے رنگ منتخب کریں",
+			"colorFormat":               "رنگ کا فارمیٹ",
+			"colorCopy":                 "کاپی کریں",
+			"colorRed":                  "لال",
+			"colorGreen":                "سبز",
+			"colorBlue":                 "نیلا",
+			"colorHueDegrees":           "ہیو ڈگری",
+			"colorSaturationPercent":    "سچریشن فیصد",
+			"colorBrightnessPercent":    "روشنی فیصد",
+			"colorLightnessPercent":     "لائٹنس فیصد",
+			"colorOpacityPercent":       "اپاکی فیصد",
+			"calendarPrevious":          "پچھلا مہینہ",
+			"calendarNext":              "اگلا مہینہ",
+			"listClear":                 "صاف کریں",
+			"listNothingFound":          "کوئی نتیجہ نہیں ملا",
+			"listSearch":                "تلاش کریں",
+			"commandSearch":             "کمانڈز کی تلاش",
+			"commandSearchPlaceholder":  "کمانڈز کی تلاش…",
+			"commandNoMatches":          "کوئی متطابق کمانڈ نہیں",
+			"commandLoading":            "لوڈ ہو رہا ہے…",
+			"commandList":               "کمانڈز",
+			"breadcrumbsMore":           "مزید",
+			"emojiPicker":               "ایموجی پیکر",
+			"emojiSearch":               "ایموجی کی تلاش",
+			"emojiSearchPlaceholder":    "ایموجی کی تلاش…",
+			"emojiNoMatches":            "کوئی متطابق ایموجی نہیں",
+			"emojiCategories":           "ایموجی کیز",
+			"emojiSkinTone":             "جلد کا رنگ",
+			"emojiSkinToneDefault":      "ڈیفالٹ جلد کا رنگ",
+			"emojiSkinToneLight":        "ہلکی جلد کا رنگ",
+			"emojiSkinToneMediumLight":  "میڈم لائٹ جلد کا رنگ",
+			"emojiSkinToneMedium":       "میڈم جلد کا رنگ",
+			"emojiSkinToneMediumDark":   "میڈم ڈارک جلد کا رنگ",
+			"emojiSkinToneDark":         "گہرے رنگ کا چہرہ",
+			"emojiCategoryRecent":       "اخیر میں استعمال شدہ",
+			"emojiCategorySmileys":      "مسکراہٹیں اور جذبات",
+			"emojiCategoryPeople":       "لوگ اور جسم",
+			"emojiCategoryAnimals":      "جانور اور قدرتی ماحول",
+			"emojiCategoryFood":         "کھانا پینا",
+			"emojiCategoryTravel":       "سفر اور مقامات",
+			"emojiCategoryActivities":   "فعالیتیں",
+			"emojiCategoryObjects":      "اشیاء",
+			"emojiCategorySymbols":      "علامات",
+			"emojiCategoryFlags":        "پرچم",
+		},
+		SortBy: func(column string) string {
+			return column + " کے مطابق ترتیب دیں"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return "تبدیلیوں کا کوئی تبدیلی نہیں: " + i18n.FormatNumber("ur", float64(n))
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ur"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ur"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ur"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ur"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("ur"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return "نودز: " + i18n.FormatNumber("ur", float64(nodes)) + "، ایجس: " + i18n.FormatNumber("ur", float64(edges))
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " ستاروں میں سے " + i18n.FormatNumber("ur", float64(max_))
+		},
+		ListResults: func(n int) string {
+			return "نتیجہ: " + i18n.FormatNumber("ur", float64(n))
+		},
+	})
+	baselocales.Supply("vi", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "Mở rộng tất cả",
+			"diffStage":                 "Đưa vào vùng chờ",
+			"diffDiscardChanges":        "Hủy thay đổi…",
+			"collapseMerge":             "Thu gọn phần hợp nhất",
+			"expandMerge":               "Mở rộng phần hợp nhất",
+			"colorHue":                  "Sắc độ",
+			"colorAlpha":                "Độ mờ đục",
+			"colorSaturationBrightness": "Độ bão hòa và độ sáng",
+			"colorHex":                  "Màu thập lục phân",
+			"colorEyeDropper":           "Chọn màu trên màn hình",
+			"colorFormat":               "Định dạng màu",
+			"colorCopy":                 "Sao chép màu",
+			"colorRed":                  "Đỏ",
+			"colorGreen":                "Lục",
+			"colorBlue":                 "Lam",
+			"colorHueDegrees":           "Sắc độ theo độ",
+			"colorSaturationPercent":    "Phần trăm độ bão hòa",
+			"colorBrightnessPercent":    "Phần trăm độ sáng",
+			"colorLightnessPercent":     "Phần trăm độ sáng HSL",
+			"colorOpacityPercent":       "Phần trăm độ mờ đục",
+			"calendarPrevious":          "Tháng trước",
+			"calendarNext":              "Tháng sau",
+			"listClear":                 "Xóa",
+			"listNothingFound":          "Không tìm thấy",
+			"listSearch":                "Tìm kiếm",
+			"commandSearch":             "Tìm lệnh",
+			"commandSearchPlaceholder":  "Tìm lệnh…",
+			"commandNoMatches":          "Không có lệnh phù hợp",
+			"commandLoading":            "Đang tải…",
+			"commandList":               "Lệnh",
+			"breadcrumbsMore":           "Thêm",
+			"emojiPicker":               "Bộ chọn biểu tượng cảm xúc",
+			"emojiSearch":               "Tìm biểu tượng cảm xúc",
+			"emojiSearchPlaceholder":    "Tìm biểu tượng cảm xúc…",
+			"emojiNoMatches":            "Không có biểu tượng cảm xúc phù hợp",
+			"emojiCategories":           "Danh mục biểu tượng cảm xúc",
+			"emojiSkinTone":             "Màu da",
+			"emojiSkinToneDefault":      "Màu da mặc định",
+			"emojiSkinToneLight":        "Da sáng",
+			"emojiSkinToneMediumLight":  "Da hơi sáng",
+			"emojiSkinToneMedium":       "Da trung bình",
+			"emojiSkinToneMediumDark":   "Da hơi sẫm",
+			"emojiSkinToneDark":         "Da sẫm",
+			"emojiCategoryRecent":       "Dùng gần đây",
+			"emojiCategorySmileys":      "Khuôn mặt và cảm xúc",
+			"emojiCategoryPeople":       "Người và cơ thể",
+			"emojiCategoryAnimals":      "Động vật và thiên nhiên",
+			"emojiCategoryFood":         "Đồ ăn và thức uống",
+			"emojiCategoryTravel":       "Du lịch và địa điểm",
+			"emojiCategoryActivities":   "Hoạt động",
+			"emojiCategoryObjects":      "Đồ vật",
+			"emojiCategorySymbols":      "Ký hiệu",
+			"emojiCategoryFlags":        "Cờ",
+		},
+		SortBy: func(column string) string {
+			return "Sắp xếp theo " + column
+		},
+		DiffUnchangedLines: func(n int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("vi", float64(n)) {
+			default:
+				b.WriteString(i18n.FormatNumber("vi", float64(n)))
+				b.WriteString(" dòng không đổi")
+			}
+			return b.String()
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("vi"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("vi"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("vi"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("vi"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("vi"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			var b strings.Builder
+			switch i18n.Cardinal("vi", float64(nodes)) {
+			default:
+				b.WriteString(i18n.FormatNumber("vi", float64(nodes)))
+				b.WriteString(" nút")
+			}
+			b.WriteString(", ")
+			switch i18n.Cardinal("vi", float64(edges)) {
+			default:
+				b.WriteString(i18n.FormatNumber("vi", float64(edges)))
+				b.WriteString(" cạnh")
+			}
+			return b.String()
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " trên " + i18n.FormatNumber("vi", float64(max_)) + " sao"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("Không có kết quả")
+			default:
+				switch i18n.Cardinal("vi", float64(n)) {
+				default:
+					b.WriteString(i18n.FormatNumber("vi", float64(n)))
+					b.WriteString(" kết quả")
+				}
+			}
+			return b.String()
+		},
+	})
+	baselocales.Supply("zh-Hant", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "全部展開",
+			"diffStage":                 "暫存",
+			"diffDiscardChanges":        "還原更改…",
+			"collapseMerge":             "收合合併",
+			"expandMerge":               "展開合併",
+			"colorHue":                  "色相",
+			"colorAlpha":                "不透明度",
+			"colorSaturationBrightness": "飽和度與亮度",
+			"colorHex":                  "十六進位色碼",
+			"colorEyeDropper":           "從螢幕取色",
+			"colorFormat":               "顏色格式",
+			"colorCopy":                 "複製顏色",
+			"colorRed":                  "紅色",
+			"colorGreen":                "綠色",
+			"colorBlue":                 "藍色",
+			"colorHueDegrees":           "色相角度",
+			"colorSaturationPercent":    "飽和度百分比",
+			"colorBrightnessPercent":    "亮度百分比",
+			"colorLightnessPercent":     "明度百分比",
+			"colorOpacityPercent":       "不透明度百分比",
+			"calendarPrevious":          "上個月",
+			"calendarNext":              "下個月",
+			"listClear":                 "清除",
+			"listNothingFound":          "找不到結果",
+			"listSearch":                "搜尋",
+			"commandSearch":             "搜尋指令",
+			"commandSearchPlaceholder":  "搜尋指令…",
+			"commandNoMatches":          "找不到相符的指令",
+			"commandLoading":            "載入中…",
+			"commandList":               "指令",
+			"breadcrumbsMore":           "更多",
+			"emojiPicker":               "表情符號選擇器",
+			"emojiSearch":               "搜尋表情符號",
+			"emojiSearchPlaceholder":    "搜尋表情符號…",
+			"emojiNoMatches":            "找不到相符的表情符號",
+			"emojiCategories":           "表情符號分類",
+			"emojiSkinTone":             "膚色",
+			"emojiSkinToneDefault":      "預設膚色",
+			"emojiSkinToneLight":        "淺膚色",
+			"emojiSkinToneMediumLight":  "較淺膚色",
+			"emojiSkinToneMedium":       "中等膚色",
+			"emojiSkinToneMediumDark":   "較深膚色",
+			"emojiSkinToneDark":         "深膚色",
+			"emojiCategoryRecent":       "最近使用",
+			"emojiCategorySmileys":      "笑臉與情感",
+			"emojiCategoryPeople":       "人物與身體",
+			"emojiCategoryAnimals":      "動物與自然",
+			"emojiCategoryFood":         "食物與飲料",
+			"emojiCategoryTravel":       "旅行與地點",
+			"emojiCategoryActivities":   "活動",
+			"emojiCategoryObjects":      "物品",
+			"emojiCategorySymbols":      "符號",
+			"emojiCategoryFlags":        "旗幟",
+		},
+		SortBy: func(column string) string {
+			return "依" + column + "排序"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return i18n.FormatNumber("zh-Hant", float64(n)) + " 行未修改"
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return i18n.FormatNumber("zh-Hant", float64(nodes)) + " 個節點，" + i18n.FormatNumber("zh-Hant", float64(edges)) + " 條邊"
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " 星（滿分 " + i18n.FormatNumber("zh-Hant", float64(max_)) + " 星）"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("無結果")
+			default:
+				switch i18n.Cardinal("zh-Hant", float64(n)) {
+				default:
+					b.WriteString(i18n.FormatNumber("zh-Hant", float64(n)))
+					b.WriteString(" 個結果")
+				}
+			}
+			return b.String()
+		},
+	})
+	textviewlocales.Supply("ar", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "ملاحظة",
+			"alertTip":       "نصيحة",
+			"alertImportant": "مهم",
+			"alertWarning":   "تحذير",
+			"alertCaution":   "حذر",
+		},
+	})
+	textviewlocales.Supply("bg", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Забележка",
+			"alertTip":       "Съвет",
+			"alertImportant": "Важно",
+			"alertWarning":   "Предупреждение",
+			"alertCaution":   "Предпазливост",
+		},
+	})
+	textviewlocales.Supply("bn", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "নোট",
+			"alertTip":       "টিপ",
+			"alertImportant": "গুরুত্বপূর্ণ",
+			"alertWarning":   "সতর্কতা",
+			"alertCaution":   "সতর্কতা",
+		},
+	})
+	textviewlocales.Supply("ca", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Nota",
+			"alertTip":       "Consell",
+			"alertImportant": "Important",
+			"alertWarning":   "Avís",
+			"alertCaution":   "Precaució",
+		},
+	})
+	textviewlocales.Supply("cs", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Poznámka",
+			"alertTip":       "Tip",
+			"alertImportant": "Důležité",
+			"alertWarning":   "Upozornění",
+			"alertCaution":   "Pozor",
+		},
+	})
+	textviewlocales.Supply("da", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Notat",
+			"alertTip":       "Tip",
+			"alertImportant": "Vigtigt",
+			"alertWarning":   "Advarsel",
+			"alertCaution":   "Varen",
+		},
+	})
+	textviewlocales.Supply("de", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Hinweis",
+			"alertTip":       "Tipp",
+			"alertImportant": "Wichtig",
+			"alertWarning":   "Warnung",
+			"alertCaution":   "Vorsicht",
+		},
+	})
+	textviewlocales.Supply("el", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Σημείωση",
+			"alertTip":       "Συμβουλή",
+			"alertImportant": "Σημαντικό",
+			"alertWarning":   "Προειδοποίηση",
+			"alertCaution":   "Προσοχή",
+		},
+	})
+	textviewlocales.Supply("es", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Nota",
+			"alertTip":       "Consejo",
+			"alertImportant": "Importante",
+			"alertWarning":   "Advertencia",
+			"alertCaution":   "Precaución",
+		},
+	})
+	textviewlocales.Supply("et", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Märkus",
+			"alertTip":       "Nõukogu",
+			"alertImportant": "Oluline",
+			"alertWarning":   "Hoiatus",
+			"alertCaution":   "Eelkõik",
+		},
+	})
+	textviewlocales.Supply("fa", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "یادداشت",
+			"alertTip":       "نکته",
+			"alertImportant": "مهم",
+			"alertWarning":   "هشدار",
+			"alertCaution":   "احتیاط",
+		},
+	})
+	textviewlocales.Supply("fi", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Huomio",
+			"alertTip":       "Vinkki",
+			"alertImportant": "Tärkeää",
+			"alertWarning":   "Varoitus",
+			"alertCaution":   "Varoitus",
+		},
+	})
+	textviewlocales.Supply("fil", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Paalala",
+			"alertTip":       "Tandaan",
+			"alertImportant": "Mahalaga",
+			"alertWarning":   "Babala",
+			"alertCaution":   "Mag-ingat",
+		},
+	})
+	textviewlocales.Supply("fr", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Note",
+			"alertTip":       "Conseil",
+			"alertImportant": "Important",
+			"alertWarning":   "Avertissement",
+			"alertCaution":   "Attention",
+		},
+	})
+	textviewlocales.Supply("gu", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "નોંધ",
+			"alertTip":       "તિપ્પણી",
+			"alertImportant": "મહત્વપૂર્ણ",
+			"alertWarning":   "સૂચના",
+			"alertCaution":   "સાવધાની",
+		},
+	})
+	textviewlocales.Supply("he", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "הערה",
+			"alertTip":       "טיפ",
+			"alertImportant": "חשוב",
+			"alertWarning":   "אזהרה",
+			"alertCaution":   "זהירות",
+		},
+	})
+	textviewlocales.Supply("hi", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "नोट",
+			"alertTip":       "सुझाव",
+			"alertImportant": "महत्वपूर्ण",
+			"alertWarning":   "चेतावनी",
+			"alertCaution":   "सावधानी",
+		},
+	})
+	textviewlocales.Supply("hr", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Napomena",
+			"alertTip":       "Savjet",
+			"alertImportant": "Važno",
+			"alertWarning":   "Upozorenje",
+			"alertCaution":   "Oprez",
+		},
+	})
+	textviewlocales.Supply("hu", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Megjegyzés",
+			"alertTip":       "Tipp",
+			"alertImportant": "Fontos",
+			"alertWarning":   "Figyelmeztetés",
+			"alertCaution":   "Vigyázat",
+		},
+	})
+	textviewlocales.Supply("id", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Catatan",
+			"alertTip":       "Tips",
+			"alertImportant": "Penting",
+			"alertWarning":   "Peringatan",
+			"alertCaution":   "Hati-hati",
+		},
+	})
+	textviewlocales.Supply("it", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Nota",
+			"alertTip":       "Suggerimento",
+			"alertImportant": "Importante",
+			"alertWarning":   "Avviso",
+			"alertCaution":   "Attenzione",
+		},
+	})
+	textviewlocales.Supply("ko", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "참고",
+			"alertTip":       "팁",
+			"alertImportant": "중요",
+			"alertWarning":   "경고",
+			"alertCaution":   "주의",
+		},
+	})
+	textviewlocales.Supply("lt", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Pastaba",
+			"alertTip":       "Patarimas",
+			"alertImportant": "Svarbu",
+			"alertWarning":   "Įspėjimas",
+			"alertCaution":   "Įspėjimas",
+		},
+	})
+	textviewlocales.Supply("lv", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Piezīme",
+			"alertTip":       "Padoms",
+			"alertImportant": "Svarīgi",
+			"alertWarning":   "Uzbrāžiens",
+			"alertCaution":   "Uzbrāžiens",
+		},
+	})
+	textviewlocales.Supply("ml", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "കുറിപ്പ്",
+			"alertTip":       "ചുരുക്കം",
+			"alertImportant": "പ്രധാനപ്പെട്ടത്",
+			"alertWarning":   "അവഗണന",
+			"alertCaution":   "ശ്രദ്ധിക്കുക",
+		},
+	})
+	textviewlocales.Supply("mr", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "टीप",
+			"alertTip":       "सल्ला",
+			"alertImportant": "महत्वाचे",
+			"alertWarning":   "अलर्त",
+			"alertCaution":   "सावधगिरी",
+		},
+	})
+	textviewlocales.Supply("ms", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Nota",
+			"alertTip":       "Tips",
+			"alertImportant": "Penting",
+			"alertWarning":   "Amaran",
+			"alertCaution":   "Perhatian",
+		},
+	})
+	textviewlocales.Supply("nb", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Notat",
+			"alertTip":       "Tips",
+			"alertImportant": "Viktig",
+			"alertWarning":   "Advarsel",
+			"alertCaution":   "Varsel",
+		},
+	})
+	textviewlocales.Supply("ne", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "नोट",
+			"alertTip":       "सुझाव",
+			"alertImportant": "महत्त्वपूर्ण",
+			"alertWarning":   "चेतावनी",
+			"alertCaution":   "सावधानी",
+		},
+	})
+	textviewlocales.Supply("nl", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Opmerking",
+			"alertTip":       "Tip",
+			"alertImportant": "Belangrijk",
+			"alertWarning":   "Waarschuwing",
+			"alertCaution":   "Zorgvuldigheid",
+		},
+	})
+	textviewlocales.Supply("pl", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Uwaga",
+			"alertTip":       "Wskazówka",
+			"alertImportant": "Ważne",
+			"alertWarning":   "Ostrzeżenie",
+			"alertCaution":   "Ostrzeżenie",
+		},
+	})
+	textviewlocales.Supply("pt-BR", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Nota",
+			"alertTip":       "Dica",
+			"alertImportant": "Importante",
+			"alertWarning":   "Aviso",
+			"alertCaution":   "Cuidado",
+		},
+	})
+	textviewlocales.Supply("ro", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Notă",
+			"alertTip":       "Sfat",
+			"alertImportant": "Important",
+			"alertWarning":   "Avertisment",
+			"alertCaution":   "Precauție",
+		},
+	})
+	textviewlocales.Supply("ru", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Примечание",
+			"alertTip":       "Совет",
+			"alertImportant": "Важно",
+			"alertWarning":   "Предупреждение",
+			"alertCaution":   "Осторожно",
+		},
+	})
+	textviewlocales.Supply("sk", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Poznámka",
+			"alertTip":       "Tip",
+			"alertImportant": "Dôležité",
+			"alertWarning":   "Varovanie",
+			"alertCaution":   "Opatrnosť",
+		},
+	})
+	textviewlocales.Supply("sl", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Opomba",
+			"alertTip":       "Nasvet",
+			"alertImportant": "Pomembno",
+			"alertWarning":   "Opozorilo",
+			"alertCaution":   "Ostrožnost",
+		},
+	})
+	textviewlocales.Supply("sr", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Напомена",
+			"alertTip":       "Савет",
+			"alertImportant": "Важно",
+			"alertWarning":   "Упозорење",
+			"alertCaution":   "Пажња",
+		},
+	})
+	textviewlocales.Supply("sv", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Notera",
+			"alertTip":       "Tips",
+			"alertImportant": "Viktigt",
+			"alertWarning":   "Varning",
+			"alertCaution":   "Försiktighet",
+		},
+	})
+	textviewlocales.Supply("sw", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Kumbusho",
+			"alertTip":       "Mashaurio",
+			"alertImportant": "Muhimu",
+			"alertWarning":   "Kwasa",
+			"alertCaution":   "Kwasa",
+		},
+	})
+	textviewlocales.Supply("ta", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "குறிப்பு",
+			"alertTip":       "குறிப்பு",
+			"alertImportant": "முக்கியம்",
+			"alertWarning":   "எச்சரிக்கை",
+			"alertCaution":   "கவலை",
+		},
+	})
+	textviewlocales.Supply("te", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "గమనిక",
+			"alertTip":       "సూచన",
+			"alertImportant": "ముఖ్యమైనది",
+			"alertWarning":   "అזהత",
+			"alertCaution":   "ప్రతికూలత",
+		},
+	})
+	textviewlocales.Supply("th", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "หมายเหตุ",
+			"alertTip":       "คำแนะนำ",
+			"alertImportant": "สำคัญ",
+			"alertWarning":   "คำเตือน",
+			"alertCaution":   "ระวัง",
+		},
+	})
+	textviewlocales.Supply("tr", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Not",
+			"alertTip":       "İpucu",
+			"alertImportant": "Önemli",
+			"alertWarning":   "Uyarı",
+			"alertCaution":   "Dikkat",
+		},
+	})
+	textviewlocales.Supply("uk", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Примітка",
+			"alertTip":       "Порада",
+			"alertImportant": "Важливо",
+			"alertWarning":   "Попередження",
+			"alertCaution":   "Остерігайтеся",
+		},
+	})
+	textviewlocales.Supply("ur", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "نوٹ",
+			"alertTip":       "تجویز",
+			"alertImportant": "اہم",
+			"alertWarning":   "اچانتا",
+			"alertCaution":   "احتیاط",
+		},
+	})
+	textviewlocales.Supply("vi", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "Ghi chú",
+			"alertTip":       "Mẹo",
+			"alertImportant": "Quan trọng",
+			"alertWarning":   "Cảnh báo",
+			"alertCaution":   "Thận trọng",
+		},
+	})
+	textviewlocales.Supply("zh-Hant", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "備註",
+			"alertTip":       "提示",
+			"alertImportant": "重要",
+			"alertWarning":   "警告",
+			"alertCaution":   "注意",
+		},
+	})
+	desktoplocales.Supply("ar", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "تعديل",
+			"window":                         "نافذة",
+			"about":                          "حول",
+			"hide":                           "إخفاء",
+			"hideOthers":                     "إخفاء الآخرين",
+			"showAll":                        "إظهار الكل",
+			"quit":                           "انتهاء",
+			"undo":                           "تراجع",
+			"redo":                           "إعادة",
+			"cut":                            "قص",
+			"copy":                           "نسخ",
+			"paste":                          "لصق",
+			"delete":                         "حذف",
+			"selectAll":                      "تحديد الكل",
+			"minimize":                       "تصغير",
+			"zoom":                           "تكبير",
+			"toggleFullScreen":               "تبديل الشاشة الكاملة",
+			"enterFullScreen":                "ادخل الشاشة الكاملة",
+			"exitFullScreen":                 "خروج من الشاشة الكاملة",
+			"close":                          "إغلاق",
+			"cancel":                         "إلغاء",
+			"ok":                             "موافق",
+			"scanCode":                       "مسح رمز",
+			"takePhoto":                      "تصوير صورة",
+			"guideDragHint":                  "اسحب",
+			"permissionAccessibility":        "إمكانية الوصول",
+			"permissionDeviceControl":        "التحكم في الجهاز والوصول إلى البيانات",
+			"permissionScreenRecording":      "تسجيل الشاشة",
+			"permissionScreenAudioRecording": "تسجيل الشاشة والصوت النظام",
+			"permissionInputMonitoring":      "مراقبة الإدخال",
+			"permissionFullDiskAccess":       "الوصول إلى القرص الكامل",
+			"permissionAppManagement":        "إدارة التطبيقات",
+			"permissionDeveloperTools":       "أدوات المطور",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "الوسائط وموسيقى آبل",
+			"authSessionDone":                "يمكنك إغلاق هذه الصفحة والعودة إلى التطبيق.",
+			"pasteAndMatchStyle":             "لصق ومطابقة الأسلوب",
+			"startSpeaking":                  "ابدأ التحدث",
+			"stopSpeaking":                   "أوقف التحدث",
+			"bringAllToFront":                "اجلب الكل إلى الأمام",
+			"checkForUpdates":                "التحقق من التحديثات…",
+			"services":                       "خدمات",
+			"help":                           "مساعدة",
+			"roleLink":                       "رابط",
+			"roleTab":                        "تبويب",
+			"roleSearchBox":                  "مربع البحث",
+			"roleStatus":                     "الحالة",
+			"roleMenu":                       "قائمة",
+			"roleMenuItem":                   "عنصر قائمة",
+			"roleDialog":                     "محادثة",
+			"roleAlert":                      "تنبيه",
+			"roleTable":                      "جدول",
+			"roleGrid":                       "شبكة",
+			"roleRow":                        "صف",
+			"roleColumnHeader":               "رأس عمود",
+			"roleCell":                       "خلية",
+			"roleTreeGrid":                   "شبكة شجرة",
+			"roleRowHeader":                  "رأس صف",
+			"roleSpinButton":                 "زر دوران",
+			"roleListBox":                    "قائمة منسدلة",
+			"roleOption":                     "خيار",
+			"roleComboBox":                   "قائمة منسدلة",
+			"roleGroup":                      "مجموعة",
+			"roleRegion":                     "منطقة",
+			"roleNavigation":                 "تصفح",
+			"roleTree":                       "شجرة",
+			"roleTreeItem":                   "عنصر شجرة",
+			"roleToolbar":                    "شريط أدوات",
+			"statePartiallyChecked":          "مختار جزئيًا",
+			"stateExpanded":                  "موسع",
+			"stateCollapsed":                 "مقلص",
+			"statePressed":                   "مضغوط",
+			"stateBusy":                      "مشغول",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "حول " + app
+		},
+		HideApp: func(app string) string {
+			return "إخفاء " + app
+		},
+		QuitApp: func(app string) string {
+			return "انتهاء " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "اسحب " + app + " إلى القائمة أعلاه للسماح بـ " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "مستوى العنوان " + level
+		},
+		StateLevel: func(level string) string {
+			return "مستوى " + level
+		},
+	})
+	desktoplocales.Supply("bg", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Редактирай",
+			"window":                         "Профил",
+			"about":                          "За",
+			"hide":                           "Скрий",
+			"hideOthers":                     "Скрий други",
+			"showAll":                        "Покажи всички",
+			"quit":                           "Излез",
+			"undo":                           "Отмени",
+			"redo":                           "Повтори",
+			"cut":                            "Рязане",
+			"copy":                           "Копирай",
+			"paste":                          "Копиране",
+			"delete":                         "Изтриване",
+			"selectAll":                      "Избери всичко",
+			"minimize":                       "Минимизиране",
+			"zoom":                           "Зум",
+			"toggleFullScreen":               "Превключване на пълно екран",
+			"enterFullScreen":                "Влез в пълно екран",
+			"exitFullScreen":                 "Излез от пълно екран",
+			"close":                          "Затвори",
+			"cancel":                         "Отказ",
+			"ok":                             "Добре",
+			"scanCode":                       "Сканирай код",
+			"takePhoto":                      "Сделай снимка",
+			"guideDragHint":                  "Плъзнете",
+			"permissionAccessibility":        "Достъпност",
+			"permissionDeviceControl":        "Управление на устройства и достъп до данни",
+			"permissionScreenRecording":      "Записване на екран",
+			"permissionScreenAudioRecording": "Записване на екран и системна аудио",
+			"permissionInputMonitoring":      "Мониторинг на входове",
+			"permissionFullDiskAccess":       "Достъп до цял диск",
+			"permissionAppManagement":        "Управление на приложения",
+			"permissionDeveloperTools":       "Инструменти за разработчици",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Медиа и Apple Music",
+			"authSessionDone":                "Може да затворите тази страница и да се върнете към приложението.",
+			"pasteAndMatchStyle":             "Прилепване и съответствие на стил",
+			"startSpeaking":                  "Започване на говорене",
+			"stopSpeaking":                   "Спри говорене",
+			"bringAllToFront":                "Превключване на всички на преден план",
+			"checkForUpdates":                "Проверка за обновяване…",
+			"services":                       "Услуги",
+			"help":                           "Помощ",
+			"roleLink":                       "свързване",
+			"roleTab":                        "табела",
+			"roleSearchBox":                  "поищно поле",
+			"roleStatus":                     "статус",
+			"roleMenu":                       "меню",
+			"roleMenuItem":                   "елемент от менюто",
+			"roleDialog":                     "диалог",
+			"roleAlert":                      "алерт",
+			"roleTable":                      "таблица",
+			"roleGrid":                       "мрежа",
+			"roleRow":                        "ред",
+			"roleColumnHeader":               "заглавие на колона",
+			"roleCell":                       "ячейка",
+			"roleTreeGrid":                   "дървесна мрежа",
+			"roleRowHeader":                  "заглавие на ред",
+			"roleSpinButton":                 "гъвкава бутон",
+			"roleListBox":                    "изборник",
+			"roleOption":                     "опция",
+			"roleComboBox":                   "комбинирано поле",
+			"roleGroup":                      "група",
+			"roleRegion":                     "регион",
+			"roleNavigation":                 "навигация",
+			"roleTree":                       "дърво",
+			"roleTreeItem":                   "елемент на дърво",
+			"roleToolbar":                    "панел с инструменти",
+			"statePartiallyChecked":          "частично маркиран",
+			"stateExpanded":                  "разширен",
+			"stateCollapsed":                 "свиван",
+			"statePressed":                   "натиснат",
+			"stateBusy":                      "зает",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "За " + app
+		},
+		HideApp: func(app string) string {
+			return "Скрий " + app
+		},
+		QuitApp: func(app string) string {
+			return "Излез " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Плъзнете " + app + " надолу, за да разрешите " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "уровень заглавие " + level
+		},
+		StateLevel: func(level string) string {
+			return "уровень " + level
+		},
+	})
+	desktoplocales.Supply("bn", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "সম্পাদনা",
+			"window":                         "লেন্দ",
+			"about":                          "সংবাদ",
+			"hide":                           "লুকান",
+			"hideOthers":                     "অন্য লুকান",
+			"showAll":                        "সব দেখান",
+			"quit":                           "বিরত",
+			"undo":                           "পিছনে",
+			"redo":                           "আগে",
+			"cut":                            "কাট",
+			"copy":                           "কপি করুন",
+			"paste":                          "পেস্ট",
+			"delete":                         "মুছে ফেলুন",
+			"selectAll":                      "সব নির্বাচন করুন",
+			"minimize":                       "কমিয়ে",
+			"zoom":                           "জুম",
+			"toggleFullScreen":               "পূর্ণ স্ক্রিন চালু/বন্ধ করুন",
+			"enterFullScreen":                "পূর্ণ স্ক্রিনে প্রবেশ করুন",
+			"exitFullScreen":                 "পূর্ণ স্ক্রিন থেকে বের হোন",
+			"close":                          "বন্ধ করুন",
+			"cancel":                         "বাতিল",
+			"ok":                             "ঠিক আছে",
+			"scanCode":                       "কোড স্ক্যান করুন",
+			"takePhoto":                      "ছবি নিন",
+			"guideDragHint":                  "ড্র্যাগ করুন",
+			"permissionAccessibility":        "অ্যাক্সেসিবিলিটি",
+			"permissionDeviceControl":        "ডিভাইস কন্ট্রোল এবং ডাটা অ্যাক্সেস",
+			"permissionScreenRecording":      "স্ক্রিন রেকর্ডিং",
+			"permissionScreenAudioRecording": "স্ক্রিন এবং সিস্টেম অডিও রেকর্ডিং",
+			"permissionInputMonitoring":      "ইনপুট মনিটরিং",
+			"permissionFullDiskAccess":       "পূর্ণ ডিস্ক অ্যাক্সেস",
+			"permissionAppManagement":        "অ্যাপ ম্যানেজমেন্ট",
+			"permissionDeveloperTools":       "ডেভেলপার টুলস",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "মিডিয়া এবং Apple Music",
+			"authSessionDone":                "আপনি এই পেজটি বন্ধ করতে পারেন এবং অ্যাপে ফিরে যেতে পারেন।",
+			"pasteAndMatchStyle":             "পেস্ট এবং স্টাইল ম্যাচ করুন",
+			"startSpeaking":                  "বলার শুরু করুন",
+			"stopSpeaking":                   "বলার বন্ধ করুন",
+			"bringAllToFront":                "সব সামনে আনুন",
+			"checkForUpdates":                "আপডেটের জন্য চেক করুন…",
+			"services":                       "সার্ভিস",
+			"help":                           "সহায়তা",
+			"roleLink":                       "লিংক",
+			"roleTab":                        "টেব",
+			"roleSearchBox":                  "সার্চ বক্স",
+			"roleStatus":                     "অবস্থা",
+			"roleMenu":                       "মেইনু",
+			"roleMenuItem":                   "মেইনু আইটেম",
+			"roleDialog":                     "ডায়ালগ",
+			"roleAlert":                      "অ্যালার্ট",
+			"roleTable":                      "টেবল",
+			"roleGrid":                       "গ্রিড",
+			"roleRow":                        "রেড",
+			"roleColumnHeader":               "কলাম হেডার",
+			"roleCell":                       "সেল",
+			"roleTreeGrid":                   "ট্রি গ্রিড",
+			"roleRowHeader":                  "রেড হেডার",
+			"roleSpinButton":                 "স্পিন বাটন",
+			"roleListBox":                    "লিস্ট বক্স",
+			"roleOption":                     "অপশন",
+			"roleComboBox":                   "কম্বো বক্স",
+			"roleGroup":                      "গ্রুপ",
+			"roleRegion":                     "অঞ্চল",
+			"roleNavigation":                 "ন্যাভিগেশন",
+			"roleTree":                       "ট্রি",
+			"roleTreeItem":                   "ট্রি আইটেম",
+			"roleToolbar":                    "টুলবার",
+			"statePartiallyChecked":          "অংশত চেক করা",
+			"stateExpanded":                  "প্রসারিত",
+			"stateCollapsed":                 "সংকুচিত",
+			"statePressed":                   "প্রেস করা",
+			"stateBusy":                      "ব্যস্ত",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "সংবাদ " + app
+		},
+		HideApp: func(app string) string {
+			return app + " লুকান"
+		},
+		QuitApp: func(app string) string {
+			return "বিরত " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return app + " উপরের তালিকায় ড্র্যাগ করুন যাতে " + permission + " অনুমতি দেওয়া যায়।"
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "হেডিং লেভেল " + level
+		},
+		StateLevel: func(level string) string {
+			return "লেভেল " + level
+		},
+	})
+	desktoplocales.Supply("ca", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Edició",
+			"window":                         "Finestra",
+			"about":                          "Sobre",
+			"hide":                           "Amagar",
+			"hideOthers":                     "Amagar altres",
+			"showAll":                        "Mostrar tot",
+			"quit":                           "Sortir",
+			"undo":                           "Desfer",
+			"redo":                           "Refacer",
+			"cut":                            "Tallar",
+			"copy":                           "Copia",
+			"paste":                          "Enganxar",
+			"delete":                         "Esborrar",
+			"selectAll":                      "Seleccionar tot",
+			"minimize":                       "Minimitzar",
+			"zoom":                           "Zoom",
+			"toggleFullScreen":               "Alternar pantalla completa",
+			"enterFullScreen":                "Entrar en pantalla completa",
+			"exitFullScreen":                 "Sortir de pantalla completa",
+			"close":                          "Tancar",
+			"cancel":                         "Cancel·la",
+			"ok":                             "D'acord",
+			"scanCode":                       "Escanejar codi",
+			"takePhoto":                      "Prendre una foto",
+			"guideDragHint":                  "Arrossegar",
+			"permissionAccessibility":        "Accessibilitat",
+			"permissionDeviceControl":        "Control de dispositius i accés a dades",
+			"permissionScreenRecording":      "Grabació de pantalla",
+			"permissionScreenAudioRecording": "Grabació de pantalla i àudio del sistema",
+			"permissionInputMonitoring":      "Monitorització d'entrada",
+			"permissionFullDiskAccess":       "Accés al disc complet",
+			"permissionAppManagement":        "Gestió d'aplicacions",
+			"permissionDeveloperTools":       "Eines de desenvolupament",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Mèdia i Apple Music",
+			"authSessionDone":                "Pots tancar aquesta pàgina i tornar a l'aplicació.",
+			"pasteAndMatchStyle":             "Enganxar i adaptar estil",
+			"startSpeaking":                  "Començar a parlar",
+			"stopSpeaking":                   "Aturar la parla",
+			"bringAllToFront":                "Portar tot al primer pla",
+			"checkForUpdates":                "Comprovar actualitzacions…",
+			"services":                       "Serveis",
+			"help":                           "Ajuda",
+			"roleLink":                       "enllaç",
+			"roleTab":                        "pepa",
+			"roleSearchBox":                  "caixa de cerca",
+			"roleStatus":                     "estat",
+			"roleMenu":                       "menú",
+			"roleMenuItem":                   "element de menú",
+			"roleDialog":                     "diàleg",
+			"roleAlert":                      "alerta",
+			"roleTable":                      "taula",
+			"roleGrid":                       "grilla",
+			"roleRow":                        "fila",
+			"roleColumnHeader":               "capçalera de columna",
+			"roleCell":                       "cèl·lula",
+			"roleTreeGrid":                   "grilla d'arbres",
+			"roleRowHeader":                  "capçalera de fila",
+			"roleSpinButton":                 "botó de gir",
+			"roleListBox":                    "llista d'opció",
+			"roleOption":                     "opció",
+			"roleComboBox":                   "combobox",
+			"roleGroup":                      "grup",
+			"roleRegion":                     "regió",
+			"roleNavigation":                 "navegació",
+			"roleTree":                       "arbre",
+			"roleTreeItem":                   "element d'arbre",
+			"roleToolbar":                    "barra d'eines",
+			"statePartiallyChecked":          "parcialment seleccionat",
+			"stateExpanded":                  "expansit",
+			"stateCollapsed":                 "rebatut",
+			"statePressed":                   "premit",
+			"stateBusy":                      "ocupat",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Sobre " + app
+		},
+		HideApp: func(app string) string {
+			return "Amagar " + app
+		},
+		QuitApp: func(app string) string {
+			return "Sortir " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Arrossegar " + app + " a la llista superior per permetre " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "nivell " + level
+		},
+		StateLevel: func(level string) string {
+			return "nivell " + level
+		},
+	})
+	desktoplocales.Supply("cs", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Upravit",
+			"window":                         "Okno",
+			"about":                          "O aplikaci",
+			"hide":                           "Skrýt",
+			"hideOthers":                     "Skrýt ostatní",
+			"showAll":                        "Zobrazit vše",
+			"quit":                           "Ukončit",
+			"undo":                           "Zpět",
+			"redo":                           "Dopředu",
+			"cut":                            "Vyříznout",
+			"copy":                           "Kopírovat",
+			"paste":                          "Vložit",
+			"delete":                         "Smazat",
+			"selectAll":                      "Vybrat vše",
+			"minimize":                       "Minimalizovat",
+			"zoom":                           "Přiblížit",
+			"toggleFullScreen":               "Přepnout plnoobratný režim",
+			"enterFullScreen":                "Vstoupit do plnoobratného režimu",
+			"exitFullScreen":                 "Ukončit plnoobratný režim",
+			"close":                          "Zavřít",
+			"cancel":                         "Zrušit",
+			"ok":                             "Doporučit",
+			"scanCode":                       "Skénovat kód",
+			"takePhoto":                      "Získat fotku",
+			"guideDragHint":                  "Přetáhnout",
+			"permissionAccessibility":        "Dostupnost",
+			"permissionDeviceControl":        "Ovládání zařízení a přístup k datům",
+			"permissionScreenRecording":      "Záznam obrazovky",
+			"permissionScreenAudioRecording": "Záznam obrazovky a systémového zvuku",
+			"permissionInputMonitoring":      "Monitorování vstupů",
+			"permissionFullDiskAccess":       "Přístup k celému disku",
+			"permissionAppManagement":        "Správa aplikací",
+			"permissionDeveloperTools":       "Vývojářské nástroje",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media a Apple Music",
+			"authSessionDone":                "Můžete tuto stránku zavřít a vrátit se do aplikace.",
+			"pasteAndMatchStyle":             "Vložit a shodit styl",
+			"startSpeaking":                  "Začít mluvit",
+			"stopSpeaking":                   "Zastavit mluvení",
+			"bringAllToFront":                "Přinést vše na přední rovinu",
+			"checkForUpdates":                "Zkontrolovat aktualizace…",
+			"services":                       "Služby",
+			"help":                           "Nápověda",
+			"roleLink":                       "Odkaz",
+			"roleTab":                        "záložka",
+			"roleSearchBox":                  "vyhledávací pole",
+			"roleStatus":                     "stav",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "prvek menu",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "upozornění",
+			"roleTable":                      "tabulka",
+			"roleGrid":                       "sítka",
+			"roleRow":                        "řádek",
+			"roleColumnHeader":               "hlavička sloupce",
+			"roleCell":                       "buňka",
+			"roleTreeGrid":                   "stromová sítka",
+			"roleRowHeader":                  "hlavička řádku",
+			"roleSpinButton":                 "tlačit tlačítko",
+			"roleListBox":                    "seznam",
+			"roleOption":                     "volba",
+			"roleComboBox":                   "kombinace",
+			"roleGroup":                      "skupina",
+			"roleRegion":                     "region",
+			"roleNavigation":                 "navigace",
+			"roleTree":                       "strom",
+			"roleTreeItem":                   "prvek stromu",
+			"roleToolbar":                    "panel nástrojů",
+			"statePartiallyChecked":          "částečně zaškrtnuto",
+			"stateExpanded":                  "rozbaleno",
+			"stateCollapsed":                 "zbaleno",
+			"statePressed":                   "stlačeno",
+			"stateBusy":                      "zabývané",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "O " + app
+		},
+		HideApp: func(app string) string {
+			return "Skrýt " + app
+		},
+		QuitApp: func(app string) string {
+			return "Ukončit " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Přetáhnout " + app + " do seznamu výše pro povolení " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "úroveň nadpisu " + level
+		},
+		StateLevel: func(level string) string {
+			return "úroveň " + level
+		},
+	})
+	desktoplocales.Supply("da", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Rediger",
+			"window":                         "Vindue",
+			"about":                          "Om",
+			"hide":                           "Skjul",
+			"hideOthers":                     "Skjul andre",
+			"showAll":                        "Vis alle",
+			"quit":                           "Afslut",
+			"undo":                           "Angreb",
+			"redo":                           "Gentag",
+			"cut":                            "Klip",
+			"copy":                           "Kopier",
+			"paste":                          "Lim",
+			"delete":                         "Slet",
+			"selectAll":                      "Vælg alt",
+			"minimize":                       "Minimer",
+			"zoom":                           "Zoom",
+			"toggleFullScreen":               "Skift fuld skærm",
+			"enterFullScreen":                "Indgå fuld skærm",
+			"exitFullScreen":                 "Forlad fuld skærm",
+			"close":                          "Luk",
+			"cancel":                         "Annuller",
+			"ok":                             "OK",
+			"scanCode":                       "Scan kode",
+			"takePhoto":                      "Tag foto",
+			"guideDragHint":                  "Træk",
+			"permissionAccessibility":        "Tilgængelighed",
+			"permissionDeviceControl":        "Enhedskontrol og dataadgang",
+			"permissionScreenRecording":      "Skærmoptagelse",
+			"permissionScreenAudioRecording": "Skærm- og systemlydoptagelse",
+			"permissionInputMonitoring":      "Inputovervågning",
+			"permissionFullDiskAccess":       "Fuld diskadgang",
+			"permissionAppManagement":        "Apphåndtering",
+			"permissionDeveloperTools":       "Udvikler værktøjer",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Medie og Apple Music",
+			"authSessionDone":                "Du kan lukke denne side og vende tilbage til appen.",
+			"pasteAndMatchStyle":             "Lim og match stil",
+			"startSpeaking":                  "Start tale",
+			"stopSpeaking":                   "Stop tale",
+			"bringAllToFront":                "Bring alle til forside",
+			"checkForUpdates":                "Tjek efter opdateringer…",
+			"services":                       "Tjenester",
+			"help":                           "Hjælp",
+			"roleLink":                       "link",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "søgefelt",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "menu element",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "alert",
+			"roleTable":                      "tabell",
+			"roleGrid":                       "gitter",
+			"roleRow":                        "række",
+			"roleColumnHeader":               "rækkeoverskrift",
+			"roleCell":                       "celle",
+			"roleTreeGrid":                   "trægitter",
+			"roleRowHeader":                  "rækkeoverskrift",
+			"roleSpinButton":                 "spin knap",
+			"roleListBox":                    "liste",
+			"roleOption":                     "valg",
+			"roleComboBox":                   "kombinationsfelt",
+			"roleGroup":                      "gruppe",
+			"roleRegion":                     "region",
+			"roleNavigation":                 "navigation",
+			"roleTree":                       "træ",
+			"roleTreeItem":                   "træelement",
+			"roleToolbar":                    "værktøjslinje",
+			"statePartiallyChecked":          "delvist markeret",
+			"stateExpanded":                  "udvidet",
+			"stateCollapsed":                 "kollaps",
+			"statePressed":                   "trykt",
+			"stateBusy":                      "beskæftigelse",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Om " + app
+		},
+		HideApp: func(app string) string {
+			return "Skjul " + app
+		},
+		QuitApp: func(app string) string {
+			return "Afslut " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Træk " + app + " til listen ovenfor for at tillade " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "overskrift niveau " + level
+		},
+		StateLevel: func(level string) string {
+			return "niveau " + level
+		},
+	})
+	desktoplocales.Supply("de", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Bearbeiten",
+			"window":                         "Fenster",
+			"about":                          "Über",
+			"hide":                           "Ausblenden",
+			"hideOthers":                     "Andere ausblenden",
+			"showAll":                        "Alle einblenden",
+			"quit":                           "Beenden",
+			"undo":                           "Widerrufen",
+			"redo":                           "Wiederholen",
+			"cut":                            "Ausschneiden",
+			"copy":                           "Kopieren",
+			"paste":                          "Einsetzen",
+			"delete":                         "Löschen",
+			"selectAll":                      "Alles auswählen",
+			"minimize":                       "Im Dock ablegen",
+			"zoom":                           "Zoomen",
+			"toggleFullScreen":               "Vollbild umschalten",
+			"enterFullScreen":                "Vollbildmodus",
+			"exitFullScreen":                 "Vollbildmodus beenden",
+			"close":                          "Schließen",
+			"cancel":                         "Abbrechen",
+			"ok":                             "OK",
+			"scanCode":                       "Code scannen",
+			"takePhoto":                      "Foto aufnehmen",
+			"guideDragHint":                  "Ziehen",
+			"permissionAccessibility":        "Bedienungshilfen",
+			"permissionDeviceControl":        "Gerätesteuerung und Datenzugriff",
+			"permissionScreenRecording":      "Bildschirmaufnahme",
+			"permissionScreenAudioRecording": "Aufnahme von Bildschirm und Systemaudio",
+			"permissionInputMonitoring":      "Eingabeüberwachung",
+			"permissionFullDiskAccess":       "Festplattenvollzugriff",
+			"permissionAppManagement":        "App-Verwaltung",
+			"permissionDeveloperTools":       "Entwicklerwerkzeuge",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Medien und Apple Music",
+			"authSessionDone":                "Du kannst diese Seite schließen und zur App zurückkehren.",
+			"pasteAndMatchStyle":             "Einsetzen und Stil anpassen",
+			"startSpeaking":                  "Sprachausgabe starten",
+			"stopSpeaking":                   "Sprachausgabe stoppen",
+			"bringAllToFront":                "Alle nach vorne bringen",
+			"checkForUpdates":                "Nach Updates suchen…",
+			"services":                       "Dienste",
+			"help":                           "Hilfe",
+			"roleLink":                       "Link",
+			"roleTab":                        "Tab",
+			"roleSearchBox":                  "Suchfeld",
+			"roleStatus":                     "Status",
+			"roleMenu":                       "Menü",
+			"roleMenuItem":                   "Menüeintrag",
+			"roleDialog":                     "Dialog",
+			"roleAlert":                      "Warnung",
+			"roleTable":                      "Tabelle",
+			"roleGrid":                       "Raster",
+			"roleRow":                        "Zeile",
+			"roleColumnHeader":               "Spaltenüberschrift",
+			"roleCell":                       "Zelle",
+			"roleTreeGrid":                   "Baumraster",
+			"roleRowHeader":                  "Zeilenüberschrift",
+			"roleSpinButton":                 "Drehfeld",
+			"roleListBox":                    "Listenfeld",
+			"roleOption":                     "Option",
+			"roleComboBox":                   "Kombinationsfeld",
+			"roleGroup":                      "Gruppe",
+			"roleRegion":                     "Bereich",
+			"roleNavigation":                 "Navigation",
+			"roleTree":                       "Baum",
+			"roleTreeItem":                   "Baumelement",
+			"roleToolbar":                    "Symbolleiste",
+			"statePartiallyChecked":          "teilweise aktiviert",
+			"stateExpanded":                  "erweitert",
+			"stateCollapsed":                 "eingeklappt",
+			"statePressed":                   "gedrückt",
+			"stateBusy":                      "beschäftigt",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Eingabe",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Rücktaste",
+			"keyDelete":                      "Entf",
+			"keyHome":                        "Pos1",
+			"keyEnd":                         "Ende",
+			"keyPageUp":                      "Bild auf",
+			"keyPageDown":                    "Bild ab",
+			"keySpace":                       "Leertaste",
+		},
+		AboutApp: func(app string) string {
+			return "Über " + app
+		},
+		HideApp: func(app string) string {
+			return app + " ausblenden"
+		},
+		QuitApp: func(app string) string {
+			return app + " beenden"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Ziehe " + app + " in die Liste oben, um „" + permission + "“ zu erlauben."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "Überschrift der Ebene " + level
+		},
+		StateLevel: func(level string) string {
+			return "Ebene " + level
+		},
+	})
+	desktoplocales.Supply("el", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Επεξεργασία",
+			"window":                         "Παράθυρο",
+			"about":                          "Περί",
+			"hide":                           "Απόκρυψη",
+			"hideOthers":                     "Απόκρυψη άλλων",
+			"showAll":                        "Εμφάνιση όλων",
+			"quit":                           "Έξοδος",
+			"undo":                           "Ανατροπή",
+			"redo":                           "Επαναφορά",
+			"cut":                            "Κοπή",
+			"copy":                           "Αντιγραφή",
+			"paste":                          "Επικόλληση",
+			"delete":                         "Διαγραφή",
+			"selectAll":                      "Επιλογή όλων",
+			"minimize":                       "Μειώση μεγέθους",
+			"zoom":                           "Μεγέθυνση",
+			"toggleFullScreen":               "Εναλλαγή ολόκληρης οθόνης",
+			"enterFullScreen":                "Εισαγωγή ολόκληρης οθόνης",
+			"exitFullScreen":                 "Έξοδος από ολόκληρη οθόνη",
+			"close":                          "Κλείσιμο",
+			"cancel":                         "Ακύρωση",
+			"ok":                             "ΟΚ",
+			"scanCode":                       "Σάρωση κωδικού",
+			"takePhoto":                      "Λήψη φωτογραφίας",
+			"guideDragHint":                  "Ανέλκυση",
+			"permissionAccessibility":        "Πρόσβαση",
+			"permissionDeviceControl":        "Ελέγχος συσκευών και πρόσβαση στα δεδομένα",
+			"permissionScreenRecording":      "Εγγραφή οθόνης",
+			"permissionScreenAudioRecording": "Εγγραφή οθόνης και ηχητικού συστήματος",
+			"permissionInputMonitoring":      "Παρακολούθηση εισόδου",
+			"permissionFullDiskAccess":       "Πλήρης πρόσβαση στο δίσκο",
+			"permissionAppManagement":        "Διαχείριση εφαρμογών",
+			"permissionDeveloperTools":       "Εργαλεία προγραμματισμού",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Μέσα και Apple Music",
+			"authSessionDone":                "Μπορείτε να κλείσετε αυτή τη σελίδα και να επιστρέψετε στην εφαρμογή.",
+			"pasteAndMatchStyle":             "Επικόλληση και τήρηση στυλ",
+			"startSpeaking":                  "Έναρξη ομιλίας",
+			"stopSpeaking":                   "Διακοπή ομιλίας",
+			"bringAllToFront":                "Εμφάνιση όλων στο πρώτο επίπεδο",
+			"checkForUpdates":                "Έλεγχος για ενημερώσεις…",
+			"services":                       "Υπηρεσίες",
+			"help":                           "Βοήθεια",
+			"roleLink":                       "σύνδεσμος",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "κατάστημα αναζήτησης",
+			"roleStatus":                     "κατάσταση",
+			"roleMenu":                       "μενού",
+			"roleMenuItem":                   "στοιχείο μενού",
+			"roleDialog":                     "διάλογος",
+			"roleAlert":                      "προειδοποίηση",
+			"roleTable":                      "πίνακας",
+			"roleGrid":                       "πλέγμα",
+			"roleRow":                        "γραμμή",
+			"roleColumnHeader":               "επίκεντρο στήλης",
+			"roleCell":                       "κύτταρο",
+			"roleTreeGrid":                   "δέντρο πλέγματος",
+			"roleRowHeader":                  "επίκεντρο γραμμής",
+			"roleSpinButton":                 "κнопό σπιν",
+			"roleListBox":                    "λίστα",
+			"roleOption":                     "επιλογή",
+			"roleComboBox":                   "συμπληρωματικό",
+			"roleGroup":                      "ομάδα",
+			"roleRegion":                     "περιοχή",
+			"roleNavigation":                 "πλοήγηση",
+			"roleTree":                       "δέντρο",
+			"roleTreeItem":                   "στοιχείο δέντρου",
+			"roleToolbar":                    "εργαλείο",
+			"statePartiallyChecked":          "μερτικά επιλεγμένο",
+			"stateExpanded":                  "εκτεταμένο",
+			"stateCollapsed":                 "συμπτυγμένο",
+			"statePressed":                   "πατημένο",
+			"stateBusy":                      "ασχολημένο",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Περί " + app
+		},
+		HideApp: func(app string) string {
+			return "Απόκρυψη " + app
+		},
+		QuitApp: func(app string) string {
+			return "Έξοδος " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Ανελκύστε το " + app + " στην παραπάνω λίστα για να επιτρέψετε το " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "επίπεδο τίτλου " + level
+		},
+		StateLevel: func(level string) string {
+			return "επίπεδο " + level
+		},
+	})
+	desktoplocales.Supply("es", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Edición",
+			"window":                         "Ventana",
+			"about":                          "Acerca de",
+			"hide":                           "Ocultar",
+			"hideOthers":                     "Ocultar el resto",
+			"showAll":                        "Mostrar todo",
+			"quit":                           "Salir",
+			"undo":                           "Deshacer",
+			"redo":                           "Rehacer",
+			"cut":                            "Cortar",
+			"copy":                           "Copiar",
+			"paste":                          "Pegar",
+			"delete":                         "Eliminar",
+			"selectAll":                      "Seleccionar todo",
+			"minimize":                       "Minimizar",
+			"zoom":                           "Zoom",
+			"toggleFullScreen":               "Alternar pantalla completa",
+			"enterFullScreen":                "Activar pantalla completa",
+			"exitFullScreen":                 "Salir de pantalla completa",
+			"close":                          "Cerrar",
+			"cancel":                         "Cancelar",
+			"ok":                             "Aceptar",
+			"scanCode":                       "Escanear código",
+			"takePhoto":                      "Hacer foto",
+			"guideDragHint":                  "Arrastrar",
+			"permissionAccessibility":        "Accesibilidad",
+			"permissionDeviceControl":        "Control de dispositivos y acceso a los datos",
+			"permissionScreenRecording":      "Grabación de pantalla",
+			"permissionScreenAudioRecording": "Grabación de pantalla y audio del sistema",
+			"permissionInputMonitoring":      "Monitorización de entrada",
+			"permissionFullDiskAccess":       "Acceso total al disco",
+			"permissionAppManagement":        "Gestión de apps",
+			"permissionDeveloperTools":       "Herramientas de desarrollo",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Contenido multimedia y Apple Music",
+			"authSessionDone":                "Puedes cerrar esta página y volver a la app.",
+			"pasteAndMatchStyle":             "Pegar con el mismo estilo",
+			"startSpeaking":                  "Iniciar locución",
+			"stopSpeaking":                   "Detener locución",
+			"bringAllToFront":                "Traer todo al frente",
+			"checkForUpdates":                "Buscar actualizaciones…",
+			"services":                       "Servicios",
+			"help":                           "Ayuda",
+			"roleLink":                       "enlace",
+			"roleTab":                        "pestaña",
+			"roleSearchBox":                  "campo de búsqueda",
+			"roleStatus":                     "estado",
+			"roleMenu":                       "menú",
+			"roleMenuItem":                   "opción de menú",
+			"roleDialog":                     "cuadro de diálogo",
+			"roleAlert":                      "alerta",
+			"roleTable":                      "tabla",
+			"roleGrid":                       "cuadrícula",
+			"roleRow":                        "fila",
+			"roleColumnHeader":               "encabezado de columna",
+			"roleCell":                       "celda",
+			"roleTreeGrid":                   "cuadrícula jerárquica",
+			"roleRowHeader":                  "encabezado de fila",
+			"roleSpinButton":                 "control de incremento",
+			"roleListBox":                    "cuadro de lista",
+			"roleOption":                     "opción",
+			"roleComboBox":                   "cuadro combinado",
+			"roleGroup":                      "grupo",
+			"roleRegion":                     "región",
+			"roleNavigation":                 "navegación",
+			"roleTree":                       "árbol",
+			"roleTreeItem":                   "elemento del árbol",
+			"roleToolbar":                    "barra de herramientas",
+			"statePartiallyChecked":          "marcado parcialmente",
+			"stateExpanded":                  "expandido",
+			"stateCollapsed":                 "contraído",
+			"statePressed":                   "pulsado",
+			"stateBusy":                      "ocupado",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Intro",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Retroceso",
+			"keyDelete":                      "Supr",
+			"keyHome":                        "Inicio",
+			"keyEnd":                         "Fin",
+			"keyPageUp":                      "Re Pág",
+			"keyPageDown":                    "Av Pág",
+			"keySpace":                       "Espacio",
+		},
+		AboutApp: func(app string) string {
+			return "Acerca de " + app
+		},
+		HideApp: func(app string) string {
+			return "Ocultar " + app
+		},
+		QuitApp: func(app string) string {
+			return "Salir de " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Arrastra " + app + " a la lista de arriba para permitir el acceso a «" + permission + "»."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "título de nivel " + level
+		},
+		StateLevel: func(level string) string {
+			return "nivel " + level
+		},
+	})
+	desktoplocales.Supply("et", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Muuda",
+			"window":                         "Aken",
+			"about":                          "Teave",
+			"hide":                           "Peida",
+			"hideOthers":                     "Peida teised",
+			"showAll":                        "Kõik näidata",
+			"quit":                           "Välja minna",
+			"undo":                           "Tõmbata tagasi",
+			"redo":                           "Kordata",
+			"cut":                            "Lõigata",
+			"copy":                           "Kopeeri",
+			"paste":                          "Kopeerida",
+			"delete":                         "Kustuta",
+			"selectAll":                      "Vali kõik",
+			"minimize":                       "Vähenda suurt",
+			"zoom":                           "Suurenda",
+			"toggleFullScreen":               "Lülita täiskäru",
+			"enterFullScreen":                "Sisena täiskäru",
+			"exitFullScreen":                 "Välja täiskäru",
+			"close":                          "Sulge",
+			"cancel":                         "Loobu",
+			"ok":                             "OK",
+			"scanCode":                       "Scani kood",
+			"takePhoto":                      "Võta pilt",
+			"guideDragHint":                  "Võta",
+			"permissionAccessibility":        "Juhatus",
+			"permissionDeviceControl":        "Seadme juhtimine ja anded",
+			"permissionScreenRecording":      "Ekraani salvestamine",
+			"permissionScreenAudioRecording": "Ekraani ja süsteemi heli salvestamine",
+			"permissionInputMonitoring":      "Sisendi jälgimine",
+			"permissionFullDiskAccess":       "Täisdisk juurdepääs",
+			"permissionAppManagement":        "Rakenduste juhtimine",
+			"permissionDeveloperTools":       "Arendajate vahendid",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Mediain ja Apple Music",
+			"authSessionDone":                "Saate seda lehekülge sulgeda ja tagasi rakendusse.",
+			"pasteAndMatchStyle":             "Kopeeri ja sobita stiil",
+			"startSpeaking":                  "Alusta kõne",
+			"stopSpeaking":                   "Peata kõne",
+			"bringAllToFront":                "Toomi kõik esile",
+			"checkForUpdates":                "Otsi uuendusi…",
+			"services":                       "Teenused",
+			"help":                           "Abi",
+			"roleLink":                       "link",
+			"roleTab":                        "tabel",
+			"roleSearchBox":                  "otsinguväljund",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menüü",
+			"roleMenuItem":                   "menüüliik",
+			"roleDialog":                     "dialoog",
+			"roleAlert":                      "hüüet",
+			"roleTable":                      "tabel",
+			"roleGrid":                       "ruudustik",
+			"roleRow":                        "rida",
+			"roleColumnHeader":               "veergpealkiri",
+			"roleCell":                       "rak",
+			"roleTreeGrid":                   "puudutustabel",
+			"roleRowHeader":                  "riippealkiri",
+			"roleSpinButton":                 "pöörleknupp",
+			"roleListBox":                    "loend",
+			"roleOption":                     "valik",
+			"roleComboBox":                   "kombineeritud loend",
+			"roleGroup":                      "rühm",
+			"roleRegion":                     "piirkond",
+			"roleNavigation":                 "navigatsioon",
+			"roleTree":                       "puu",
+			"roleTreeItem":                   "puu element",
+			"roleToolbar":                    "riistapaneel",
+			"statePartiallyChecked":          "osaliselt märgistatud",
+			"stateExpanded":                  "laienenud",
+			"stateCollapsed":                 "kõrvaldatud",
+			"statePressed":                   "sõrmitud",
+			"stateBusy":                      "töötlemisel",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Teave rakenduse " + app + " kohta"
+		},
+		HideApp: func(app string) string {
+			return "Peida rakendus " + app
+		},
+		QuitApp: func(app string) string {
+			return "Välja minna rakenduse " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Võta rakendus " + app + " ülalolevast loendist lubamiseks " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "pealkirja tase " + level
+		},
+		StateLevel: func(level string) string {
+			return "tase " + level
+		},
+	})
+	desktoplocales.Supply("fa", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "ویرایش",
+			"window":                         "پنجره",
+			"about":                          "درباره",
+			"hide":                           "مخفی کردن",
+			"hideOthers":                     "نمایش سایر موارد",
+			"showAll":                        "نمایش همه",
+			"quit":                           "خروج",
+			"undo":                           "بازگشت",
+			"redo":                           "تکرار",
+			"cut":                            "برش",
+			"copy":                           "کپی",
+			"paste":                          "جاسازی",
+			"delete":                         "حذف",
+			"selectAll":                      "انتخاب همه",
+			"minimize":                       "کوچک کردن",
+			"zoom":                           "بزرگنمایی",
+			"toggleFullScreen":               "فعال\u200cسازی حالت تمام صفحه",
+			"enterFullScreen":                "ورود به حالت تمام صفحه",
+			"exitFullScreen":                 "خروج از حالت تمام صفحه",
+			"close":                          "بستن",
+			"cancel":                         "لغو",
+			"ok":                             "تایید",
+			"scanCode":                       "اسکن کد",
+			"takePhoto":                      "تصویربرداری",
+			"guideDragHint":                  "بکشید",
+			"permissionAccessibility":        "دسترسی\u200cپذیری",
+			"permissionDeviceControl":        "کنترل دستگاه و دسترسی به داده",
+			"permissionScreenRecording":      "سجل\u200cبرداری از صفحه",
+			"permissionScreenAudioRecording": "سجل\u200cبرداری از صفحه و صدا سیستم",
+			"permissionInputMonitoring":      "پایش ورودی",
+			"permissionFullDiskAccess":       "دسترسی به دیسک کامل",
+			"permissionAppManagement":        "مدیریت برنامه",
+			"permissionDeveloperTools":       "ابزار توسعه\u200cدهنده",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "رسانه و موسیقی اپل",
+			"authSessionDone":                "شما می\u200cتوانید این صفحه را ببندید و به برنامه برگردید.",
+			"pasteAndMatchStyle":             "جاسازی و تطبیق سبک",
+			"startSpeaking":                  "شروع صحبت کردن",
+			"stopSpeaking":                   "توقف صحبت کردن",
+			"bringAllToFront":                "برگرداندن همه به جلو",
+			"checkForUpdates":                "جست\u200cوجو برای بروزرسانی\u200cها…",
+			"services":                       "خدمات",
+			"help":                           "کمک",
+			"roleLink":                       "لینک",
+			"roleTab":                        "تب",
+			"roleSearchBox":                  "جعبه جست\u200cوجو",
+			"roleStatus":                     "وضعیت",
+			"roleMenu":                       "منو",
+			"roleMenuItem":                   "عنصر منو",
+			"roleDialog":                     "دیاگراف",
+			"roleAlert":                      "هشدار",
+			"roleTable":                      "جدول",
+			"roleGrid":                       "شبکه",
+			"roleRow":                        "ردیف",
+			"roleColumnHeader":               "سرستون ستون",
+			"roleCell":                       "سلول",
+			"roleTreeGrid":                   "شبکه درختی",
+			"roleRowHeader":                  "سرستون ردیف",
+			"roleSpinButton":                 "دکمه چرخ\u200cگردان",
+			"roleListBox":                    "لیست کشویی",
+			"roleOption":                     "گزینه",
+			"roleComboBox":                   "کامبو باکس",
+			"roleGroup":                      "گروه",
+			"roleRegion":                     "منطقه",
+			"roleNavigation":                 "مسیریابی",
+			"roleTree":                       "درخت",
+			"roleTreeItem":                   "عنصر درخت",
+			"roleToolbar":                    "ابزار نوار",
+			"statePartiallyChecked":          "بخش\u200cهای انتخاب\u200cشده",
+			"stateExpanded":                  "باز شده",
+			"stateCollapsed":                 "فشرده",
+			"statePressed":                   "فشرده شده",
+			"stateBusy":                      "مشغول",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "درباره " + app
+		},
+		HideApp: func(app string) string {
+			return "مخفی کردن " + app
+		},
+		QuitApp: func(app string) string {
+			return "خروج " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "بکشید " + app + " به لیست بالا برای اجازه دادن به " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "سطح عنوان " + level
+		},
+		StateLevel: func(level string) string {
+			return "سطح " + level
+		},
+	})
+	desktoplocales.Supply("fi", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Muokkaa",
+			"window":                         "Ikkuna",
+			"about":                          "Tietoja",
+			"hide":                           "Piilota",
+			"hideOthers":                     "Piilota muut",
+			"showAll":                        "Näytä kaikki",
+			"quit":                           "Poistu",
+			"undo":                           "Kumoa",
+			"redo":                           "Toista",
+			"cut":                            "Leikkaa",
+			"copy":                           "Kopioi",
+			"paste":                          "Liitä",
+			"delete":                         "Poista",
+			"selectAll":                      "Valitse kaikki",
+			"minimize":                       "Pienennä",
+			"zoom":                           "Suurenna",
+			"toggleFullScreen":               "Vaihda täysnäyttöön",
+			"enterFullScreen":                "Mene täysnäyttöön",
+			"exitFullScreen":                 "Poistu täysnäytöstä",
+			"close":                          "Sulje",
+			"cancel":                         "Peruuta",
+			"ok":                             "OK",
+			"scanCode":                       "Scan koodi",
+			"takePhoto":                      "Ota kuva",
+			"guideDragHint":                  "Vie",
+			"permissionAccessibility":        "Saavutettavuus",
+			"permissionDeviceControl":        "Laitteen hallinta ja datan pääsy",
+			"permissionScreenRecording":      "Videon tallennus",
+			"permissionScreenAudioRecording": "Videon ja järjestelmän äänen tallennus",
+			"permissionInputMonitoring":      "Syöteen seurantaa",
+			"permissionFullDiskAccess":       "Täydellinen levyjen pääsy",
+			"permissionAppManagement":        "Ohjelmien hallinta",
+			"permissionDeveloperTools":       "Keittäjätyökalut",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media ja Apple Music",
+			"authSessionDone":                "Voit sulkea tämän sivun ja palata sovellukseen.",
+			"pasteAndMatchStyle":             "Liitä ja Match Style",
+			"startSpeaking":                  "Aloita puhuminen",
+			"stopSpeaking":                   "Pysäytä puhuminen",
+			"bringAllToFront":                "Tuo kaikki eteen",
+			"checkForUpdates":                "Tarkista päivitykset…",
+			"services":                       "Palvelut",
+			"help":                           "Apua",
+			"roleLink":                       "linkki",
+			"roleTab":                        "välilehti",
+			"roleSearchBox":                  "haku",
+			"roleStatus":                     "tila",
+			"roleMenu":                       "valikko",
+			"roleMenuItem":                   "valikkoelementti",
+			"roleDialog":                     "dialoogi",
+			"roleAlert":                      "varoitus",
+			"roleTable":                      "taulukko",
+			"roleGrid":                       "ruudukko",
+			"roleRow":                        "rivi",
+			"roleColumnHeader":               "rivin otsikko",
+			"roleCell":                       "solu",
+			"roleTreeGrid":                   "puutaulukko",
+			"roleRowHeader":                  "rivin otsikko",
+			"roleSpinButton":                 "pyörimispainike",
+			"roleListBox":                    "list box",
+			"roleOption":                     "valintarasti",
+			"roleComboBox":                   "yhdistelmävalikko",
+			"roleGroup":                      "ryhmä",
+			"roleRegion":                     "alue",
+			"roleNavigation":                 "navigointi",
+			"roleTree":                       "puu",
+			"roleTreeItem":                   "puun elementti",
+			"roleToolbar":                    "työkalupalkki",
+			"statePartiallyChecked":          "osittain valittu",
+			"stateExpanded":                  "laajennettu",
+			"stateCollapsed":                 "koottu",
+			"statePressed":                   "painettu",
+			"stateBusy":                      "liikkuu",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Tietoja " + app
+		},
+		HideApp: func(app string) string {
+			return "Piilota " + app
+		},
+		QuitApp: func(app string) string {
+			return "Poistu " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Salli " + permission + " vetämällä " + app + " yllä olevaan luetteloon."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "otsikkotaso " + level
+		},
+		StateLevel: func(level string) string {
+			return "taso " + level
+		},
+	})
+	desktoplocales.Supply("fil", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "I-edit",
+			"window":                         "Bintana",
+			"about":                          "Tungkol",
+			"hide":                           "Itago",
+			"hideOthers":                     "Itago ang iba",
+			"showAll":                        "Ipakita ang lahat",
+			"quit":                           "Lumabas",
+			"undo":                           "I-undo",
+			"redo":                           "I-redo",
+			"cut":                            "Gupitin",
+			"copy":                           "Kopyahin",
+			"paste":                          "I-paste",
+			"delete":                         "Tanggalin",
+			"selectAll":                      "Piliin ang lahat",
+			"minimize":                       "I-minimize",
+			"zoom":                           "I-zoom",
+			"toggleFullScreen":               "I-toggle ang full screen",
+			"enterFullScreen":                "Gamitin ang buong screen",
+			"exitFullScreen":                 "Lumabas sa full screen",
+			"close":                          "Isara",
+			"cancel":                         "Kanselahin",
+			"ok":                             "OK",
+			"scanCode":                       "I-scan ang code",
+			"takePhoto":                      "Kumuha ng Larawan",
+			"guideDragHint":                  "I-drag",
+			"permissionAccessibility":        "Accessibility",
+			"permissionDeviceControl":        "Kontrol ng device at access sa data",
+			"permissionScreenRecording":      "Pagre-record ng screen",
+			"permissionScreenAudioRecording": "Pagre-record ng screen at audio ng system",
+			"permissionInputMonitoring":      "Pagsubaybay sa input",
+			"permissionFullDiskAccess":       "Buong access sa disk",
+			"permissionAppManagement":        "Pamamahala ng App",
+			"permissionDeveloperTools":       "Mga Tool para sa Developer",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media at Apple Music",
+			"authSessionDone":                "Maaari mong isara ang pahinang ito at bumalik sa app.",
+			"pasteAndMatchStyle":             "I-paste at itugma ang estilo",
+			"startSpeaking":                  "Simulang basahin",
+			"stopSpeaking":                   "Ihinto ang pagbabasa",
+			"bringAllToFront":                "Dalhin lahat sa harap",
+			"checkForUpdates":                "Tingnan kung may mga update…",
+			"services":                       "Mga Serbisyo",
+			"help":                           "Tulong",
+			"roleLink":                       "link",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "kahon ng paghahanap",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "item ng menu",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "alert",
+			"roleTable":                      "table",
+			"roleGrid":                       "grid",
+			"roleRow":                        "linya",
+			"roleColumnHeader":               "header ng kolum",
+			"roleCell":                       "cell",
+			"roleTreeGrid":                   "tree grid",
+			"roleRowHeader":                  "header ng linya",
+			"roleSpinButton":                 "spin button",
+			"roleListBox":                    "list box",
+			"roleOption":                     "opsyon",
+			"roleComboBox":                   "combo box",
+			"roleGroup":                      "grupo",
+			"roleRegion":                     "rehiyon",
+			"roleNavigation":                 "navigasyon",
+			"roleTree":                       "tree",
+			"roleTreeItem":                   "item sa tree",
+			"roleToolbar":                    "toolbar",
+			"statePartiallyChecked":          "bahagyang napili",
+			"stateExpanded":                  "pinalawak",
+			"stateCollapsed":                 "naka-collapse",
+			"statePressed":                   "nakapindot",
+			"stateBusy":                      "abala",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Tungkol sa " + app
+		},
+		HideApp: func(app string) string {
+			return "Itago ang " + app
+		},
+		QuitApp: func(app string) string {
+			return "Lumabas sa " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "I-drag ang " + app + " sa listahan sa itaas para payagan ang " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "antas ng heading " + level
+		},
+		StateLevel: func(level string) string {
+			return "antas " + level
+		},
+	})
+	desktoplocales.Supply("fr", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Édition",
+			"window":                         "Fenêtre",
+			"about":                          "À propos",
+			"hide":                           "Masquer",
+			"hideOthers":                     "Masquer les autres",
+			"showAll":                        "Tout afficher",
+			"quit":                           "Quitter",
+			"undo":                           "Annuler",
+			"redo":                           "Rétablir",
+			"cut":                            "Couper",
+			"copy":                           "Copier",
+			"paste":                          "Coller",
+			"delete":                         "Supprimer",
+			"selectAll":                      "Tout sélectionner",
+			"minimize":                       "Placer dans le Dock",
+			"zoom":                           "Zoom",
+			"toggleFullScreen":               "Basculer en plein écran",
+			"enterFullScreen":                "Activer le mode plein écran",
+			"exitFullScreen":                 "Quitter le mode plein écran",
+			"close":                          "Fermer",
+			"cancel":                         "Annuler",
+			"ok":                             "OK",
+			"scanCode":                       "Scanner le code",
+			"takePhoto":                      "Prendre une photo",
+			"guideDragHint":                  "Faire glisser",
+			"permissionAccessibility":        "Accessibilité",
+			"permissionDeviceControl":        "Contrôle des appareils et accès aux données",
+			"permissionScreenRecording":      "Enregistrement de l’écran",
+			"permissionScreenAudioRecording": "Enregistrement de l’écran et de l’audio du système",
+			"permissionInputMonitoring":      "Surveillance de l’entrée",
+			"permissionFullDiskAccess":       "Accès complet au disque",
+			"permissionAppManagement":        "Gestion des apps",
+			"permissionDeveloperTools":       "Outils de développement",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Contenu multimédia et Apple Music",
+			"authSessionDone":                "Vous pouvez fermer cette page et revenir à l’app.",
+			"pasteAndMatchStyle":             "Coller et adapter le style",
+			"startSpeaking":                  "Commencer la lecture",
+			"stopSpeaking":                   "Arrêter la lecture",
+			"bringAllToFront":                "Tout ramener au premier plan",
+			"checkForUpdates":                "Rechercher les mises à jour…",
+			"services":                       "Services",
+			"help":                           "Aide",
+			"roleLink":                       "lien",
+			"roleTab":                        "onglet",
+			"roleSearchBox":                  "champ de recherche",
+			"roleStatus":                     "état",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "élément de menu",
+			"roleDialog":                     "boîte de dialogue",
+			"roleAlert":                      "alerte",
+			"roleTable":                      "tableau",
+			"roleGrid":                       "grille",
+			"roleRow":                        "ligne",
+			"roleColumnHeader":               "en-tête de colonne",
+			"roleCell":                       "cellule",
+			"roleTreeGrid":                   "grille arborescente",
+			"roleRowHeader":                  "en-tête de ligne",
+			"roleSpinButton":                 "bouton rotatif",
+			"roleListBox":                    "zone de liste",
+			"roleOption":                     "option",
+			"roleComboBox":                   "liste déroulante",
+			"roleGroup":                      "groupe",
+			"roleRegion":                     "région",
+			"roleNavigation":                 "navigation",
+			"roleTree":                       "arborescence",
+			"roleTreeItem":                   "élément d’arborescence",
+			"roleToolbar":                    "barre d’outils",
+			"statePartiallyChecked":          "partiellement coché",
+			"stateExpanded":                  "développé",
+			"stateCollapsed":                 "réduit",
+			"statePressed":                   "enfoncé",
+			"stateBusy":                      "occupé",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Entrée",
+			"keyEscape":                      "Échap",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Retour arrière",
+			"keyDelete":                      "Suppr",
+			"keyHome":                        "Début",
+			"keyEnd":                         "Fin",
+			"keyPageUp":                      "Page préc.",
+			"keyPageDown":                    "Page suiv.",
+			"keySpace":                       "Espace",
+		},
+		AboutApp: func(app string) string {
+			return "À propos de " + app
+		},
+		HideApp: func(app string) string {
+			return "Masquer " + app
+		},
+		QuitApp: func(app string) string {
+			return "Quitter " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Faites glisser " + app + " dans la liste ci-dessus pour autoriser «\u00a0" + permission + "\u00a0»."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "titre de niveau " + level
+		},
+		StateLevel: func(level string) string {
+			return "niveau " + level
+		},
+	})
+	desktoplocales.Supply("gu", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "સુધારો",
+			"window":                         "વિન્ડો",
+			"about":                          "અંગત",
+			"hide":                           "લુકાવો",
+			"hideOthers":                     "અન્ય લુકાવો",
+			"showAll":                        "સાધારણ દર્શાવો",
+			"quit":                           "રદ કરો",
+			"undo":                           "પાછળ લાવો",
+			"redo":                           "અગળો",
+			"cut":                            "કાપો",
+			"copy":                           "કોપી કરો",
+			"paste":                          "ગળો",
+			"delete":                         "મૂકો",
+			"selectAll":                      "સાધારણ પસંદ કરો",
+			"minimize":                       "નિમ્ન સ્તર",
+			"zoom":                           "ઝૂમ",
+			"toggleFullScreen":               "પૂર્ણ સ્ક્રીન બદલો",
+			"enterFullScreen":                "પૂર્ણ સ્ક્રીનમાં પ્રવેશ કરો",
+			"exitFullScreen":                 "પૂર્ણ સ્ક્રીનથી બહાર નીકળો",
+			"close":                          "બંધ કરો",
+			"cancel":                         "રદ કરો",
+			"ok":                             "સાર્થક",
+			"scanCode":                       "કોડ સ્કેન કરો",
+			"takePhoto":                      "ફોટો લેવું",
+			"guideDragHint":                  "ટાંકો",
+			"permissionAccessibility":        "અનુકૂળતા",
+			"permissionDeviceControl":        "ડિવાઇસ કંટ્રોલ અને ડેટા અનુગ્રહ",
+			"permissionScreenRecording":      "સ્ક્રીન રેકોર્ડિંગ",
+			"permissionScreenAudioRecording": "સ્ક્રીન અને સિસ્ટમ એડિયો રેકોર્ડિંગ",
+			"permissionInputMonitoring":      "ઇનપુટ મોનિટરિંગ",
+			"permissionFullDiskAccess":       "પૂર્ણ ડિસ્ક અનુગ્રહ",
+			"permissionAppManagement":        "એપ મેનેજમેન્ટ",
+			"permissionDeveloperTools":       "ડેવલપર ટૂલ્સ",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "મીડિયા અને એપલ મ્યુઝિક",
+			"authSessionDone":                "તમે આ પાજી બંધ કરીને એપમાં પાછા જઈ શકો છો.",
+			"pasteAndMatchStyle":             "ગળો અને સ્ટાઇલ મેચ કરો",
+			"startSpeaking":                  "બોલવાનું શરૂ કરો",
+			"stopSpeaking":                   "બોલવાનું રોકો",
+			"bringAllToFront":                "સાધારણ આગળ લાવો",
+			"checkForUpdates":                "અપડેટ માટે તપાસો…",
+			"services":                       "સેવાઓ",
+			"help":                           "સહાય",
+			"roleLink":                       "લિંક",
+			"roleTab":                        "ટેબ",
+			"roleSearchBox":                  "શોધ બોક્સ",
+			"roleStatus":                     "સ્થિતિ",
+			"roleMenu":                       "મેનુ",
+			"roleMenuItem":                   "મેનુ આઈટેમ",
+			"roleDialog":                     "ડાયલોગ",
+			"roleAlert":                      "અલર્ટ",
+			"roleTable":                      "ટેબલ",
+			"roleGrid":                       "ગ્રિડ",
+			"roleRow":                        "રોડ",
+			"roleColumnHeader":               "કોલમ હેડર",
+			"roleCell":                       "સેલ",
+			"roleTreeGrid":                   "ટ્રી ગ્રિડ",
+			"roleRowHeader":                  "રોડ હેડર",
+			"roleSpinButton":                 "સ્પિન બટન",
+			"roleListBox":                    "લિસ્ટ બોક્સ",
+			"roleOption":                     "વિકલ્પ",
+			"roleComboBox":                   "કમ્બો બોક્સ",
+			"roleGroup":                      "ગ્રુપ",
+			"roleRegion":                     "પ્રદેશ",
+			"roleNavigation":                 "નૈવિગેશન",
+			"roleTree":                       "વૃક્ષ",
+			"roleTreeItem":                   "વૃક્ષ ઇતેમ",
+			"roleToolbar":                    "ટૂલબાર",
+			"statePartiallyChecked":          "ભાગિય રચિત",
+			"stateExpanded":                  "વિસ્તારિત",
+			"stateCollapsed":                 "સંકુચિત",
+			"statePressed":                   "પ્રતિબંધિત",
+			"stateBusy":                      "કામગીરી",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "અંગત " + app
+		},
+		HideApp: func(app string) string {
+			return app + " ને લુકાવો"
+		},
+		QuitApp: func(app string) string {
+			return app + " ને રદ કરો"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " મંજૂરી આપવા માટે ઉપરની યાદીમાં " + app + " ટાંકો."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "હેડિંગ સ્તર " + level
+		},
+		StateLevel: func(level string) string {
+			return "સ્તર " + level
+		},
+	})
+	desktoplocales.Supply("he", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "ערוך",
+			"window":                         "חלון",
+			"about":                          "אודות",
+			"hide":                           "הסתר",
+			"hideOthers":                     "הסתר את השאר",
+			"showAll":                        "הצג הכל",
+			"quit":                           "צא",
+			"undo":                           "בטל",
+			"redo":                           "בצע שוב",
+			"cut":                            "גזר",
+			"copy":                           "העתק",
+			"paste":                          "דבק",
+			"delete":                         "מחק",
+			"selectAll":                      "בחן את כל",
+			"minimize":                       "קטן",
+			"zoom":                           "הגדיל",
+			"toggleFullScreen":               "החלף למסך מלא",
+			"enterFullScreen":                "כנס למסך מלא",
+			"exitFullScreen":                 "צא ממסך מלא",
+			"close":                          "סגירה",
+			"cancel":                         "ביטול",
+			"ok":                             "אישור",
+			"scanCode":                       "סרוק קוד",
+			"takePhoto":                      "צלם תמונה",
+			"guideDragHint":                  "שחרר",
+			"permissionAccessibility":        "נגישות",
+			"permissionDeviceControl":        "שליטה במכשירים וגישה לנתונים",
+			"permissionScreenRecording":      "קריסת מסך",
+			"permissionScreenAudioRecording": "קריסת מסך וקול מערכת",
+			"permissionInputMonitoring":      "ניטור כניסה",
+			"permissionFullDiskAccess":       "גישה לדיסק מלא",
+			"permissionAppManagement":        "ניהול אפליקציות",
+			"permissionDeveloperTools":       "כלי פיתוח",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "מדיה ומוזיקת Apple",
+			"authSessionDone":                "אתה יכול לסגור את הדף הזה ולחזור לאפליקציה.",
+			"pasteAndMatchStyle":             "דבק ושתף סגנון",
+			"startSpeaking":                  "התחל דיבור",
+			"stopSpeaking":                   "עצור דיבור",
+			"bringAllToFront":                "החזר את כל החלונות לקדמה",
+			"checkForUpdates":                "בדוק עדכונים…",
+			"services":                       "שירותים",
+			"help":                           "עזרה",
+			"roleLink":                       "קישור",
+			"roleTab":                        "תפוז",
+			"roleSearchBox":                  "תיבת חיפוש",
+			"roleStatus":                     "סטטוס",
+			"roleMenu":                       "תפוז",
+			"roleMenuItem":                   "פריט תפוז",
+			"roleDialog":                     "תיקון",
+			"roleAlert":                      "הודעה",
+			"roleTable":                      "טבלה",
+			"roleGrid":                       "רשת",
+			"roleRow":                        "שורה",
+			"roleColumnHeader":               "כותרת עמודה",
+			"roleCell":                       "תא",
+			"roleTreeGrid":                   "רשת עץ",
+			"roleRowHeader":                  "כותרת שורה",
+			"roleSpinButton":                 "כפתור ספין",
+			"roleListBox":                    "תפריט",
+			"roleOption":                     "אפשרות",
+			"roleComboBox":                   "תפריט קופץ",
+			"roleGroup":                      "קבוצה",
+			"roleRegion":                     "אזור",
+			"roleNavigation":                 "ניווט",
+			"roleTree":                       "עץ",
+			"roleTreeItem":                   "פריט עץ",
+			"roleToolbar":                    "פאנל כלים",
+			"statePartiallyChecked":          "בדיקה חלקית",
+			"stateExpanded":                  "מופחת",
+			"stateCollapsed":                 "נסוג",
+			"statePressed":                   "דחוס",
+			"stateBusy":                      "מלא",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "אודות " + app
+		},
+		HideApp: func(app string) string {
+			return "הסתר את " + app
+		},
+		QuitApp: func(app string) string {
+			return "צא מ-" + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "שחרר את " + app + " על הרשימה למעלה כדי לאפשר את " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "רמת כותרת " + level
+		},
+		StateLevel: func(level string) string {
+			return "רמה " + level
+		},
+	})
+	desktoplocales.Supply("hi", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "संपादित करें",
+			"window":                         "खिड़की",
+			"about":                          "सम्बन्धित जानकारी",
+			"hide":                           "छुपाएं",
+			"hideOthers":                     "अन्य को दिखाएं",
+			"showAll":                        "सभी दिखाएं",
+			"quit":                           "निष्क्रिय करें",
+			"undo":                           "पुनर्स्थापित करें",
+			"redo":                           "पुनः प्रारंभ करें",
+			"cut":                            "काटें",
+			"copy":                           "कॉपी करें",
+			"paste":                          "लेप करें",
+			"delete":                         "महत्वपूर्ण",
+			"selectAll":                      "सभी चयनित करें",
+			"minimize":                       "छोटा करें",
+			"zoom":                           "ज़ूम करें",
+			"toggleFullScreen":               "पूर्ण स्क्रीन चालू करें",
+			"enterFullScreen":                "पूर्ण स्क्रीन में प्रवेश करें",
+			"exitFullScreen":                 "पूर्ण स्क्रीन से बाहर निकलें",
+			"close":                          "बंद करें",
+			"cancel":                         "रद्द करें",
+			"ok":                             "ठीक है",
+			"scanCode":                       "कोड स्कैन करें",
+			"takePhoto":                      "फोटो लें",
+			"guideDragHint":                  "खींचें",
+			"permissionAccessibility":        "अनुकूलन",
+			"permissionDeviceControl":        "डिवाइस नियंत्रण और डेटा एक्सेस",
+			"permissionScreenRecording":      "स्क्रीन रिकॉर्डिंग",
+			"permissionScreenAudioRecording": "स्क्रीन और सिस्टम ऑडियो रिकॉर्डिंग",
+			"permissionInputMonitoring":      "इनपुट निगरानी",
+			"permissionFullDiskAccess":       "पूरा डिस्क एक्सेस",
+			"permissionAppManagement":        "एप मैनेजमेंट",
+			"permissionDeveloperTools":       "डेवलपर टूल्स",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "मीडिया और Apple Music",
+			"authSessionDone":                "आप इस पेज को बंद करके ऐप पर वापस जा सकते हैं।",
+			"pasteAndMatchStyle":             "लेप करें और स्टाइल मेलें",
+			"startSpeaking":                  "बोलना शुरू करें",
+			"stopSpeaking":                   "बोलना रोकें",
+			"bringAllToFront":                "सभी आगे लाने के लिए",
+			"checkForUpdates":                "अपडेट के लिए जांच करें…",
+			"services":                       "सेवाएं",
+			"help":                           "सहायता",
+			"roleLink":                       "लिंक",
+			"roleTab":                        "टैब",
+			"roleSearchBox":                  "खोज बॉक्स",
+			"roleStatus":                     "स्थिति",
+			"roleMenu":                       "मेनू",
+			"roleMenuItem":                   "मेनू आइटम",
+			"roleDialog":                     "डायलॉग",
+			"roleAlert":                      "अलर्ट",
+			"roleTable":                      "तालिका",
+			"roleGrid":                       "ग्रीड",
+			"roleRow":                        "पंक्ति",
+			"roleColumnHeader":               "कलम हेडर",
+			"roleCell":                       "सेल",
+			"roleTreeGrid":                   "ट्री ग्रीड",
+			"roleRowHeader":                  "पंक्ति हेडर",
+			"roleSpinButton":                 "स्पिन बटन",
+			"roleListBox":                    "लिस्ट बॉक्स",
+			"roleOption":                     "विकल्प",
+			"roleComboBox":                   "कम्बो बॉक्स",
+			"roleGroup":                      "गुप",
+			"roleRegion":                     "क्षेत्र",
+			"roleNavigation":                 "नैविगेशन",
+			"roleTree":                       "वृक्ष",
+			"roleTreeItem":                   "वृक्ष का आइटम",
+			"roleToolbar":                    "टूलबार",
+			"statePartiallyChecked":          "अंशतः जाँच किया गया",
+			"stateExpanded":                  "विस्तारित",
+			"stateCollapsed":                 "संकुचित",
+			"statePressed":                   "दबाया गया",
+			"stateBusy":                      "बिजी",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "सम्बन्धित जानकारी " + app
+		},
+		HideApp: func(app string) string {
+			return app + " को छुपाएं"
+		},
+		QuitApp: func(app string) string {
+			return "निष्क्रिय करें " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " अनुमति देने के लिए ऊपर की सूची में " + app + " खींचें।"
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "हेडिंग लेवल " + level
+		},
+		StateLevel: func(level string) string {
+			return "लेवल " + level
+		},
+	})
+	desktoplocales.Supply("hr", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Uredi",
+			"window":                         "Prozor",
+			"about":                          "O programu",
+			"hide":                           "Sakrij",
+			"hideOthers":                     "Sakrij ostale",
+			"showAll":                        "Prikaži sve",
+			"quit":                           "Izađi",
+			"undo":                           "Poništi",
+			"redo":                           "Ponovi",
+			"cut":                            "Iseci",
+			"copy":                           "Kopiraj",
+			"paste":                          "Zalijepi",
+			"delete":                         "Obriši",
+			"selectAll":                      "Odaberi sve",
+			"minimize":                       "Minimiziraj",
+			"zoom":                           "Povećaj",
+			"toggleFullScreen":               "Uključi puni ekran",
+			"enterFullScreen":                "Ujedi puni ekran",
+			"exitFullScreen":                 "Izađi iz punog ekrana",
+			"close":                          "Zatvori",
+			"cancel":                         "Odustani",
+			"ok":                             "U redu",
+			"scanCode":                       "Skeniraj kod",
+			"takePhoto":                      "Uzmi fotografiju",
+			"guideDragHint":                  "Povuci",
+			"permissionAccessibility":        "Pristupnost",
+			"permissionDeviceControl":        "Upravljanje uređajima i pristup podacima",
+			"permissionScreenRecording":      "Snimanje ekrana",
+			"permissionScreenAudioRecording": "Snimanje ekrana i sustavnog zvuka",
+			"permissionInputMonitoring":      "Praćenje ulaza",
+			"permissionFullDiskAccess":       "Pristup cijelom disku",
+			"permissionAppManagement":        "Upravljanje aplikacijama",
+			"permissionDeveloperTools":       "Alati za razvoj",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Muzika i Apple Music",
+			"authSessionDone":                "Možete zatvoriti ovu stranicu i vratiti se u aplikaciju.",
+			"pasteAndMatchStyle":             "Zalijepi i prilagoditi stil",
+			"startSpeaking":                  "Započni govor",
+			"stopSpeaking":                   "Zaustavi govor",
+			"bringAllToFront":                "Pridvori sve na prvi plan",
+			"checkForUpdates":                "Provjeri ažuriranja…",
+			"services":                       "Usluge",
+			"help":                           "Pomoć",
+			"roleLink":                       "veza",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "trg za pretragu",
+			"roleStatus":                     "status",
+			"roleMenu":                       "izbornik",
+			"roleMenuItem":                   "stavka izbornika",
+			"roleDialog":                     "dijalog",
+			"roleAlert":                      "upozorenje",
+			"roleTable":                      "tablica",
+			"roleGrid":                       "rešetka",
+			"roleRow":                        "red",
+			"roleColumnHeader":               "naslovna naslovnica",
+			"roleCell":                       "ćelija",
+			"roleTreeGrid":                   "drvo rešetke",
+			"roleRowHeader":                  "naslovni red",
+			"roleSpinButton":                 "gumb za spin",
+			"roleListBox":                    "pop lista",
+			"roleOption":                     "opcija",
+			"roleComboBox":                   "kombinirani okvir",
+			"roleGroup":                      "grupa",
+			"roleRegion":                     "regija",
+			"roleNavigation":                 "navigacija",
+			"roleTree":                       "drvo",
+			"roleTreeItem":                   "član drveća",
+			"roleToolbar":                    "alatna traka",
+			"statePartiallyChecked":          "parcialno označeno",
+			"stateExpanded":                  "prošireno",
+			"stateCollapsed":                 "složeno",
+			"statePressed":                   "pritisnuto",
+			"stateBusy":                      "zauzeto",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "O " + app
+		},
+		HideApp: func(app string) string {
+			return "Sakrij " + app
+		},
+		QuitApp: func(app string) string {
+			return "Izađi " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Povuci " + app + " na popisu iznad da se omogući " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "razina naslova " + level
+		},
+		StateLevel: func(level string) string {
+			return "razina " + level
+		},
+	})
+	desktoplocales.Supply("hu", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Szerkesztés",
+			"window":                         "Ablak",
+			"about":                          "Rövid tájékoztató",
+			"hide":                           "Rejtés",
+			"hideOthers":                     "Egyéb elemek rejtése",
+			"showAll":                        "Minden elem megjelenítése",
+			"quit":                           "Lezárás",
+			"undo":                           "Visszavonás",
+			"redo":                           "Újra végrehajtás",
+			"cut":                            "Vágás",
+			"copy":                           "Másolás",
+			"paste":                          "Beillesztés",
+			"delete":                         "Törlés",
+			"selectAll":                      "Minden elem kijelölése",
+			"minimize":                       "Minimalizálás",
+			"zoom":                           "Nagyítás",
+			"toggleFullScreen":               "Teljes képernyő bekapcsolása",
+			"enterFullScreen":                "Teljes képernyő bekapcsolása",
+			"exitFullScreen":                 "Teljes képernyő kikapcsolása",
+			"close":                          "Bezárás",
+			"cancel":                         "Mégsem",
+			"ok":                             "OK",
+			"scanCode":                       "Kódoláskijelentés",
+			"takePhoto":                      "Fotó készítése",
+			"guideDragHint":                  "Húzás",
+			"permissionAccessibility":        "Feltételes hozzáférés",
+			"permissionDeviceControl":        "Eszközvezérlés és adatelérés",
+			"permissionScreenRecording":      "Képernyőfelvétel",
+			"permissionScreenAudioRecording": "Képernyő- és rendszerhangfelvétel",
+			"permissionInputMonitoring":      "Bemeneti figyelés",
+			"permissionFullDiskAccess":       "Teljes diszkóelérés",
+			"permissionAppManagement":        "Alkalmazáskezelés",
+			"permissionDeveloperTools":       "Fejlesztői eszközök",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Média és Apple Zene",
+			"authSessionDone":                "Bezárhatja ezt az oldalt, és visszatérhet az alkalmazáshoz.",
+			"pasteAndMatchStyle":             "Beillesztés és stílusmeghasonlítás",
+			"startSpeaking":                  "Beszéd indítása",
+			"stopSpeaking":                   "Beszélés megszüntetése",
+			"bringAllToFront":                "Minden elem előtérbe hozása",
+			"checkForUpdates":                "Frissítések ellenőrzése…",
+			"services":                       "Szolgáltatások",
+			"help":                           "Súgó",
+			"roleLink":                       "hivatkozás",
+			"roleTab":                        "lap",
+			"roleSearchBox":                  "keresőmező",
+			"roleStatus":                     "állapot",
+			"roleMenu":                       "menü",
+			"roleMenuItem":                   "menüelem",
+			"roleDialog":                     "diálg",
+			"roleAlert":                      "értesítés",
+			"roleTable":                      "tábla",
+			"roleGrid":                       "háló",
+			"roleRow":                        "sor",
+			"roleColumnHeader":               "oszlopfejléc",
+			"roleCell":                       "sejt",
+			"roleTreeGrid":                   "fáradékos háló",
+			"roleRowHeader":                  "sorfejléc",
+			"roleSpinButton":                 "forgatógomb",
+			"roleListBox":                    "lista",
+			"roleOption":                     "opció",
+			"roleComboBox":                   "kombinációs mező",
+			"roleGroup":                      "csoport",
+			"roleRegion":                     "terület",
+			"roleNavigation":                 "navigáció",
+			"roleTree":                       "fa",
+			"roleTreeItem":                   "fa elem",
+			"roleToolbar":                    "eszköztár",
+			"statePartiallyChecked":          "részben jelölve",
+			"stateExpanded":                  "bővítve",
+			"stateCollapsed":                 "összecsomagolva",
+			"statePressed":                   "lenyomva",
+			"stateBusy":                      "foglalkozva",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Rövid tájékoztató " + app
+		},
+		HideApp: func(app string) string {
+			return "Rejtés " + app
+		},
+		QuitApp: func(app string) string {
+			return "Lezárás " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Húzza az alkalmazást (" + app + ") a fenti listára a következő engedély megadásához: " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "fejlécszint " + level
+		},
+		StateLevel: func(level string) string {
+			return "szint " + level
+		},
+	})
+	desktoplocales.Supply("id", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Edit",
+			"window":                         "Jendela",
+			"about":                          "Tentang",
+			"hide":                           "Sembunyikan",
+			"hideOthers":                     "Sembunyikan yang lain",
+			"showAll":                        "Tampilkan Semua",
+			"quit":                           "Keluar",
+			"undo":                           "Batal",
+			"redo":                           "Ulangi",
+			"cut":                            "Potong",
+			"copy":                           "Salin",
+			"paste":                          "Tempel",
+			"delete":                         "Hapus",
+			"selectAll":                      "Pilih Semua",
+			"minimize":                       "Kecilkan",
+			"zoom":                           "Perbesar",
+			"toggleFullScreen":               "Aktifkan Layar Penuh",
+			"enterFullScreen":                "Masuki Layar Penuh",
+			"exitFullScreen":                 "Keluar dari Layar Penuh",
+			"close":                          "Tutup",
+			"cancel":                         "Batal",
+			"ok":                             "Oke",
+			"scanCode":                       "Pindai Kode",
+			"takePhoto":                      "Ambil Foto",
+			"guideDragHint":                  "Seret",
+			"permissionAccessibility":        "Aksesibilitas",
+			"permissionDeviceControl":        "Pengendalian Perangkat dan Akses Data",
+			"permissionScreenRecording":      "Perekaman Layar",
+			"permissionScreenAudioRecording": "Perekaman Layar & Audio Sistem",
+			"permissionInputMonitoring":      "Pemantauan Input",
+			"permissionFullDiskAccess":       "Akses Penuh Disk",
+			"permissionAppManagement":        "Manajemen Aplikasi",
+			"permissionDeveloperTools":       "Alat Pengembang",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media & Apple Music",
+			"authSessionDone":                "Anda dapat menutup halaman ini dan kembali ke aplikasi.",
+			"pasteAndMatchStyle":             "Tempel dan Sesuaikan Gaya",
+			"startSpeaking":                  "Mulai Berbicara",
+			"stopSpeaking":                   "Berhenti Berbicara",
+			"bringAllToFront":                "Bawa Semua ke Depan",
+			"checkForUpdates":                "Cek Pembaruan…",
+			"services":                       "Layanan",
+			"help":                           "Bantuan",
+			"roleLink":                       "Tautan",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "kotak pencarian",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "item menu",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "peringatan",
+			"roleTable":                      "tabel",
+			"roleGrid":                       "grid",
+			"roleRow":                        "baris",
+			"roleColumnHeader":               "header kolom",
+			"roleCell":                       "sel",
+			"roleTreeGrid":                   "tree grid",
+			"roleRowHeader":                  "header baris",
+			"roleSpinButton":                 "tombol putar",
+			"roleListBox":                    "Daftar kotak",
+			"roleOption":                     "Pilihan",
+			"roleComboBox":                   "Kotak kombinasi",
+			"roleGroup":                      "Grup",
+			"roleRegion":                     "Wilayah",
+			"roleNavigation":                 "Navigasi",
+			"roleTree":                       "Pohon",
+			"roleTreeItem":                   "Item pohon",
+			"roleToolbar":                    "Papan alat",
+			"statePartiallyChecked":          "Tercentang sebagian",
+			"stateExpanded":                  "Dilebarkan",
+			"stateCollapsed":                 "Dikompres",
+			"statePressed":                   "Ditekan",
+			"stateBusy":                      "Sedang bekerja",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Tentang " + app
+		},
+		HideApp: func(app string) string {
+			return "Sembunyikan " + app
+		},
+		QuitApp: func(app string) string {
+			return "Keluar " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Seret " + app + " ke daftar di atas untuk mengizinkan " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "tingkat heading " + level
+		},
+		StateLevel: func(level string) string {
+			return "tingkat " + level
+		},
+	})
+	desktoplocales.Supply("it", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Modifica",
+			"window":                         "Finestra",
+			"about":                          "Informazioni",
+			"hide":                           "Nascondi",
+			"hideOthers":                     "Nascondi gli altri",
+			"showAll":                        "Mostra tutti",
+			"quit":                           "Esci",
+			"undo":                           "Annulla",
+			"redo":                           "Ripeti",
+			"cut":                            "Taglia",
+			"copy":                           "Copia",
+			"paste":                          "Incolla",
+			"delete":                         "Elimina",
+			"selectAll":                      "Seleziona tutto",
+			"minimize":                       "Riduci",
+			"zoom":                           "Ingrandisci",
+			"toggleFullScreen":               "Attiva schermo intero",
+			"enterFullScreen":                "Ingresso in schermo intero",
+			"exitFullScreen":                 "Uscita da schermo intero",
+			"close":                          "Chiudi",
+			"cancel":                         "Annulla",
+			"ok":                             "OK",
+			"scanCode":                       "Scansiona codice",
+			"takePhoto":                      "Riprendi foto",
+			"guideDragHint":                  "Trascina",
+			"permissionAccessibility":        "Accessibilità",
+			"permissionDeviceControl":        "Controllo dispositivo e accesso ai dati",
+			"permissionScreenRecording":      "Ripresa schermo",
+			"permissionScreenAudioRecording": "Ripresa schermo e audio di sistema",
+			"permissionInputMonitoring":      "Monitoraggio input",
+			"permissionFullDiskAccess":       "Accesso a tutto il disco",
+			"permissionAppManagement":        "Gestione applicazioni",
+			"permissionDeveloperTools":       "Strumenti per sviluppatori",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Multimedia e Apple Music",
+			"authSessionDone":                "Puoi chiudere questa pagina e tornare all'applicazione.",
+			"pasteAndMatchStyle":             "Incolla e adatta lo stile",
+			"startSpeaking":                  "Inizia a parlare",
+			"stopSpeaking":                   "Interrompi la voce",
+			"bringAllToFront":                "Porta tutto in primo piano",
+			"checkForUpdates":                "Controlla aggiornamenti…",
+			"services":                       "Servizi",
+			"help":                           "Aiuto",
+			"roleLink":                       "Link",
+			"roleTab":                        "scheda",
+			"roleSearchBox":                  "casella di ricerca",
+			"roleStatus":                     "stato",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "elemento di menu",
+			"roleDialog":                     "dialogo",
+			"roleAlert":                      "avviso",
+			"roleTable":                      "tabella",
+			"roleGrid":                       "griglia",
+			"roleRow":                        "riga",
+			"roleColumnHeader":               "intestazione colonna",
+			"roleCell":                       "cella",
+			"roleTreeGrid":                   "griglia ad albero",
+			"roleRowHeader":                  "intestazione riga",
+			"roleSpinButton":                 "tasto spin",
+			"roleListBox":                    "lista",
+			"roleOption":                     "opzione",
+			"roleComboBox":                   "combinazione",
+			"roleGroup":                      "gruppo",
+			"roleRegion":                     "regione",
+			"roleNavigation":                 "navigazione",
+			"roleTree":                       "albero",
+			"roleTreeItem":                   "elemento albero",
+			"roleToolbar":                    "barra strumenti",
+			"statePartiallyChecked":          "parzialmente selezionato",
+			"stateExpanded":                  "espanso",
+			"stateCollapsed":                 "rimesso a ripiegare",
+			"statePressed":                   "preme",
+			"stateBusy":                      "occupato",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Informazioni su " + app
+		},
+		HideApp: func(app string) string {
+			return "Nascondi " + app
+		},
+		QuitApp: func(app string) string {
+			return "Esci da " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Trascina " + app + " sopra l'elenco per abilitare " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "titolo di livello " + level
+		},
+		StateLevel: func(level string) string {
+			return "livello " + level
+		},
+	})
+	desktoplocales.Supply("ko", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "편집",
+			"window":                         "윈도우",
+			"about":                          "정보",
+			"hide":                           "가리기",
+			"hideOthers":                     "기타 가리기",
+			"showAll":                        "모두 보기",
+			"quit":                           "종료",
+			"undo":                           "실행 취소",
+			"redo":                           "실행 복귀",
+			"cut":                            "오려두기",
+			"copy":                           "복사하기",
+			"paste":                          "붙여넣기",
+			"delete":                         "삭제",
+			"selectAll":                      "모두 선택",
+			"minimize":                       "최소화",
+			"zoom":                           "확대/축소",
+			"toggleFullScreen":               "전체 화면 전환",
+			"enterFullScreen":                "전체 화면 시작",
+			"exitFullScreen":                 "전체 화면 종료",
+			"close":                          "닫기",
+			"cancel":                         "취소",
+			"ok":                             "확인",
+			"scanCode":                       "코드 스캔",
+			"takePhoto":                      "사진 촬영",
+			"guideDragHint":                  "드래그",
+			"permissionAccessibility":        "손쉬운 사용",
+			"permissionDeviceControl":        "기기 제어 및 데이터 접근",
+			"permissionScreenRecording":      "화면 기록",
+			"permissionScreenAudioRecording": "화면 및 시스템 오디오 기록",
+			"permissionInputMonitoring":      "입력 모니터링",
+			"permissionFullDiskAccess":       "전체 디스크 접근 권한",
+			"permissionAppManagement":        "앱 관리",
+			"permissionDeveloperTools":       "개발자 도구",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "미디어 및 Apple Music",
+			"authSessionDone":                "이 페이지를 닫고 앱으로 돌아가세요.",
+			"pasteAndMatchStyle":             "붙여넣고 스타일 일치시키기",
+			"startSpeaking":                  "말하기 시작",
+			"stopSpeaking":                   "말하기 중단",
+			"bringAllToFront":                "모두 앞으로 가져오기",
+			"checkForUpdates":                "업데이트 확인…",
+			"services":                       "서비스",
+			"help":                           "도움말",
+			"roleLink":                       "링크",
+			"roleTab":                        "탭",
+			"roleSearchBox":                  "검색 필드",
+			"roleStatus":                     "상태",
+			"roleMenu":                       "메뉴",
+			"roleMenuItem":                   "메뉴 항목",
+			"roleDialog":                     "대화상자",
+			"roleAlert":                      "경고",
+			"roleTable":                      "표",
+			"roleGrid":                       "격자",
+			"roleRow":                        "행",
+			"roleColumnHeader":               "열 머리글",
+			"roleCell":                       "셀",
+			"roleTreeGrid":                   "트리 격자",
+			"roleRowHeader":                  "행 머리글",
+			"roleSpinButton":                 "증감 버튼",
+			"roleListBox":                    "목록 상자",
+			"roleOption":                     "옵션",
+			"roleComboBox":                   "콤보 상자",
+			"roleGroup":                      "그룹",
+			"roleRegion":                     "영역",
+			"roleNavigation":                 "탐색",
+			"roleTree":                       "트리",
+			"roleTreeItem":                   "트리 항목",
+			"roleToolbar":                    "도구 막대",
+			"statePartiallyChecked":          "부분 선택됨",
+			"stateExpanded":                  "펼쳐짐",
+			"stateCollapsed":                 "축소됨",
+			"statePressed":                   "눌림",
+			"stateBusy":                      "사용 중",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "백스페이스",
+			"keyDelete":                      "Delete",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "Page Up",
+			"keyPageDown":                    "Page Down",
+			"keySpace":                       "스페이스",
+		},
+		AboutApp: func(app string) string {
+			return app + " 정보"
+		},
+		HideApp: func(app string) string {
+			return app + " 가리기"
+		},
+		QuitApp: func(app string) string {
+			return app + " 종료"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " 권한을 허용하려면 " + app + "을(를) 위 목록으로 드래그하세요."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "수준 " + level + " 제목"
+		},
+		StateLevel: func(level string) string {
+			return "수준 " + level
+		},
+	})
+	desktoplocales.Supply("lt", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Redaguoti",
+			"window":                         "Langas",
+			"about":                          "Apie",
+			"hide":                           "Paslėpti",
+			"hideOthers":                     "Paslėpti kitus",
+			"showAll":                        "Rodyti viską",
+			"quit":                           "Baigti",
+			"undo":                           "Atšaukti",
+			"redo":                           "Atnaujinti",
+			"cut":                            "Nukirpti",
+			"copy":                           "Kopijuoti",
+			"paste":                          "Įklijuoti",
+			"delete":                         "Ištrinti",
+			"selectAll":                      "Rinkti viską",
+			"minimize":                       "Minimalizuoti",
+			"zoom":                           "Didinti",
+			"toggleFullScreen":               "Perjungti pilant ekraną",
+			"enterFullScreen":                "Įjungti pilant ekraną",
+			"exitFullScreen":                 "Išjungti pilant ekraną",
+			"close":                          "Uždaryti",
+			"cancel":                         "Atšaukti",
+			"ok":                             "Gerai",
+			"scanCode":                       "Skanuotukas",
+			"takePhoto":                      "Nufotografuoti",
+			"guideDragHint":                  "Traukite",
+			"permissionAccessibility":        "prieinamumas",
+			"permissionDeviceControl":        "Įrenginių valdymas ir duomenų prieiga",
+			"permissionScreenRecording":      "Ekrano įrašymas",
+			"permissionScreenAudioRecording": "Ekrano ir sistemos garso įrašymas",
+			"permissionInputMonitoring":      "Įvesties stebėjimas",
+			"permissionFullDiskAccess":       "Viso disko prieiga",
+			"permissionAppManagement":        "Programų valdymas",
+			"permissionDeveloperTools":       "Programininkų įrankiai",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Muzika ir Apple Muzika",
+			"authSessionDone":                "Galite uždaryti šį puslapį ir grįžti į programą.",
+			"pasteAndMatchStyle":             "Įklijuoti ir atitikti stilių",
+			"startSpeaking":                  "Pradėti kalbėti",
+			"stopSpeaking":                   "Baigti kalbėti",
+			"bringAllToFront":                "Pateikti į priekį visus langus",
+			"checkForUpdates":                "Ieškoti atnaujinimų…",
+			"services":                       "Paslaugos",
+			"help":                           "Pagalba",
+			"roleLink":                       "el. paštas",
+			"roleTab":                        "palikėlis",
+			"roleSearchBox":                  "ieškoti laukas",
+			"roleStatus":                     "būsena",
+			"roleMenu":                       "meniu",
+			"roleMenuItem":                   "meniu elementas",
+			"roleDialog":                     "dialogas",
+			"roleAlert":                      "pranešimas",
+			"roleTable":                      "lentelė",
+			"roleGrid":                       "tinklelis",
+			"roleRow":                        "eilutė",
+			"roleColumnHeader":               "lentelės viršelio eilutė",
+			"roleCell":                       "lūžtelė",
+			"roleTreeGrid":                   "medžio tinklelis",
+			"roleRowHeader":                  "eilutės viršelio eilutė",
+			"roleSpinButton":                 "sukamo mygtukas",
+			"roleListBox":                    "sąrašo laukelis",
+			"roleOption":                     "pasirinkimo elementas",
+			"roleComboBox":                   "derinimo laukelis",
+			"roleGroup":                      "grupė",
+			"roleRegion":                     "regionas",
+			"roleNavigation":                 "navigacija",
+			"roleTree":                       "medis",
+			"roleTreeItem":                   "medžio elementas",
+			"roleToolbar":                    "įrankių juosta",
+			"statePartiallyChecked":          "iš dalies pažymėtas",
+			"stateExpanded":                  "išplėstas",
+			"stateCollapsed":                 "suspaustas",
+			"statePressed":                   "paspaudtas",
+			"stateBusy":                      "užimamas",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Apie " + app
+		},
+		HideApp: func(app string) string {
+			return "Paslėpti " + app
+		},
+		QuitApp: func(app string) string {
+			return "Baigti " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Traukite " + app + " į viršutinį sąrašą, kad leisti " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "antraškos lygis " + level
+		},
+		StateLevel: func(level string) string {
+			return "lygis " + level
+		},
+	})
+	desktoplocales.Supply("lv", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Rediģēt",
+			"window":                         "Logrājs",
+			"about":                          "Par",
+			"hide":                           "Slēpt",
+			"hideOthers":                     "Slēpt pārējos",
+			"showAll":                        "Parādīt visu",
+			"quit":                           "Izslēgt",
+			"undo":                           "Atsaukt",
+			"redo":                           "Atkārtot",
+			"cut":                            "Izgriezt",
+			"copy":                           "Kopēt",
+			"paste":                          "Ielīmēt",
+			"delete":                         "Dzēst",
+			"selectAll":                      "Izvēlēties visu",
+			"minimize":                       "Mazināt",
+			"zoom":                           "Palielināt",
+			"toggleFullScreen":               "Pārslēgt pilnējo ekrāna režīmu",
+			"enterFullScreen":                "Ievietot pilnējo ekrāna režīmu",
+			"exitFullScreen":                 "Iziet no pilnējā ekrāna režīma",
+			"close":                          "Aizvērt",
+			"cancel":                         "Atcelt",
+			"ok":                             "Lab",
+			"scanCode":                       "Ielūkot kodi",
+			"takePhoto":                      "Ielūkot foto",
+			"guideDragHint":                  "Ielūkot",
+			"permissionAccessibility":        "Pieejamība",
+			"permissionDeviceControl":        "Iekārtu kontrole un datu pieeja",
+			"permissionScreenRecording":      "Ekrāna ieraksts",
+			"permissionScreenAudioRecording": "Ekrāna un sistēmas skaņas ieraksts",
+			"permissionInputMonitoring":      "Ievada uzraudzība",
+			"permissionFullDiskAccess":       "Pilns diska pieeja",
+			"permissionAppManagement":        "Programmu pārvaldība",
+			"permissionDeveloperTools":       "Attīstītāja rīki",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Mediji un Apple Mūzika",
+			"authSessionDone":                "Jūs varat slēgt šo lapu un atgriezties programmā.",
+			"pasteAndMatchStyle":             "Ielīmēt un sakārtot stilu",
+			"startSpeaking":                  "Sākt runāt",
+			"stopSpeaking":                   "Pārtraukt runāt",
+			"bringAllToFront":                "Ielūkot visu uz priekšu",
+			"checkForUpdates":                "Pārbaudīt atjaunojumus…",
+			"services":                       "Pakalpojumi",
+			"help":                           "Palīdzība",
+			"roleLink":                       "saite",
+			"roleTab":                        "tabula",
+			"roleSearchBox":                  "meklēšanas laukums",
+			"roleStatus":                     "statuss",
+			"roleMenu":                       "menū",
+			"roleMenuItem":                   "menū elements",
+			"roleDialog":                     "dialoģis",
+			"roleAlert":                      "alerta",
+			"roleTable":                      "tabula",
+			"roleGrid":                       "rēģistrs",
+			"roleRow":                        "rinda",
+			"roleColumnHeader":               "kolonnas virsraksts",
+			"roleCell":                       "šūna",
+			"roleTreeGrid":                   "koka rēģistra tabula",
+			"roleRowHeader":                  "rindu virsraksts",
+			"roleSpinButton":                 "rotējoša pogas",
+			"roleListBox":                    "saraksts",
+			"roleOption":                     "izvēle",
+			"roleComboBox":                   "apvienojošais saraksts",
+			"roleGroup":                      "grupa",
+			"roleRegion":                     "reģions",
+			"roleNavigation":                 "navigācija",
+			"roleTree":                       "koks",
+			"roleTreeItem":                   "koka elements",
+			"roleToolbar":                    "rīka josta",
+			"statePartiallyChecked":          "daļēji ievērots",
+			"stateExpanded":                  "paplašināts",
+			"stateCollapsed":                 "salocīts",
+			"statePressed":                   "spiests",
+			"stateBusy":                      "darbā",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Par " + app
+		},
+		HideApp: func(app string) string {
+			return "Slēpt " + app
+		},
+		QuitApp: func(app string) string {
+			return "Izslēgt " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Ielūkot " + app + " uz augšējo sarakstu, lai atļautu " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "virsraksta līmenis " + level
+		},
+		StateLevel: func(level string) string {
+			return "līmenis " + level
+		},
+	})
+	desktoplocales.Supply("ml", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "സംശോധിക്കുക",
+			"window":                         "വീതി",
+			"about":                          "അറിവ്",
+			"hide":                           "പൂട്ടുക",
+			"hideOthers":                     "മറ്റുള്ളവ പൂട്ടുക",
+			"showAll":                        "എല്ലാം കാണിക്കുക",
+			"quit":                           "വെറുക്കുക",
+			"undo":                           "പിൻമാറ്റം",
+			"redo":                           "മുൻമാറ്റം",
+			"cut":                            "കട്ടി",
+			"copy":                           "കോപ്പി ചെയ്യുക",
+			"paste":                          "പേസ്റ്റ്",
+			"delete":                         "മറയ്ക്കുക",
+			"selectAll":                      "എല്ലാം തിരഞ്ഞെടുക്കുക",
+			"minimize":                       "ചെറുതാക്കുക",
+			"zoom":                           "സൈസ് വർദ്ധിപ്പിക്കുക",
+			"toggleFullScreen":               "പൂർണ്ണ സ്ക്രീൻ ആക്കുക",
+			"enterFullScreen":                "പൂർണ്ണ സ്ക്രീനിൽ പ്രവേശിക്കുക",
+			"exitFullScreen":                 "പൂർണ്ണ സ്ക്രീനിൽ നിന്ന് പുറത്തുവരിക",
+			"close":                          "അടയ്ക്കുക",
+			"cancel":                         "റദ്ദാക്കുക",
+			"ok":                             "തീർച്ചയായോ",
+			"scanCode":                       "കോഡ് സ്കാനുകുക",
+			"takePhoto":                      "ചിത്രം എടുക്കുക",
+			"guideDragHint":                  "ഡ്രാഗ് ചെയ്യുക",
+			"permissionAccessibility":        "അവസരകരണം",
+			"permissionDeviceControl":        "ഡിവൈസ് കൺട്രോൾ ഡേറ്റ അക്സസ്",
+			"permissionScreenRecording":      "സ്ക്രീൻ റെക്കോർഡിംഗ്",
+			"permissionScreenAudioRecording": "സ്ക്രീൻ & സിസ്റ്റം ആഡിയോ റെക്കോർഡിംഗ്",
+			"permissionInputMonitoring":      "ഇൻപുട്ട് മോണിറ്ററിംഗ്",
+			"permissionFullDiskAccess":       "പൂർണ്ണ ഡിസ്ക് അക്സസ്",
+			"permissionAppManagement":        "അപ്പ്ലിക്കേഷൻ മാനേജ്മെന്റ്",
+			"permissionDeveloperTools":       "ഡെവലപ്പർ ടൂളുകൾ",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "മീഡിയ & ആപ്പിൾ മ്യൂസിക്",
+			"authSessionDone":                "നിങ്ങൾ ഈ പേജ് അടച്ച് അപ്പ്ലിക്കേഷനിലേക്ക് തിരികെ വരിക.",
+			"pasteAndMatchStyle":             "പേസ്റ്റ് & മാച്ച് സ്റ്റൈൽ",
+			"startSpeaking":                  "സ്പീക്കിംഗ് തുടങ്ങുക",
+			"stopSpeaking":                   "സ്പീക്കിംഗ് നിർത്തുക",
+			"bringAllToFront":                "എല്ലാം മുന്നിലേക്ക് കൊണ്ടുവരിക",
+			"checkForUpdates":                "അപ്ഡേറ്റുകൾ തിരയുക…",
+			"services":                       "സർവീസുകൾ",
+			"help":                           "സഹായം",
+			"roleLink":                       "ലിങ്ക്",
+			"roleTab":                        "ടാബ്",
+			"roleSearchBox":                  "സെർച്ച് ബോക്സ്",
+			"roleStatus":                     "സ്റ്റാറ്റസ്",
+			"roleMenu":                       "മെനു",
+			"roleMenuItem":                   "മെനു ഇറ്റം",
+			"roleDialog":                     "ഡയലോഗ്",
+			"roleAlert":                      "അലേർട്ട്",
+			"roleTable":                      "താളം",
+			"roleGrid":                       "ഗ്രിഡ്",
+			"roleRow":                        "റോ",
+			"roleColumnHeader":               "കോളം ഹെഡർ",
+			"roleCell":                       "സെല്ല",
+			"roleTreeGrid":                   "ട്രീ ഗ്രിഡ്",
+			"roleRowHeader":                  "റോ ഹെഡർ",
+			"roleSpinButton":                 "സ്പിൻ ബട്ടൺ",
+			"roleListBox":                    "ലിസ്റ്റ് ബോക്സ്",
+			"roleOption":                     "ഓപ്ഷൻ",
+			"roleComboBox":                   "കോംബോ ബോക്സ്",
+			"roleGroup":                      "ഗ്രൂപ്പ്",
+			"roleRegion":                     "മേഖല",
+			"roleNavigation":                 "നാവിഗേഷൻ",
+			"roleTree":                       "ട്രീ",
+			"roleTreeItem":                   "ട്രീ ഇറ്റം",
+			"roleToolbar":                    "ടൂൾബാർ",
+			"statePartiallyChecked":          "പാർഷ്യലി ചെക് ചെയ്ത",
+			"stateExpanded":                  "എക്സ്പാൻഡ് ചെയ്ത",
+			"stateCollapsed":                 "കോളാപ് ചെയ്ത",
+			"statePressed":                   "പ്രെസ് ചെയ്ത",
+			"stateBusy":                      "ബസി",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return app + " അപ്പ്ലിക്കേഷനിലെ അറിവ്"
+		},
+		HideApp: func(app string) string {
+			return app + " അപ്പ്ലിക്കേഷൻ പൂട്ടുക"
+		},
+		QuitApp: func(app string) string {
+			return app + " അപ്പ്ലിക്കേഷൻ വെറുക്കുക"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " അനുവദിക്കാൻ മുകളിലെ ലിസ്റ്റിലേക്ക് " + app + " അപ്പ്ലിക്കേഷൻ ഡ്രാഗ് ചെയ്യുക."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "ഹെഡിംഗ് ലെവൽ " + level
+		},
+		StateLevel: func(level string) string {
+			return "ലെവൽ " + level
+		},
+	})
+	desktoplocales.Supply("mr", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "संपादित करा",
+			"window":                         "प्रकार",
+			"about":                          "बारे",
+			"hide":                           "छिपा",
+			"hideOthers":                     "इतरांचे दाखवू नका",
+			"showAll":                        "सर्व दाखवा",
+			"quit":                           "निष्क्रिय करा",
+			"undo":                           "मागे घे",
+			"redo":                           "पुन्हा करा",
+			"cut":                            "कापून घे",
+			"copy":                           "कॉपी करा",
+			"paste":                          "लेपून घे",
+			"delete":                         "महत्त्वाचे काढून टाका",
+			"selectAll":                      "सर्व निवडा",
+			"minimize":                       "किमान करा",
+			"zoom":                           "मोठे करा",
+			"toggleFullScreen":               "पूर्ण स्क्रीन चालू करा",
+			"enterFullScreen":                "पूर्ण स्क्रीनमध्ये जा",
+			"exitFullScreen":                 "पूर्ण स्क्रीन सोडा",
+			"close":                          "बंद करा",
+			"cancel":                         "रद्द करा",
+			"ok":                             "ठीक आहे",
+			"scanCode":                       "कोड स्कॅन करा",
+			"takePhoto":                      "फोटो घ्या",
+			"guideDragHint":                  "खेचून घ्या",
+			"permissionAccessibility":        "संवेदनात्मकता",
+			"permissionDeviceControl":        "डिवाइस कंट्रोल आणि डेटा प्रवेश",
+			"permissionScreenRecording":      "स्क्रीन रेकॉर्डिंग",
+			"permissionScreenAudioRecording": "स्क्रीन आणि सिस्टम ऑडिओ रेकॉर्डिंग",
+			"permissionInputMonitoring":      "इनपुट निगरणी",
+			"permissionFullDiskAccess":       "पूर्ण डिस्क प्रवेश",
+			"permissionAppManagement":        "अॅप व्यवस्थापन",
+			"permissionDeveloperTools":       "डेव्हलपर टूल",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "मीडिया आणि Apple Music",
+			"authSessionDone":                "तुम्ही या पानाचे बंद करू शकता आणि अॅप परत जाऊ शकता.",
+			"pasteAndMatchStyle":             "पॅस्ट आणि स्टाइल मॅच करा",
+			"startSpeaking":                  "बोलू सुरू करा",
+			"stopSpeaking":                   "बोलू थांबवा",
+			"bringAllToFront":                "सर्व आधी आण",
+			"checkForUpdates":                "अपडेट तपासा…",
+			"services":                       "सेवा",
+			"help":                           "सहाय्य",
+			"roleLink":                       "लंक",
+			"roleTab":                        "टॅब",
+			"roleSearchBox":                  "शोध बॉक्स",
+			"roleStatus":                     "स्थिती",
+			"roleMenu":                       "मेनू",
+			"roleMenuItem":                   "मेनू आइटम",
+			"roleDialog":                     "दिव्य",
+			"roleAlert":                      "अलर्ट",
+			"roleTable":                      "सारणी",
+			"roleGrid":                       "ग्रेड",
+			"roleRow":                        "रेषा",
+			"roleColumnHeader":               "कलम हेडर",
+			"roleCell":                       "सेल",
+			"roleTreeGrid":                   "ट्री ग्रेड",
+			"roleRowHeader":                  "रेषा हेडर",
+			"roleSpinButton":                 "स्पिन बटन",
+			"roleListBox":                    "सूची बॉक्स",
+			"roleOption":                     "पर्याय",
+			"roleComboBox":                   "कम्बो बॉक्स",
+			"roleGroup":                      "गट",
+			"roleRegion":                     "क्षेत्र",
+			"roleNavigation":                 "न्यायन",
+			"roleTree":                       "वृक्ष",
+			"roleTreeItem":                   "वृक्ष आइटम",
+			"roleToolbar":                    "टूलबार",
+			"statePartiallyChecked":          "अंशतः निवडलेले",
+			"stateExpanded":                  "विस्तारित",
+			"stateCollapsed":                 "संकुचित",
+			"statePressed":                   "बाजलेले",
+			"stateBusy":                      "कामगिरी",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "बारे " + app
+		},
+		HideApp: func(app string) string {
+			return app + " छिपा"
+		},
+		QuitApp: func(app string) string {
+			return "निष्क्रिय करा " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " अनुमोदनासाठी वरील यादीत " + app + " खेचून घ्या."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "हेडिंग लेव्हल " + level
+		},
+		StateLevel: func(level string) string {
+			return "लेव्हल " + level
+		},
+	})
+	desktoplocales.Supply("ms", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Tukar",
+			"window":                         "Tetingkap",
+			"about":                          "Tentang",
+			"hide":                           "Sembunyikan",
+			"hideOthers":                     "Sembunyikan yang lain",
+			"showAll":                        "Paparkan semua",
+			"quit":                           "Hentikan",
+			"undo":                           "Batal",
+			"redo":                           "Ulangi",
+			"cut":                            "Potong",
+			"copy":                           "Salin",
+			"paste":                          "Tempel",
+			"delete":                         "Padam",
+			"selectAll":                      "Pilih semua",
+			"minimize":                       "Kecilkan",
+			"zoom":                           "Besar",
+			"toggleFullScreen":               "Tukar Layar Penuh",
+			"enterFullScreen":                "Masuki Layar Penuh",
+			"exitFullScreen":                 "Keluar Layar Penuh",
+			"close":                          "Tutup",
+			"cancel":                         "Batal",
+			"ok":                             "Baik",
+			"scanCode":                       "Skan Kod",
+			"takePhoto":                      "Ambil Foto",
+			"guideDragHint":                  "Seret",
+			"permissionAccessibility":        "Aksesibiliti",
+			"permissionDeviceControl":        "Penguasaan Peranti dan Akses Data",
+			"permissionScreenRecording":      "Rekod Layar",
+			"permissionScreenAudioRecording": "Rekod Layar & Audio Sistem",
+			"permissionInputMonitoring":      "Pemonitoran Input",
+			"permissionFullDiskAccess":       "Akses Penuh Piringan",
+			"permissionAppManagement":        "Pengurusan Aplikasi",
+			"permissionDeveloperTools":       "Alat Pembangun",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media & Apple Music",
+			"authSessionDone":                "Anda boleh menutup halaman ini dan kembali ke aplikasi.",
+			"pasteAndMatchStyle":             "Tempel dan Sesuaikan Gaya",
+			"startSpeaking":                  "Mulakan Bicara",
+			"stopSpeaking":                   "Hentikan Bicara",
+			"bringAllToFront":                "Bawa Semua ke Depan",
+			"checkForUpdates":                "Semak Kemas Kini…",
+			"services":                       "Perkhidmatan",
+			"help":                           "Bantuan",
+			"roleLink":                       "pautan",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "kotak carian",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "item menu",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "alihan",
+			"roleTable":                      "jadual",
+			"roleGrid":                       "grid",
+			"roleRow":                        "baris",
+			"roleColumnHeader":               "pautan tajuk",
+			"roleCell":                       "sel",
+			"roleTreeGrid":                   "grid pokok",
+			"roleRowHeader":                  "pautan baris",
+			"roleSpinButton":                 "tombol putar",
+			"roleListBox":                    "senarai kotak",
+			"roleOption":                     "pilihan",
+			"roleComboBox":                   "kotak gabungan",
+			"roleGroup":                      "kelompok",
+			"roleRegion":                     "wilayah",
+			"roleNavigation":                 "pelayan",
+			"roleTree":                       "pohon",
+			"roleTreeItem":                   "item pokok",
+			"roleToolbar":                    "bar alat",
+			"statePartiallyChecked":          "separuh dicentang",
+			"stateExpanded":                  "dilebarkan",
+			"stateCollapsed":                 "disepatkan",
+			"statePressed":                   "ditekan",
+			"stateBusy":                      "sedang bekerja",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Tentang " + app
+		},
+		HideApp: func(app string) string {
+			return "Sembunyikan " + app
+		},
+		QuitApp: func(app string) string {
+			return "Hentikan " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Seret " + app + " ke senarai di atas untuk membolehkan " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "aras tajuk " + level
+		},
+		StateLevel: func(level string) string {
+			return "aras " + level
+		},
+	})
+	desktoplocales.Supply("nb", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Rediger",
+			"window":                         "Vindu",
+			"about":                          "Om",
+			"hide":                           "Skjul",
+			"hideOthers":                     "Skjul andre",
+			"showAll":                        "Vis alle",
+			"quit":                           "Avslutt",
+			"undo":                           "Angre",
+			"redo":                           "Gjør om",
+			"cut":                            "Klipp",
+			"copy":                           "Kopier",
+			"paste":                          "Lim",
+			"delete":                         "Slett",
+			"selectAll":                      "Velg alt",
+			"minimize":                       "Minimer",
+			"zoom":                           "Zoom",
+			"toggleFullScreen":               "Vend på fullskjerm",
+			"enterFullScreen":                "Gå til fullskjerm",
+			"exitFullScreen":                 "Gå ut av fullskjerm",
+			"close":                          "Lukk",
+			"cancel":                         "Avbryt",
+			"ok":                             "OK",
+			"scanCode":                       "Skann kode",
+			"takePhoto":                      "Ta bilde",
+			"guideDragHint":                  "Dra",
+			"permissionAccessibility":        "Tilgang",
+			"permissionDeviceControl":        "Enhetskontroll og datatilgang",
+			"permissionScreenRecording":      "Skjermopptak",
+			"permissionScreenAudioRecording": "Skjerm- og systemljudopptak",
+			"permissionInputMonitoring":      "Inntektsovervåking",
+			"permissionFullDiskAccess":       "Full disktilgang",
+			"permissionAppManagement":        "Apphåndtering",
+			"permissionDeveloperTools":       "Utviklerverktøy",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Medie og Apple Music",
+			"authSessionDone":                "Du kan lukke denne siden og gå tilbake til appen.",
+			"pasteAndMatchStyle":             "Lim og pass stil",
+			"startSpeaking":                  "Start tale",
+			"stopSpeaking":                   "Stopp tale",
+			"bringAllToFront":                "Bring alle til forside",
+			"checkForUpdates":                "Sjekk oppdateringer…",
+			"services":                       "Tjenester",
+			"help":                           "Hjelp",
+			"roleLink":                       "lenke",
+			"roleTab":                        "fane",
+			"roleSearchBox":                  "søkefelt",
+			"roleStatus":                     "status",
+			"roleMenu":                       "meny",
+			"roleMenuItem":                   "menyelement",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "alert",
+			"roleTable":                      "tabell",
+			"roleGrid":                       "rute",
+			"roleRow":                        "rad",
+			"roleColumnHeader":               "spaltehode",
+			"roleCell":                       "celle",
+			"roleTreeGrid":                   "tregridd",
+			"roleRowHeader":                  "radhode",
+			"roleSpinButton":                 "spin-knapp",
+			"roleListBox":                    "liste boks",
+			"roleOption":                     "valg",
+			"roleComboBox":                   "kombinasjonsboks",
+			"roleGroup":                      "gruppe",
+			"roleRegion":                     "region",
+			"roleNavigation":                 "navigasjon",
+			"roleTree":                       "tre",
+			"roleTreeItem":                   "tre element",
+			"roleToolbar":                    "verktøylinje",
+			"statePartiallyChecked":          "delvis markert",
+			"stateExpanded":                  "utvidet",
+			"stateCollapsed":                 "kollapset",
+			"statePressed":                   "trykket",
+			"stateBusy":                      "opptatt",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Om " + app
+		},
+		HideApp: func(app string) string {
+			return "Skjul " + app
+		},
+		QuitApp: func(app string) string {
+			return "Avslutt " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Dra " + app + " til listen over for å tillate " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "overskriftsnivå " + level
+		},
+		StateLevel: func(level string) string {
+			return "nivå " + level
+		},
+	})
+	desktoplocales.Supply("ne", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "संशोधन",
+			"window":                         "खिड्की",
+			"about":                          "बारे",
+			"hide":                           "छुपाउनुहोस्",
+			"hideOthers":                     "अन्यहरू देखाउनुहोस्",
+			"showAll":                        "सबै देखाउनुहोस्",
+			"quit":                           "निष्क्रिय गर्नुहोस्",
+			"undo":                           "पछाडि गर्नुहोस्",
+			"redo":                           "अगाडि गर्नुहोस्",
+			"cut":                            "काट्नुहोस्",
+			"copy":                           "प्रतिलिपि गर्नुहोस्",
+			"paste":                          "पेस्ट गर्नुहोस्",
+			"delete":                         "मेट्नुहोस्",
+			"selectAll":                      "सबै चयन गर्नुहोस्",
+			"minimize":                       "छोटो बनाउनुहोस्",
+			"zoom":                           "जुम्प",
+			"toggleFullScreen":               "पूर्ण स्क्रीन सक्रिय गर्नुहोस्",
+			"enterFullScreen":                "पूर्ण स्क्रीनमा प्रवेश गर्नुहोस्",
+			"exitFullScreen":                 "पूर्ण स्क्रीनबाट बाहिर निस्कनुहोस्",
+			"close":                          "बन्द गर्नुहोस्",
+			"cancel":                         "रद्द गर्नुहोस्",
+			"ok":                             "ठीक छ",
+			"scanCode":                       "कोड स्क्यान गर्नुहोस्",
+			"takePhoto":                      "फोटो लिनुहोस्",
+			"guideDragHint":                  "खिच्नुहोस्",
+			"permissionAccessibility":        "अनुकूलन",
+			"permissionDeviceControl":        "डिवाइस नियन्त्रण र डाटा पहुँच",
+			"permissionScreenRecording":      "स्क्रीन रेकर्डिङ",
+			"permissionScreenAudioRecording": "स्क्रीन र सिस्टम आडियो रेकर्डिङ",
+			"permissionInputMonitoring":      "इनपुट निगरानी",
+			"permissionFullDiskAccess":       "पूरा डिस्क पहुँच",
+			"permissionAppManagement":        "एप व्यवस्थापन",
+			"permissionDeveloperTools":       "विकासका उपकरणहरू",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "मिडिया र Apple Music",
+			"authSessionDone":                "तपाईं यो पृष्ठ बन्द गर्न र एपमा फर्कन सक्नुहुन्छ।",
+			"pasteAndMatchStyle":             "पेस्ट र स्टाइल मेल गर्नुहोस्",
+			"startSpeaking":                  "बोलन सुरु गर्नुहोस्",
+			"stopSpeaking":                   "बोलन रोक्नुहोस्",
+			"bringAllToFront":                "सबै अगाडि ल्याउनुहोस्",
+			"checkForUpdates":                "अपडेटहरू जाँच गर्नुहोस्…",
+			"services":                       "सेवाहरू",
+			"help":                           "मदद",
+			"roleLink":                       "लिङ्क",
+			"roleTab":                        "ट्याब",
+			"roleSearchBox":                  "खोजी बक्स",
+			"roleStatus":                     "स्थिति",
+			"roleMenu":                       "मेनू",
+			"roleMenuItem":                   "मेनू आइटम",
+			"roleDialog":                     "डायलग",
+			"roleAlert":                      "अलर्ट",
+			"roleTable":                      "तालिका",
+			"roleGrid":                       "ग्रेड",
+			"roleRow":                        "पंक्ति",
+			"roleColumnHeader":               "कलम हेडर",
+			"roleCell":                       "सेल",
+			"roleTreeGrid":                   "ट्री ग्रेड",
+			"roleRowHeader":                  "पंक्ति हेडर",
+			"roleSpinButton":                 "स्पिन बटन",
+			"roleListBox":                    "लिस्ट बक्स",
+			"roleOption":                     "विकल्प",
+			"roleComboBox":                   "कम्बो बक्स",
+			"roleGroup":                      "गट",
+			"roleRegion":                     "क्षेत्र",
+			"roleNavigation":                 "न्याविकरण",
+			"roleTree":                       "वृक्ष",
+			"roleTreeItem":                   "वृक्षको तत्व",
+			"roleToolbar":                    "टूलबार",
+			"statePartiallyChecked":          "अंशमा जाँच गरिएको",
+			"stateExpanded":                  "विस्तारित",
+			"stateCollapsed":                 "संक्षिप्त",
+			"statePressed":                   "सम्प्रेषित",
+			"stateBusy":                      "बिजी",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "बारे " + app
+		},
+		HideApp: func(app string) string {
+			return app + " छुपाउनुहोस्"
+		},
+		QuitApp: func(app string) string {
+			return "निष्क्रिय गर्नुहोस् " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " अनुमति दिन " + app + " लाई माथिको सूचीमा तान्नुहोस्।"
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "हेडिङ लेभल " + level
+		},
+		StateLevel: func(level string) string {
+			return "लेभल " + level
+		},
+	})
+	desktoplocales.Supply("nl", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Bewerk",
+			"window":                         "Venster",
+			"about":                          "Over",
+			"hide":                           "Verberg",
+			"hideOthers":                     "Verberg anderen",
+			"showAll":                        "Toon alles",
+			"quit":                           "Afsluiten",
+			"undo":                           "Ongedaan maken",
+			"redo":                           "Herhalen",
+			"cut":                            "Knippen",
+			"copy":                           "Kopiëren",
+			"paste":                          "Plakken",
+			"delete":                         "Verwijderen",
+			"selectAll":                      "Alles selecteren",
+			"minimize":                       "Minimaliseren",
+			"zoom":                           "Zoomen",
+			"toggleFullScreen":               "Volledig scherm schakelen",
+			"enterFullScreen":                "Volledig scherm in",
+			"exitFullScreen":                 "Volledig scherm uit",
+			"close":                          "Sluiten",
+			"cancel":                         "Annuleren",
+			"ok":                             "OK",
+			"scanCode":                       "Toetscode scannen",
+			"takePhoto":                      "Foto maken",
+			"guideDragHint":                  "Sleepen",
+			"permissionAccessibility":        "Toegankelijkheid",
+			"permissionDeviceControl":        "Apparaatbeheer en data-toegang",
+			"permissionScreenRecording":      "Schermopname",
+			"permissionScreenAudioRecording": "Scherm- en systeemaudio-opname",
+			"permissionInputMonitoring":      "Invoermonitoring",
+			"permissionFullDiskAccess":       "Volledige schijf toegang",
+			"permissionAppManagement":        "App-beheer",
+			"permissionDeveloperTools":       "Ontwikkelaarhulpmiddelen",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media en Apple Music",
+			"authSessionDone":                "U kunt deze pagina sluiten en terugkeren naar de app.",
+			"pasteAndMatchStyle":             "Plakken en stijl matchen",
+			"startSpeaking":                  "Start spreken",
+			"stopSpeaking":                   "Stop spreken",
+			"bringAllToFront":                "Breng alles naar voren",
+			"checkForUpdates":                "Controleer op updates…",
+			"services":                       "Diensten",
+			"help":                           "Hulp",
+			"roleLink":                       "link",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "zoekvak",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "menu item",
+			"roleDialog":                     "dialoogvenster",
+			"roleAlert":                      "alert",
+			"roleTable":                      "tafel",
+			"roleGrid":                       "raster",
+			"roleRow":                        "rij",
+			"roleColumnHeader":               "rijkop",
+			"roleCell":                       "cel",
+			"roleTreeGrid":                   "boomraster",
+			"roleRowHeader":                  "rijkop",
+			"roleSpinButton":                 "draaiknop",
+			"roleListBox":                    "lijstbox",
+			"roleOption":                     "optie",
+			"roleComboBox":                   "combi-box",
+			"roleGroup":                      "groep",
+			"roleRegion":                     "regio",
+			"roleNavigation":                 "navigatie",
+			"roleTree":                       "boom",
+			"roleTreeItem":                   "boomitem",
+			"roleToolbar":                    "werkbalk",
+			"statePartiallyChecked":          "gedeeltelijk geselecteerd",
+			"stateExpanded":                  "uitgebreid",
+			"stateCollapsed":                 "ingekrompen",
+			"statePressed":                   "gedrukt",
+			"stateBusy":                      "bezig",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Over " + app
+		},
+		HideApp: func(app string) string {
+			return "Verberg " + app
+		},
+		QuitApp: func(app string) string {
+			return "Afsluiten " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Sleep " + app + " naar de lijst hierboven om " + permission + " toe te staan."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "kopniveaus " + level
+		},
+		StateLevel: func(level string) string {
+			return "niveau " + level
+		},
+	})
+	desktoplocales.Supply("pl", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Edytuj",
+			"window":                         "Okno",
+			"about":                          "O programie",
+			"hide":                           "Ukryj",
+			"hideOthers":                     "Ukryj inne",
+			"showAll":                        "Pokaż wszystko",
+			"quit":                           "Zakończ",
+			"undo":                           "Cofnij",
+			"redo":                           "Ponów",
+			"cut":                            "Wytnij",
+			"copy":                           "Kopiuj",
+			"paste":                          "Wklej",
+			"delete":                         "Usuń",
+			"selectAll":                      "Zaznacz wszystko",
+			"minimize":                       "Zminimalizuj",
+			"zoom":                           "Powiększ",
+			"toggleFullScreen":               "Włącz tryb pełnoekranowy",
+			"enterFullScreen":                "Wejdź w tryb pełnoekranowy",
+			"exitFullScreen":                 "Wyjd z trybu pełnoekranowego",
+			"close":                          "Zamknij",
+			"cancel":                         "Anuluj",
+			"ok":                             "OK",
+			"scanCode":                       "Zapadnij kod",
+			"takePhoto":                      "Zrób zdjęcie",
+			"guideDragHint":                  "Przeciągnij",
+			"permissionAccessibility":        "Dostępność",
+			"permissionDeviceControl":        "Sterowanie urządzeniami i dostęp do danych",
+			"permissionScreenRecording":      "Nagrywanie ekranu",
+			"permissionScreenAudioRecording": "Nagrywanie ekranu i dźwięku systemowego",
+			"permissionInputMonitoring":      "Monitorowanie wejść",
+			"permissionFullDiskAccess":       "Dostęp do całego dysku",
+			"permissionAppManagement":        "Zarządzanie aplikacjami",
+			"permissionDeveloperTools":       "Narzędzia deweloperskie",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media i Apple Music",
+			"authSessionDone":                "Możesz zamknąć tę stronę i wrócić do aplikacji.",
+			"pasteAndMatchStyle":             "Wklej i dopasuj styl",
+			"startSpeaking":                  "Zacznij mówić",
+			"stopSpeaking":                   "Zatrzymaj mówienie",
+			"bringAllToFront":                "Przynieś wszystkie na przód",
+			"checkForUpdates":                "Sprawdź aktualizacje…",
+			"services":                       "Usługi",
+			"help":                           "Pomoc",
+			"roleLink":                       "link",
+			"roleTab":                        "zakładka",
+			"roleSearchBox":                  "pole wyszukiwania",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "element menu",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "powiadomienie",
+			"roleTable":                      "tabela",
+			"roleGrid":                       "siatka",
+			"roleRow":                        "wiersz",
+			"roleColumnHeader":               "nagłówek kolumny",
+			"roleCell":                       "komórka",
+			"roleTreeGrid":                   "drzewo siatki",
+			"roleRowHeader":                  "nagłówek wiersza",
+			"roleSpinButton":                 "przycisk obrotowy",
+			"roleListBox":                    "lista",
+			"roleOption":                     "opcja",
+			"roleComboBox":                   "komunikat",
+			"roleGroup":                      "grupa",
+			"roleRegion":                     "region",
+			"roleNavigation":                 "nawigacja",
+			"roleTree":                       "drzewo",
+			"roleTreeItem":                   "element drzewa",
+			"roleToolbar":                    "pasek narzędzi",
+			"statePartiallyChecked":          "niekompletnie zaznaczone",
+			"stateExpanded":                  "rozszerzone",
+			"stateCollapsed":                 "złożone",
+			"statePressed":                   "naciśnięte",
+			"stateBusy":                      "zajmowane",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "O " + app
+		},
+		HideApp: func(app string) string {
+			return "Ukryj " + app
+		},
+		QuitApp: func(app string) string {
+			return "Zakończ " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Przeciągnij " + app + " do listy powyżej, aby zezwolić " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "poziom nagłówka " + level
+		},
+		StateLevel: func(level string) string {
+			return "poziom " + level
+		},
+	})
+	desktoplocales.Supply("pt-BR", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Editar",
+			"window":                         "Janela",
+			"about":                          "Sobre",
+			"hide":                           "Ocultar",
+			"hideOthers":                     "Ocultar outros",
+			"showAll":                        "Mostrar tudo",
+			"quit":                           "Encerrar",
+			"undo":                           "Desfazer",
+			"redo":                           "Refazer",
+			"cut":                            "Recortar",
+			"copy":                           "Copiar",
+			"paste":                          "Colar",
+			"delete":                         "Apagar",
+			"selectAll":                      "Selecionar tudo",
+			"minimize":                       "Minimizar",
+			"zoom":                           "Zoom",
+			"toggleFullScreen":               "Alternar tela cheia",
+			"enterFullScreen":                "Entrar em tela cheia",
+			"exitFullScreen":                 "Sair da tela cheia",
+			"close":                          "Fechar",
+			"cancel":                         "Cancelar",
+			"ok":                             "OK",
+			"scanCode":                       "Escanear código",
+			"takePhoto":                      "Tirar foto",
+			"guideDragHint":                  "Arrastar",
+			"permissionAccessibility":        "Acessibilidade",
+			"permissionDeviceControl":        "Controle de dispositivos e acesso a dados",
+			"permissionScreenRecording":      "Gravação de tela",
+			"permissionScreenAudioRecording": "Gravação de tela e áudio do sistema",
+			"permissionInputMonitoring":      "Monitoramento de entrada",
+			"permissionFullDiskAccess":       "Acesso total ao disco",
+			"permissionAppManagement":        "Gerenciamento de apps",
+			"permissionDeveloperTools":       "Ferramentas de desenvolvedor",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Mídia e Apple Music",
+			"authSessionDone":                "Você pode fechar esta página e voltar ao app.",
+			"pasteAndMatchStyle":             "Colar e combinar estilo",
+			"startSpeaking":                  "Iniciar fala",
+			"stopSpeaking":                   "Parar fala",
+			"bringAllToFront":                "Trazer todas para frente",
+			"checkForUpdates":                "Buscar atualizações…",
+			"services":                       "Serviços",
+			"help":                           "Ajuda",
+			"roleLink":                       "link",
+			"roleTab":                        "aba",
+			"roleSearchBox":                  "campo de busca",
+			"roleStatus":                     "estado",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "item de menu",
+			"roleDialog":                     "caixa de diálogo",
+			"roleAlert":                      "alerta",
+			"roleTable":                      "tabela",
+			"roleGrid":                       "grade",
+			"roleRow":                        "linha",
+			"roleColumnHeader":               "cabeçalho de coluna",
+			"roleCell":                       "célula",
+			"roleTreeGrid":                   "grade hierárquica",
+			"roleRowHeader":                  "cabeçalho de linha",
+			"roleSpinButton":                 "controle de incremento",
+			"roleListBox":                    "caixa de listagem",
+			"roleOption":                     "opção",
+			"roleComboBox":                   "caixa de combinação",
+			"roleGroup":                      "grupo",
+			"roleRegion":                     "região",
+			"roleNavigation":                 "navegação",
+			"roleTree":                       "árvore",
+			"roleTreeItem":                   "item da árvore",
+			"roleToolbar":                    "barra de ferramentas",
+			"statePartiallyChecked":          "parcialmente marcado",
+			"stateExpanded":                  "expandido",
+			"stateCollapsed":                 "recolhido",
+			"statePressed":                   "pressionado",
+			"stateBusy":                      "ocupado",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Retrocesso",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Início",
+			"keyEnd":                         "Fim",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Espaço",
+		},
+		AboutApp: func(app string) string {
+			return "Sobre o " + app
+		},
+		HideApp: func(app string) string {
+			return "Ocultar " + app
+		},
+		QuitApp: func(app string) string {
+			return "Encerrar " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Arraste " + app + " para a lista acima para permitir o acesso a “" + permission + "”."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "título de nível " + level
+		},
+		StateLevel: func(level string) string {
+			return "nível " + level
+		},
+	})
+	desktoplocales.Supply("ro", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Editează",
+			"window":                         "Fereastră",
+			"about":                          "Despre",
+			"hide":                           "Ascunde",
+			"hideOthers":                     "Ascunde celelalte",
+			"showAll":                        "Arată tot",
+			"quit":                           "Ieșe",
+			"undo":                           "Anulează",
+			"redo":                           "Resetează",
+			"cut":                            "Tăie",
+			"copy":                           "Copiază",
+			"paste":                          "Lipește",
+			"delete":                         "Șterge",
+			"selectAll":                      "Selectează tot",
+			"minimize":                       "Minimizează",
+			"zoom":                           "Mărește",
+			"toggleFullScreen":               "Comută ecran complet",
+			"enterFullScreen":                "Introduce ecran complet",
+			"exitFullScreen":                 "Ieșe din ecran complet",
+			"close":                          "Închide",
+			"cancel":                         "Anulare",
+			"ok":                             "OK",
+			"scanCode":                       "Scanează cod",
+			"takePhoto":                      "Face o fotografie",
+			"guideDragHint":                  "Trage",
+			"permissionAccessibility":        "Accesibilitate",
+			"permissionDeviceControl":        "Control dispozitive și acces la date",
+			"permissionScreenRecording":      "Înregistrare ecran",
+			"permissionScreenAudioRecording": "Înregistrare ecran și audio sistem",
+			"permissionInputMonitoring":      "Monitorizare intrare",
+			"permissionFullDiskAccess":       "Acces la disc complet",
+			"permissionAppManagement":        "Gestionare aplicații",
+			"permissionDeveloperTools":       "Unelte dezvoltator",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media și Apple Music",
+			"authSessionDone":                "Puteți închide această pagină și reveni la aplicație.",
+			"pasteAndMatchStyle":             "Liipește și adaptează stil",
+			"startSpeaking":                  "Începe vorbirea",
+			"stopSpeaking":                   "Oprește vorbirea",
+			"bringAllToFront":                "Aduce toate în prim-plan",
+			"checkForUpdates":                "Verifică actualizări…",
+			"services":                       "Servicii",
+			"help":                           "Ajutor",
+			"roleLink":                       "link",
+			"roleTab":                        "tab",
+			"roleSearchBox":                  "cutie de căutare",
+			"roleStatus":                     "status",
+			"roleMenu":                       "meniu",
+			"roleMenuItem":                   "element de meniu",
+			"roleDialog":                     "dialog",
+			"roleAlert":                      "alertă",
+			"roleTable":                      "tabel",
+			"roleGrid":                       "grilă",
+			"roleRow":                        "rând",
+			"roleColumnHeader":               "capăt rând",
+			"roleCell":                       "celulă",
+			"roleTreeGrid":                   "grilă arbore",
+			"roleRowHeader":                  "capăt rând",
+			"roleSpinButton":                 "buton spin",
+			"roleListBox":                    "listă de selectare",
+			"roleOption":                     "opțiune",
+			"roleComboBox":                   "combobox",
+			"roleGroup":                      "grup",
+			"roleRegion":                     "regiune",
+			"roleNavigation":                 "navigare",
+			"roleTree":                       "arbore",
+			"roleTreeItem":                   "element de arbore",
+			"roleToolbar":                    "bară de unelte",
+			"statePartiallyChecked":          "parțial selectat",
+			"stateExpanded":                  "extins",
+			"stateCollapsed":                 "contractat",
+			"statePressed":                   "apăsat",
+			"stateBusy":                      "ocupat",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Despre " + app
+		},
+		HideApp: func(app string) string {
+			return "Ascunde " + app
+		},
+		QuitApp: func(app string) string {
+			return "Ieșe din " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Trage " + app + " în lista de mai sus pentru a permite " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "nivel de titlu " + level
+		},
+		StateLevel: func(level string) string {
+			return "nivel " + level
+		},
+	})
+	desktoplocales.Supply("ru", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Редактировать",
+			"window":                         "Окно",
+			"about":                          "О программе",
+			"hide":                           "Скрыть",
+			"hideOthers":                     "Скрыть другие",
+			"showAll":                        "Показать все",
+			"quit":                           "Выйти",
+			"undo":                           "Отменить",
+			"redo":                           "Повторить",
+			"cut":                            "Вырезать",
+			"copy":                           "Копировать",
+			"paste":                          "Вставить",
+			"delete":                         "Удалить",
+			"selectAll":                      "Выбрать всё",
+			"minimize":                       "Свернуть",
+			"zoom":                           "Увеличить",
+			"toggleFullScreen":               "Переключить полноэкранный режим",
+			"enterFullScreen":                "Войти в полноэкранный режим",
+			"exitFullScreen":                 "Выйти из полноэкранного режима",
+			"close":                          "Закрыть",
+			"cancel":                         "Отмена",
+			"ok":                             "ОК",
+			"scanCode":                       "Сканировать код",
+			"takePhoto":                      "Сделать снимок",
+			"guideDragHint":                  "Перетащить",
+			"permissionAccessibility":        "Доступность",
+			"permissionDeviceControl":        "Управление устройствами и доступ к данным",
+			"permissionScreenRecording":      "Запись экрана",
+			"permissionScreenAudioRecording": "Запись экрана и системного аудио",
+			"permissionInputMonitoring":      "Мониторинг ввода",
+			"permissionFullDiskAccess":       "Доступ ко всему диску",
+			"permissionAppManagement":        "Управление приложениями",
+			"permissionDeveloperTools":       "Инструменты разработчика",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Медиа и Apple Music",
+			"authSessionDone":                "Вы можете закрыть эту страницу и вернуться к приложению.",
+			"pasteAndMatchStyle":             "Вставить и сопоставить стиль",
+			"startSpeaking":                  "Начать говорить",
+			"stopSpeaking":                   "Остановить говорение",
+			"bringAllToFront":                "Привести все на передний план",
+			"checkForUpdates":                "Проверить наличие обновлений…",
+			"services":                       "Службы",
+			"help":                           "Помощь",
+			"roleLink":                       "ссылка",
+			"roleTab":                        "таб",
+			"roleSearchBox":                  "поле поиска",
+			"roleStatus":                     "статус",
+			"roleMenu":                       "меню",
+			"roleMenuItem":                   "элемент меню",
+			"roleDialog":                     "диалоговое окно",
+			"roleAlert":                      "предупреждение",
+			"roleTable":                      "таблица",
+			"roleGrid":                       "сетка",
+			"roleRow":                        "строка",
+			"roleColumnHeader":               "заголовок столбца",
+			"roleCell":                       "ячейка",
+			"roleTreeGrid":                   "дерево-сетка",
+			"roleRowHeader":                  "заголовок строки",
+			"roleSpinButton":                 "кнопка вращения",
+			"roleListBox":                    "список",
+			"roleOption":                     "опция",
+			"roleComboBox":                   "выпадающий список",
+			"roleGroup":                      "группа",
+			"roleRegion":                     "регион",
+			"roleNavigation":                 "навигация",
+			"roleTree":                       "дерево",
+			"roleTreeItem":                   "элемент дерева",
+			"roleToolbar":                    "панель инструментов",
+			"statePartiallyChecked":          "частично выбрано",
+			"stateExpanded":                  "расширено",
+			"stateCollapsed":                 "свернуто",
+			"statePressed":                   "нажато",
+			"stateBusy":                      "занято",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "О " + app
+		},
+		HideApp: func(app string) string {
+			return "Скрыть " + app
+		},
+		QuitApp: func(app string) string {
+			return "Выйти из " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Перетащите " + app + " в список выше, чтобы разрешить " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "уровень заголовка " + level
+		},
+		StateLevel: func(level string) string {
+			return "уровень " + level
+		},
+	})
+	desktoplocales.Supply("sk", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Upraviť",
+			"window":                         "Okno",
+			"about":                          "O aplikácii",
+			"hide":                           "Skryť",
+			"hideOthers":                     "Zobraziť ostatné",
+			"showAll":                        "Zobraziť všetko",
+			"quit":                           "Ukončiť",
+			"undo":                           "Zrušiť",
+			"redo":                           "Zopakovať",
+			"cut":                            "Vyrezať",
+			"copy":                           "Kopírovať",
+			"paste":                          "Vložiť",
+			"delete":                         "Vymazať",
+			"selectAll":                      "Vybrať všetko",
+			"minimize":                       "Zmenšiť",
+			"zoom":                           "Zväčšiť",
+			"toggleFullScreen":               "Prepnúť na plnú obrazovku",
+			"enterFullScreen":                "Vstúpiť do plnej obrazovky",
+			"exitFullScreen":                 "Ukončiť plnú obrazovku",
+			"close":                          "Zatvoriť",
+			"cancel":                         "Zrušiť",
+			"ok":                             "OK",
+			"scanCode":                       "Skenujte kód",
+			"takePhoto":                      "Zafotografovať",
+			"guideDragHint":                  "Pretiahnuť",
+			"permissionAccessibility":        "Prístupnosť",
+			"permissionDeviceControl":        "Ovládanie zariadenia a prístup k dátam",
+			"permissionScreenRecording":      "Záznam obrazovky",
+			"permissionScreenAudioRecording": "Záznam obrazovky a systémového zvuku",
+			"permissionInputMonitoring":      "Monitorovanie vstupu",
+			"permissionFullDiskAccess":       "Plný prístup k disku",
+			"permissionAppManagement":        "Správa aplikácií",
+			"permissionDeveloperTools":       "Rozvojové nástroje",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media a Apple Music",
+			"authSessionDone":                "Môžete zavrieť túto stránku a vrátiť sa do aplikácie.",
+			"pasteAndMatchStyle":             "Vložiť a zhodovať štýl",
+			"startSpeaking":                  "Začať hovoriť",
+			"stopSpeaking":                   "Zastaviť hovoriť",
+			"bringAllToFront":                "Viesť všetky na prednú",
+			"checkForUpdates":                "Skontrolovať aktualizácie…",
+			"services":                       "Služby",
+			"help":                           "Pomoc",
+			"roleLink":                       "odkaz",
+			"roleTab":                        "karta",
+			"roleSearchBox":                  "políčko pre vyhľadávanie",
+			"roleStatus":                     "stav",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "prvká menu",
+			"roleDialog":                     "dialóg",
+			"roleAlert":                      "upozornenie",
+			"roleTable":                      "tabuľka",
+			"roleGrid":                       "mriežka",
+			"roleRow":                        "riadok",
+			"roleColumnHeader":               "hlavička stĺpca",
+			"roleCell":                       "bunka",
+			"roleTreeGrid":                   "drevnatá mriežka",
+			"roleRowHeader":                  "hlavička riadku",
+			"roleSpinButton":                 "tlačiavo pre čísla",
+			"roleListBox":                    "výber zoznamu",
+			"roleOption":                     "voľba",
+			"roleComboBox":                   "kombinácia",
+			"roleGroup":                      "skupina",
+			"roleRegion":                     "oblasť",
+			"roleNavigation":                 "navigácia",
+			"roleTree":                       "strom",
+			"roleTreeItem":                   "člen stromu",
+			"roleToolbar":                    "panel nástrojov",
+			"statePartiallyChecked":          "čiastočne zaškrtnuté",
+			"stateExpanded":                  "rozvinuté",
+			"stateCollapsed":                 "zložené",
+			"statePressed":                   "stlačené",
+			"stateBusy":                      "zanepráznnené",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "O " + app
+		},
+		HideApp: func(app string) string {
+			return "Skryť " + app
+		},
+		QuitApp: func(app string) string {
+			return "Ukončiť " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Pretiahnite " + app + " zoznamu vyššie, aby ste povolili " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "úroveň záhlavia " + level
+		},
+		StateLevel: func(level string) string {
+			return "úroveň " + level
+		},
+	})
+	desktoplocales.Supply("sl", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Uredi",
+			"window":                         "Okno",
+			"about":                          "O programu",
+			"hide":                           "Skrij",
+			"hideOthers":                     "Skrij druge",
+			"showAll":                        "Prikaži vse",
+			"quit":                           "Končaj",
+			"undo":                           "Razvadi",
+			"redo":                           "Ponovi",
+			"cut":                            "Izreži",
+			"copy":                           "Kopiraj",
+			"paste":                          "Prilepi",
+			"delete":                         "Izbriši",
+			"selectAll":                      "Izberi vse",
+			"minimize":                       "Minimiziraj",
+			"zoom":                           "Povečaj",
+			"toggleFullScreen":               "Preklopi celozaslonski način",
+			"enterFullScreen":                "Vstopi v celozaslonski način",
+			"exitFullScreen":                 "Izhodi iz celozaslonskega načina",
+			"close":                          "Zapri",
+			"cancel":                         "Prekliči",
+			"ok":                             "V redu",
+			"scanCode":                       "Preveri kodo",
+			"takePhoto":                      "Posneti fotografijo",
+			"guideDragHint":                  "Povleci",
+			"permissionAccessibility":        "Dostopnost",
+			"permissionDeviceControl":        "Uporaba naprav in dostop do podatkov",
+			"permissionScreenRecording":      "Vzemanje posnetkov z zaslona",
+			"permissionScreenAudioRecording": "Vzemanje posnetkov z zaslona in sistemskih zvokov",
+			"permissionInputMonitoring":      "Nadzor nad vnosi",
+			"permissionFullDiskAccess":       "Dostop do celotkega diska",
+			"permissionAppManagement":        "Upravljanje aplikacij",
+			"permissionDeveloperTools":       "Orodja za razvijalce",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Mediji in Apple Music",
+			"authSessionDone":                "To stranico lahko zaprete in se vrnete v aplikacijo.",
+			"pasteAndMatchStyle":             "Prilepi in ustvari slog",
+			"startSpeaking":                  "Začni govoriti",
+			"stopSpeaking":                   "Ustavi govor",
+			"bringAllToFront":                "Prenesi vse na spredaj",
+			"checkForUpdates":                "Preveri posodobitve…",
+			"services":                       "Storitve",
+			"help":                           "Pomoč",
+			"roleLink":                       "povezava",
+			"roleTab":                        "zavihek",
+			"roleSearchBox":                  "iškalni polje",
+			"roleStatus":                     "status",
+			"roleMenu":                       "menij",
+			"roleMenuItem":                   "element menija",
+			"roleDialog":                     "dijalog",
+			"roleAlert":                      "opozorilo",
+			"roleTable":                      "tablica",
+			"roleGrid":                       "spleta",
+			"roleRow":                        "vrstica",
+			"roleColumnHeader":               "naslov vrstice",
+			"roleCell":                       "celica",
+			"roleTreeGrid":                   "društvena spleta",
+			"roleRowHeader":                  "naslov vrstice",
+			"roleSpinButton":                 "gumb za število",
+			"roleListBox":                    "sezonski seznam",
+			"roleOption":                     "izbor",
+			"roleComboBox":                   "kombinacijsko polje",
+			"roleGroup":                      "grupa",
+			"roleRegion":                     "regija",
+			"roleNavigation":                 "navigacija",
+			"roleTree":                       "dreveso",
+			"roleTreeItem":                   "element drevesa",
+			"roleToolbar":                    "orodna vrstica",
+			"statePartiallyChecked":          "delno označeno",
+			"stateExpanded":                  "razširjeno",
+			"stateCollapsed":                 "zloženo",
+			"statePressed":                   "pritisnjeno",
+			"stateBusy":                      "zasedeno",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "O " + app
+		},
+		HideApp: func(app string) string {
+			return "Skrij " + app
+		},
+		QuitApp: func(app string) string {
+			return "Končaj " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Povlecite " + app + " na zgoraj navedeno sezono, da omogočite " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "raven " + level
+		},
+		StateLevel: func(level string) string {
+			return "raven " + level
+		},
+	})
+	desktoplocales.Supply("sr", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Уреди",
+			"window":                         "Прозор",
+			"about":                          "О нас",
+			"hide":                           "Сакриј",
+			"hideOthers":                     "Сакриј остале",
+			"showAll":                        "Прикажи све",
+			"quit":                           "Изабаци",
+			"undo":                           "Поништи",
+			"redo":                           "Поврати",
+			"cut":                            "Исеци",
+			"copy":                           "Копирај",
+			"paste":                          "Начеси",
+			"delete":                         "Брисај",
+			"selectAll":                      "Изабери све",
+			"minimize":                       "Минимизирај",
+			"zoom":                           "Приближи",
+			"toggleFullScreen":               "Укључи/Искључи пуни екран",
+			"enterFullScreen":                "Уђи у пуни екран",
+			"exitFullScreen":                 "Изађи из пуног екрана",
+			"close":                          "Затвори",
+			"cancel":                         "Откажи",
+			"ok":                             "У redu",
+			"scanCode":                       "Скенирај код",
+			"takePhoto":                      "Направи фотографију",
+			"guideDragHint":                  "Повуци",
+			"permissionAccessibility":        "Приступачност",
+			"permissionDeviceControl":        "Управљање уређајем и приступ подацима",
+			"permissionScreenRecording":      "Запис екрана",
+			"permissionScreenAudioRecording": "Запис екрана и системске аудио",
+			"permissionInputMonitoring":      "Мониторинг увода",
+			"permissionFullDiskAccess":       "Пуни приступ диску",
+			"permissionAppManagement":        "Управљање апликацијом",
+			"permissionDeveloperTools":       "Алатке за програмере",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Медија и Apple Music",
+			"authSessionDone":                "Моžete затворити ову страницу и вратити се у апликацију.",
+			"pasteAndMatchStyle":             "Начеси и подеси стил",
+			"startSpeaking":                  "Започни да говорите",
+			"stopSpeaking":                   "Заустави говор",
+			"bringAllToFront":                "Принуди све на први план",
+			"checkForUpdates":                "Провери ажурирања…",
+			"services":                       "Услуге",
+			"help":                           "Помоћ",
+			"roleLink":                       "веза",
+			"roleTab":                        "таб",
+			"roleSearchBox":                  "пољо за пребаривање",
+			"roleStatus":                     "статус",
+			"roleMenu":                       "мену",
+			"roleMenuItem":                   "елемент у мену",
+			"roleDialog":                     "дијалог",
+			"roleAlert":                      "алерт",
+			"roleTable":                      "табела",
+			"roleGrid":                       "мрежа",
+			"roleRow":                        "ред",
+			"roleColumnHeader":               "заглавље колоне",
+			"roleCell":                       "клетка",
+			"roleTreeGrid":                   "древна мрежа",
+			"roleRowHeader":                  "заглавље реда",
+			"roleSpinButton":                 "тумблер за број",
+			"roleListBox":                    "лист",
+			"roleOption":                     "опција",
+			"roleComboBox":                   "комбиновани поље",
+			"roleGroup":                      "група",
+			"roleRegion":                     "регија",
+			"roleNavigation":                 "навођење",
+			"roleTree":                       "древно дрво",
+			"roleTreeItem":                   "предмет дрвета",
+			"roleToolbar":                    "алатна трака",
+			"statePartiallyChecked":          "делично проверено",
+			"stateExpanded":                  "ширење",
+			"stateCollapsed":                 "савијено",
+			"statePressed":                   "притиснуто",
+			"stateBusy":                      "занемарено",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "О " + app
+		},
+		HideApp: func(app string) string {
+			return "Сакриј " + app
+		},
+		QuitApp: func(app string) string {
+			return "Изабаци " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Повуци " + app + " на листу изнад да омогућите " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "ниво заглавља " + level
+		},
+		StateLevel: func(level string) string {
+			return "ниво " + level
+		},
+	})
+	desktoplocales.Supply("sv", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Redigera",
+			"window":                         "Fönster",
+			"about":                          "Om",
+			"hide":                           "Dölj",
+			"hideOthers":                     "Dölj andra",
+			"showAll":                        "Visa alla",
+			"quit":                           "Avsluta",
+			"undo":                           "Ånga",
+			"redo":                           "Gör om",
+			"cut":                            "Klipp ut",
+			"copy":                           "Kopiera",
+			"paste":                          "Klistra in",
+			"delete":                         "Radera",
+			"selectAll":                      "Markera allt",
+			"minimize":                       "Minimera",
+			"zoom":                           "Zooma",
+			"toggleFullScreen":               "Växla fullskärm",
+			"enterFullScreen":                "Gå in i fullskärm",
+			"exitFullScreen":                 "Gå ut ur fullskärm",
+			"close":                          "Stäng",
+			"cancel":                         "Avbryt",
+			"ok":                             "OK",
+			"scanCode":                       "Läs kod",
+			"takePhoto":                      "Ta ett foto",
+			"guideDragHint":                  "Dra",
+			"permissionAccessibility":        "Tillgänglighetsinställningar",
+			"permissionDeviceControl":        "Användarstyrning och datatillgång",
+			"permissionScreenRecording":      "Skärminspelning",
+			"permissionScreenAudioRecording": "Skärm- och systemljudinspelning",
+			"permissionInputMonitoring":      "Inmatningsövervakning",
+			"permissionFullDiskAccess":       "Full diskåtkomst",
+			"permissionAppManagement":        "Apphantering",
+			"permissionDeveloperTools":       "Utvecklarverktyg",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Medier och Apple Music",
+			"authSessionDone":                "Du kan stänga denna sida och gå tillbaka till appen.",
+			"pasteAndMatchStyle":             "Klistra in och matcha stil",
+			"startSpeaking":                  "Börja tala",
+			"stopSpeaking":                   "Stoppa tal",
+			"bringAllToFront":                "Ta fram alla till framkant",
+			"checkForUpdates":                "Sök efter uppdateringar…",
+			"services":                       "Tjänster",
+			"help":                           "Hjälp",
+			"roleLink":                       "länk",
+			"roleTab":                        "flik",
+			"roleSearchBox":                  "sökfält",
+			"roleStatus":                     "status",
+			"roleMenu":                       "meny",
+			"roleMenuItem":                   "menyelement",
+			"roleDialog":                     "dialogruta",
+			"roleAlert":                      "varning",
+			"roleTable":                      "tabell",
+			"roleGrid":                       "rutor",
+			"roleRow":                        "rad",
+			"roleColumnHeader":               "rubrikspelare",
+			"roleCell":                       "cell",
+			"roleTreeGrid":                   "trädgitter",
+			"roleRowHeader":                  "radrubrik",
+			"roleSpinButton":                 "vridknapp",
+			"roleListBox":                    "listbox",
+			"roleOption":                     "val",
+			"roleComboBox":                   "valu",
+			"roleGroup":                      "grupp",
+			"roleRegion":                     "region",
+			"roleNavigation":                 "navigation",
+			"roleTree":                       "träd",
+			"roleTreeItem":                   "trädobjekt",
+			"roleToolbar":                    "verktygslinje",
+			"statePartiallyChecked":          "delvis markerad",
+			"stateExpanded":                  "utvidgad",
+			"stateCollapsed":                 "kollapsad",
+			"statePressed":                   "tryckt",
+			"stateBusy":                      "sysselsatt",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Om " + app
+		},
+		HideApp: func(app string) string {
+			return "Dölj " + app
+		},
+		QuitApp: func(app string) string {
+			return "Avsluta " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Dra " + app + " till listan ovan för att tillåta " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "rubriknivå " + level
+		},
+		StateLevel: func(level string) string {
+			return "nivå " + level
+		},
+	})
+	desktoplocales.Supply("sw", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Hariri",
+			"window":                         "Dirisha",
+			"about":                          "Kuhusu",
+			"hide":                           "Ficha",
+			"hideOthers":                     "Ficha nyingine",
+			"showAll":                        "Onyesha zote",
+			"quit":                           "Ondoka",
+			"undo":                           "Tendua",
+			"redo":                           "Rudia",
+			"cut":                            "Kata",
+			"copy":                           "Nakili",
+			"paste":                          "Bandika",
+			"delete":                         "Futa",
+			"selectAll":                      "Chagua zote",
+			"minimize":                       "Punguza",
+			"zoom":                           "Kuza",
+			"toggleFullScreen":               "Badili hali ya skrini nzima",
+			"enterFullScreen":                "Tumia skrini nzima",
+			"exitFullScreen":                 "Ondoka kwenye skrini nzima",
+			"close":                          "Funga",
+			"cancel":                         "Ghairi",
+			"ok":                             "Sawa",
+			"scanCode":                       "Safisha Kodi",
+			"takePhoto":                      "Peka Picha",
+			"guideDragHint":                  "Ghata",
+			"permissionAccessibility":        "Uwezo",
+			"permissionDeviceControl":        "Uwezo wa Mawasiliano na Uwezo wa Data",
+			"permissionScreenRecording":      "Kusafisha Kriki",
+			"permissionScreenAudioRecording": "Kusafisha Kriki na Sauti ya Systemi",
+			"permissionInputMonitoring":      "Ukaguzi wa Mawasiliano",
+			"permissionFullDiskAccess":       "Uwezo wa Diski Kamili",
+			"permissionAppManagement":        "Udhibiti wa Lengo",
+			"permissionDeveloperTools":       "Vifaa vya Mfanyabiashara",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Media na Apple Music",
+			"authSessionDone":                "Unaweza kufuta hili lapi na kurudi kwenye lengo.",
+			"pasteAndMatchStyle":             "Peka na Ulinganize Stailu",
+			"startSpeaking":                  "Anza Kusema",
+			"stopSpeaking":                   "Ghata Kusema",
+			"bringAllToFront":                "Fanya Zote Kuelekea Mbele",
+			"checkForUpdates":                "Tafuta Majaribio…",
+			"services":                       "Huduma",
+			"help":                           "Lenga",
+			"roleLink":                       "tab",
+			"roleTab":                        "kodi ya utafiti",
+			"roleSearchBox":                  "stati",
+			"roleStatus":                     "menyu",
+			"roleMenu":                       "sehemu ya menyu",
+			"roleMenuItem":                   "dialog",
+			"roleDialog":                     "alerta",
+			"roleAlert":                      "tafari",
+			"roleTable":                      "kundi",
+			"roleGrid":                       "kundi",
+			"roleRow":                        "mstari",
+			"roleColumnHeader":               "kundi la kichwa",
+			"roleCell":                       "sehemu",
+			"roleTreeGrid":                   "kundi la mabodi",
+			"roleRowHeader":                  "kodi la mstari",
+			"roleSpinButton":                 "tufe ya vitufe",
+			"roleListBox":                    "listi ya chaguo",
+			"roleOption":                     "chaguo",
+			"roleComboBox":                   "kioo cha chaguo",
+			"roleGroup":                      "kundi",
+			"roleRegion":                     "eneo",
+			"roleNavigation":                 "usafiri",
+			"roleTree":                       "mabano",
+			"roleTreeItem":                   "sehemu ya mabano",
+			"roleToolbar":                    "kioo cha kazi",
+			"statePartiallyChecked":          "imekubaliwa kwa sehemu",
+			"stateExpanded":                  "kutokea",
+			"stateCollapsed":                 "kukwama",
+			"statePressed":                   "imepigwa",
+			"stateBusy":                      "imekubaliwa",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Kuhusu " + app
+		},
+		HideApp: func(app string) string {
+			return "Ficha " + app
+		},
+		QuitApp: func(app string) string {
+			return "Funga " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Ghata " + app + " kwenye orodha juu ili kutoa " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "stahi ya kichwa " + level
+		},
+		StateLevel: func(level string) string {
+			return "stahi " + level
+		},
+	})
+	desktoplocales.Supply("ta", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "செய்தி",
+			"window":                         "இலக்கு",
+			"about":                          "பற்றி",
+			"hide":                           "மறை",
+			"hideOthers":                     "மற்றவற்றைக் காட்டவும்",
+			"showAll":                        "எல்லாவற்றையும் காட்டவும்",
+			"quit":                           "விலக",
+			"undo":                           "திரும்பி மாற்றவும்",
+			"redo":                           "மீண்டும் செய்யவும்",
+			"cut":                            "வெட்டு",
+			"copy":                           "நகலெடுக்கவும்",
+			"paste":                          "கலக்கவும்",
+			"delete":                         "நீக்கு",
+			"selectAll":                      "எல்லாவற்றையும் தேர்வு செய்யவும்",
+			"minimize":                       "சிறுமைப்படுத்து",
+			"zoom":                           "பெருக்கம்",
+			"toggleFullScreen":               "முழுமையான திரைப்பரப்பை மாற்றவும்",
+			"enterFullScreen":                "முழுமையான திரைப்பரப்பை உள்ளடக்கவும்",
+			"exitFullScreen":                 "முழுமையான திரைப்பரப்பை வெளியேற்றவும்",
+			"close":                          "மூடு",
+			"cancel":                         "ரத்து செய்யவும்",
+			"ok":                             "சரி",
+			"scanCode":                       "கோடு படிக்கவும்",
+			"takePhoto":                      "படம் எடுக்கவும்",
+			"guideDragHint":                  "இழு",
+			"permissionAccessibility":        "சுரதிகை",
+			"permissionDeviceControl":        "திரை பதிவு மற்றும் தரவு அணுகல்",
+			"permissionScreenRecording":      "திரை பதிவு",
+			"permissionScreenAudioRecording": "திரை மற்றும் சிஸ்டம் ஆடியோ பதிவு",
+			"permissionInputMonitoring":      "உள்நுழைவு கண்காணிப்பு",
+			"permissionFullDiskAccess":       "முழு தள அணுகல்",
+			"permissionAppManagement":        "பொருளாட்சி மேலாண்மை",
+			"permissionDeveloperTools":       "பொருளாட்சி கருவி",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "மீடியா மற்றும் Apple Music",
+			"authSessionDone":                "நீங்கள் இந்த பக்கத்தை மூடிக் கருவியைத் திரும்பப் பெறலாம்.",
+			"pasteAndMatchStyle":             "படிவத்தை கலக்கவும் மற்றும் படிவத்தைத் தேர்வு செய்யவும்",
+			"startSpeaking":                  "சொல்லைத் தொடங்கவும்",
+			"stopSpeaking":                   "சொல்லை நிறுத்தவும்",
+			"bringAllToFront":                "முழுமையான முன்னோக்கி கொண்டு வரவும்",
+			"checkForUpdates":                "புதுப்பிப்புகளைச் சோதிக்கவும்…",
+			"services":                       "சேவைகள்",
+			"help":                           "உதவி",
+			"roleLink":                       "இணைப்பு",
+			"roleTab":                        "பக்கம்",
+			"roleSearchBox":                  "தேடும் பெட்டி",
+			"roleStatus":                     "நிலை",
+			"roleMenu":                       "பட்டியல்",
+			"roleMenuItem":                   "பட்டியல் உறுப்பு",
+			"roleDialog":                     "பொருத்தம்",
+			"roleAlert":                      "அறிவிப்பு",
+			"roleTable":                      "தட்டை",
+			"roleGrid":                       "கட்டமைப்பு",
+			"roleRow":                        "வரி",
+			"roleColumnHeader":               "கட்டமைப்பு தலைப்பு",
+			"roleCell":                       "செல்",
+			"roleTreeGrid":                   "திரை கட்டமைப்பு",
+			"roleRowHeader":                  "வரி தலைப்பு",
+			"roleSpinButton":                 "சுழிப்பு பட்டை",
+			"roleListBox":                    "பட்டியல் பெட்டி",
+			"roleOption":                     "விருப்பம்",
+			"roleComboBox":                   "கலப்பு பெட்டி",
+			"roleGroup":                      "சுருக்கம்",
+			"roleRegion":                     "குறிப்பு",
+			"roleNavigation":                 "செயல்பாடு",
+			"roleTree":                       "மரம்",
+			"roleTreeItem":                   "மரத்தின் உறுப்பு",
+			"roleToolbar":                    "கருவிகள்",
+			"statePartiallyChecked":          "பகுசெய்யப்பட்ட தேர்வு",
+			"stateExpanded":                  "விரிவு",
+			"stateCollapsed":                 "சுருக்கம்",
+			"statePressed":                   "அழுத்தப்பட்டது",
+			"stateBusy":                      "பணிபுரியும்",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "பற்றி " + app
+		},
+		HideApp: func(app string) string {
+			return app + "-ஐ மறை"
+		},
+		QuitApp: func(app string) string {
+			return "விலக " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + "-ஐ அனுமதிக்க " + app + "-ஐ மேலே உள்ள பட்டியலில் இழுக்கவும்."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "தலைப்பு நிலை " + level
+		},
+		StateLevel: func(level string) string {
+			return "நிலை " + level
+		},
+	})
+	desktoplocales.Supply("te", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "సంపాదించండి",
+			"window":                         "నాళం",
+			"about":                          "మరిపి",
+			"hide":                           "చూపించుకో",
+			"hideOthers":                     "ఇతరలను చూపించుకో",
+			"showAll":                        "అన్నింటినీ చూపించు",
+			"quit":                           "దూరం చేయండి",
+			"undo":                           "పిల్వేయండి",
+			"redo":                           "మళ్ళీ చేయండి",
+			"cut":                            "కాట్ చేయండి",
+			"copy":                           "కాపీ చేయండి",
+			"paste":                          "పేస్ట్ చేయండి",
+			"delete":                         "మార్చు",
+			"selectAll":                      "అన్నింటినీ ఎంచుకో",
+			"minimize":                       "తగ్గించు",
+			"zoom":                           "జాగ్రత్త",
+			"toggleFullScreen":               "పూర్తి స్క్రీన్\u200cను మార్పు చేయండి",
+			"enterFullScreen":                "పూర్తి స్క్రీన్\u200cలోకి ప్రవేశించండి",
+			"exitFullScreen":                 "పూర్తి స్క్రీన్ నుండి బయటపడండి",
+			"close":                          "మూసివేయండి",
+			"cancel":                         "రద్దు చేయండి",
+			"ok":                             "సరిచూసుకో",
+			"scanCode":                       "కోడ్\u200cను స్కాన్ చేయండి",
+			"takePhoto":                      "ఫోటో తీయండి",
+			"guideDragHint":                  "డ్రాగ్ చేయండి",
+			"permissionAccessibility":        "అనుమతీకరణ",
+			"permissionDeviceControl":        "సామగ్రి నియంత్రణ మరియు డేటా అనుమతి",
+			"permissionScreenRecording":      "స్క్రీన్ రికార్డింగ్",
+			"permissionScreenAudioRecording": "స్క్రీన్ మరియు సిస్టం ఆడియో రికార్డింగ్",
+			"permissionInputMonitoring":      "ఇన్\u200cపుట్ మోనిటరింగ్",
+			"permissionFullDiskAccess":       "పూర్తి డిస్క్ అనుమతి",
+			"permissionAppManagement":        "అప్లికేషన్ నిర్వహణ",
+			"permissionDeveloperTools":       "దీవల సాధనాలు",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "మీడియా మరియు ఆప్ల్ మ్యూజిక్",
+			"authSessionDone":                "మీరు ఈ పేజీను మూసి, అప్లికేషన్\u200cకు తిరిగి వెళ్లవచ్చు.",
+			"pasteAndMatchStyle":             "స్టైల్\u200cను పేస్ట్ మరియు సరిపోల్చండి",
+			"startSpeaking":                  "సాగించు",
+			"stopSpeaking":                   "సాగించు",
+			"bringAllToFront":                "అన్నింటినీ ముందుకు తీయండి",
+			"checkForUpdates":                "అప్\u200cడేట్\u200cల కోసం సరిచూసుకో…",
+			"services":                       "సేవలు",
+			"help":                           "సహాయం",
+			"roleLink":                       "లింక్",
+			"roleTab":                        "టాబ్",
+			"roleSearchBox":                  "సర్చ్ బాక్స్",
+			"roleStatus":                     "స్థితి",
+			"roleMenu":                       "నాళం",
+			"roleMenuItem":                   "నాళం ఎంట్రి",
+			"roleDialog":                     "సాధారణం",
+			"roleAlert":                      "అలర్ట్",
+			"roleTable":                      "టేబుల్",
+			"roleGrid":                       "గ్రిడ్",
+			"roleRow":                        "రేఖ",
+			"roleColumnHeader":               "సాంప్రదాయానికి ముందు",
+			"roleCell":                       "సెల్",
+			"roleTreeGrid":                   "ట్రీ గ్రిడ్",
+			"roleRowHeader":                  "రేఖా ముందు",
+			"roleSpinButton":                 "స్పిన్ బటన్",
+			"roleListBox":                    "పెట్టుబడి",
+			"roleOption":                     "ఎంపిక",
+			"roleComboBox":                   "కాంబో బాక్స్",
+			"roleGroup":                      "గ్రూప్",
+			"roleRegion":                     "ప్రదేశం",
+			"roleNavigation":                 "నావిగేషన్",
+			"roleTree":                       "వృక్షం",
+			"roleTreeItem":                   "వృక్షం ఎంట్రి",
+			"roleToolbar":                    "టూల్\u200cబార్",
+			"statePartiallyChecked":          "భాగగా గుర్తించబడిన",
+			"stateExpanded":                  "విస్తరించిన",
+			"stateCollapsed":                 "సంకోచించిన",
+			"statePressed":                   "దాబితో పీల్చిన",
+			"stateBusy":                      "కృత్యం",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "మరిపి " + app
+		},
+		HideApp: func(app string) string {
+			return app + " ను చూపించుకో"
+		},
+		QuitApp: func(app string) string {
+			return app + " ను దూరం చేయండి"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " అనుమతించడానికి పైన ఉన్న జాబితాకు " + app + " ను డ్రాగ్ చేయండి."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "స్థాయి " + level
+		},
+		StateLevel: func(level string) string {
+			return "స్థాయి " + level
+		},
+	})
+	desktoplocales.Supply("th", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "แก้ไข",
+			"window":                         "หน้าต่าง",
+			"about":                          "เกี่ยวกับ",
+			"hide":                           "ซ่อน",
+			"hideOthers":                     "ซ่อนรายการอื่น",
+			"showAll":                        "แสดงทั้งหมด",
+			"quit":                           "ออก",
+			"undo":                           "ยกเลิก",
+			"redo":                           "ทำซ้ำ",
+			"cut":                            "ตัด",
+			"copy":                           "คัดลอก",
+			"paste":                          "วาง",
+			"delete":                         "ลบ",
+			"selectAll":                      "เลือกทั้งหมด",
+			"minimize":                       "ย่อขนาด",
+			"zoom":                           "ซูม",
+			"toggleFullScreen":               "สลับไปเต็มหน้าจอ",
+			"enterFullScreen":                "เข้าสู่โหมดเต็มหน้าจอ",
+			"exitFullScreen":                 "ออกจากโหมดเต็มหน้าจอ",
+			"close":                          "ปิด",
+			"cancel":                         "ยกเลิก",
+			"ok":                             "ตกลง",
+			"scanCode":                       "สแกนรหัส",
+			"takePhoto":                      "ถ่ายภาพ",
+			"guideDragHint":                  "ลาก",
+			"permissionAccessibility":        "การเข้าถึง",
+			"permissionDeviceControl":        "การควบคุมอุปกรณ์และการเข้าถึงข้อมูล",
+			"permissionScreenRecording":      "การบันทึกหน้าจอ",
+			"permissionScreenAudioRecording": "การบันทึกหน้าจอและเสียงระบบ",
+			"permissionInputMonitoring":      "การเฝ้าติดตามการป้อนข้อมูล",
+			"permissionFullDiskAccess":       "การเข้าถึงดิสก์ทั้งหมด",
+			"permissionAppManagement":        "การจัดการแอปพลิเคชัน",
+			"permissionDeveloperTools":       "เครื่องมือสำหรับนักพัฒนา",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "สื่อและ Apple Music",
+			"authSessionDone":                "คุณสามารถปิดหน้านี้และกลับไปยังแอปได้",
+			"pasteAndMatchStyle":             "วางและจับคู่สไตล์",
+			"startSpeaking":                  "เริ่มพูด",
+			"stopSpeaking":                   "หยุดพูด",
+			"bringAllToFront":                "นำทั้งหมดมาหน้า",
+			"checkForUpdates":                "ตรวจสอบการอัปเดต…",
+			"services":                       "บริการ",
+			"help":                           "ช่วยเหลือ",
+			"roleLink":                       "ลิงก์",
+			"roleTab":                        "แท็บ",
+			"roleSearchBox":                  "ช่องค้นหา",
+			"roleStatus":                     "สถานะ",
+			"roleMenu":                       "เมนู",
+			"roleMenuItem":                   "รายการเมนู",
+			"roleDialog":                     "กล่องโต้ตอบ",
+			"roleAlert":                      "ข้อความเตือน",
+			"roleTable":                      "ตาราง",
+			"roleGrid":                       "ตารางตาข่าย",
+			"roleRow":                        "แถว",
+			"roleColumnHeader":               "หัวข้อคอลัมน์",
+			"roleCell":                       "เซลล์",
+			"roleTreeGrid":                   "ตารางต้นไม้",
+			"roleRowHeader":                  "หัวข้อแถว",
+			"roleSpinButton":                 "ปุ่มหมุน",
+			"roleListBox":                    "กล่องรายการ",
+			"roleOption":                     "ตัวเลือก",
+			"roleComboBox":                   "กล่องผสม",
+			"roleGroup":                      "กลุ่ม",
+			"roleRegion":                     "ภูมิภาค",
+			"roleNavigation":                 "การนำทาง",
+			"roleTree":                       "ต้นไม้",
+			"roleTreeItem":                   "รายการต้นไม้",
+			"roleToolbar":                    "แถบเครื่องมือ",
+			"statePartiallyChecked":          "เลือกบางส่วน",
+			"stateExpanded":                  "ขยาย",
+			"stateCollapsed":                 "พับ",
+			"statePressed":                   "กด",
+			"stateBusy":                      "กำลังใช้งาน",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "เกี่ยวกับ " + app
+		},
+		HideApp: func(app string) string {
+			return "ซ่อน " + app
+		},
+		QuitApp: func(app string) string {
+			return "ออก " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "ลาก " + app + " ไปยังรายการด้านบนเพื่ออนุญาต " + permission
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "ระดับหัวข้อ " + level
+		},
+		StateLevel: func(level string) string {
+			return "ระดับ " + level
+		},
+	})
+	desktoplocales.Supply("tr", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Düzenle",
+			"window":                         "Pencere",
+			"about":                          "Hakkında",
+			"hide":                           "Gizle",
+			"hideOthers":                     "Diyerek diğerlerini göster",
+			"showAll":                        "Hepsini göster",
+			"quit":                           "Çık",
+			"undo":                           "İptal et",
+			"redo":                           "Tekrarla",
+			"cut":                            "Kes",
+			"copy":                           "Kopyala",
+			"paste":                          "Yapıştır",
+			"delete":                         "Sil",
+			"selectAll":                      "Hepsini seç",
+			"minimize":                       "Küçült",
+			"zoom":                           "Yakınlaştır",
+			"toggleFullScreen":               "Tam Ekran Değiştir",
+			"enterFullScreen":                "Tam Ekrana Geç",
+			"exitFullScreen":                 "Tam Ekrandan Çık",
+			"close":                          "Kapat",
+			"cancel":                         "İptal",
+			"ok":                             "Tamam",
+			"scanCode":                       "Kod Taray",
+			"takePhoto":                      "Fotoğraf Çek",
+			"guideDragHint":                  "Sürükle",
+			"permissionAccessibility":        "Erişilebilirlik",
+			"permissionDeviceControl":        "Cihaz Kontrolü ve Veri Erişimi",
+			"permissionScreenRecording":      "Ekran Kaydı",
+			"permissionScreenAudioRecording": "Ekran ve Sistem Ses Kaydı",
+			"permissionInputMonitoring":      "Giriş İzleme",
+			"permissionFullDiskAccess":       "Tam Disk Erişimi",
+			"permissionAppManagement":        "Uygulama Yönetimi",
+			"permissionDeveloperTools":       "Geliştirme Araçları",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Medya ve Apple Müziği",
+			"authSessionDone":                "Bu sayfayı kapatabilir ve uygulamaya dönebilirsiniz.",
+			"pasteAndMatchStyle":             "Yapıştır ve Stil Eşleştir",
+			"startSpeaking":                  "Konuşmaya Başla",
+			"stopSpeaking":                   "Konuşmayı Durdur",
+			"bringAllToFront":                "Hepsini Önüne Getir",
+			"checkForUpdates":                "Güncelleme Kontrolü…",
+			"services":                       "Hizmetler",
+			"help":                           "Yardım",
+			"roleLink":                       "bağlantı",
+			"roleTab":                        "seçim",
+			"roleSearchBox":                  "arama kutusu",
+			"roleStatus":                     "durum",
+			"roleMenu":                       "menü",
+			"roleMenuItem":                   "menü öğesi",
+			"roleDialog":                     "diyalog",
+			"roleAlert":                      "uyarı",
+			"roleTable":                      "tablo",
+			"roleGrid":                       "ızgara",
+			"roleRow":                        "satır",
+			"roleColumnHeader":               "sütun başlığı",
+			"roleCell":                       "hücre",
+			"roleTreeGrid":                   "ağaç ızgarası",
+			"roleRowHeader":                  "satır başlığı",
+			"roleSpinButton":                 "döndürme düğmesi",
+			"roleListBox":                    "List kutusu",
+			"roleOption":                     "Seçenek",
+			"roleComboBox":                   "Kombinasyon kutusu",
+			"roleGroup":                      "Grup",
+			"roleRegion":                     "Bölge",
+			"roleNavigation":                 "Yönlendirme",
+			"roleTree":                       "Ağaç",
+			"roleTreeItem":                   "Ağaç öğesi",
+			"roleToolbar":                    "Araç çubuğu",
+			"statePartiallyChecked":          "Kısmen işaretli",
+			"stateExpanded":                  "Genişletilmiş",
+			"stateCollapsed":                 "Daraltılmış",
+			"statePressed":                   "Basılı",
+			"stateBusy":                      "Meşgul",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return app + " hakkında"
+		},
+		HideApp: func(app string) string {
+			return app + "'i gizle"
+		},
+		QuitApp: func(app string) string {
+			return app + "'i kapat"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " izni için yukarıdaki listede " + app + "'i sürükle."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "başlık seviyesi " + level
+		},
+		StateLevel: func(level string) string {
+			return "seviye " + level
+		},
+	})
+	desktoplocales.Supply("uk", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Редагувати",
+			"window":                         "Вікно",
+			"about":                          "Про",
+			"hide":                           "Сховати",
+			"hideOthers":                     "Сховати інші",
+			"showAll":                        "Показати все",
+			"quit":                           "Вийти",
+			"undo":                           "Скасувати",
+			"redo":                           "Повторити",
+			"cut":                            "Вирізати",
+			"copy":                           "Копіювати",
+			"paste":                          "Вставити",
+			"delete":                         "Видалити",
+			"selectAll":                      "Вибрати все",
+			"minimize":                       "Зменшити",
+			"zoom":                           "Збільшити",
+			"toggleFullScreen":               "Перемкнути повноекранний режим",
+			"enterFullScreen":                "Ввійти в повноекранний режим",
+			"exitFullScreen":                 "Вийти з повноекранного режиму",
+			"close":                          "Закрити",
+			"cancel":                         "Скасувати",
+			"ok":                             "ОК",
+			"scanCode":                       "Сканувати код",
+			"takePhoto":                      "Зробити фото",
+			"guideDragHint":                  "Перетягувати",
+			"permissionAccessibility":        "Доступність",
+			"permissionDeviceControl":        "Керування пристроєм та доступ до даних",
+			"permissionScreenRecording":      "Запис екрану",
+			"permissionScreenAudioRecording": "Запис екрану та системного звуку",
+			"permissionInputMonitoring":      "Моніторинг вводу",
+			"permissionFullDiskAccess":       "Доступ до всього диска",
+			"permissionAppManagement":        "Керування програмами",
+			"permissionDeveloperTools":       "Інструменти розробника",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Медіа та Apple Music",
+			"authSessionDone":                "Ви можете закрити цю сторінку і повернутися до програми.",
+			"pasteAndMatchStyle":             "Вставити та підставити стиль",
+			"startSpeaking":                  "Почати говорити",
+			"stopSpeaking":                   "Зупинити мовлення",
+			"bringAllToFront":                "Привести все на передній план",
+			"checkForUpdates":                "Перевірити оновлення…",
+			"services":                       "Сервіси",
+			"help":                           "Допомога",
+			"roleLink":                       "посилання",
+			"roleTab":                        "вікно",
+			"roleSearchBox":                  "поле пошуку",
+			"roleStatus":                     "статус",
+			"roleMenu":                       "меню",
+			"roleMenuItem":                   "елемент меню",
+			"roleDialog":                     "діалогове вікно",
+			"roleAlert":                      "сповіщення",
+			"roleTable":                      "таблиця",
+			"roleGrid":                       "сітка",
+			"roleRow":                        "рядок",
+			"roleColumnHeader":               "заголовок стовпчика",
+			"roleCell":                       "клетка",
+			"roleTreeGrid":                   "дерево-сітка",
+			"roleRowHeader":                  "заголовок рядка",
+			"roleSpinButton":                 "кнопка зворотного відліку",
+			"roleListBox":                    "список",
+			"roleOption":                     "вибір",
+			"roleComboBox":                   "комбінований вибір",
+			"roleGroup":                      "група",
+			"roleRegion":                     "область",
+			"roleNavigation":                 "навігація",
+			"roleTree":                       "дерево",
+			"roleTreeItem":                   "елемент дерева",
+			"roleToolbar":                    "панель інструментів",
+			"statePartiallyChecked":          "частково виділено",
+			"stateExpanded":                  "розгорнуто",
+			"stateCollapsed":                 "згорнуто",
+			"statePressed":                   "натиснуто",
+			"stateBusy":                      "зайнято",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "Про " + app
+		},
+		HideApp: func(app string) string {
+			return "Сховати " + app
+		},
+		QuitApp: func(app string) string {
+			return "Вийти з " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Перетягніть " + app + " до списку вище, щоб дозволити " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "рівень заголовку " + level
+		},
+		StateLevel: func(level string) string {
+			return "рівень " + level
+		},
+	})
+	desktoplocales.Supply("ur", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "تحریر",
+			"window":                         "ویڈیو",
+			"about":                          "بار",
+			"hide":                           "چھپائیں",
+			"hideOthers":                     "دیگر کو دکھائیں",
+			"showAll":                        "سب کو دکھائیں",
+			"quit":                           "ختم کریں",
+			"undo":                           "واپس",
+			"redo":                           "دوبارہ",
+			"cut":                            "کٹ کریں",
+			"copy":                           "کاپی کریں",
+			"paste":                          "لیپ",
+			"delete":                         "حذف کریں",
+			"selectAll":                      "سب منتخب کریں",
+			"minimize":                       "کم کر دیں",
+			"zoom":                           "زیوم",
+			"toggleFullScreen":               "پور اسکرین کو چھوڑیں",
+			"enterFullScreen":                "پور اسکرین میں داخل ہوں",
+			"exitFullScreen":                 "پور اسکرین سے نکل جائیں",
+			"close":                          "بند کریں",
+			"cancel":                         "منسوخ کریں",
+			"ok":                             "ٹھیک ہے",
+			"scanCode":                       "کود سکن",
+			"takePhoto":                      "تصویر لیں",
+			"guideDragHint":                  "دھکیلا دیں",
+			"permissionAccessibility":        "دستکاری",
+			"permissionDeviceControl":        "ڈیوائس کنٹرول اور ڈیٹا رسائی",
+			"permissionScreenRecording":      "اسکرین ریکارڈنگ",
+			"permissionScreenAudioRecording": "اسکرین اور سسٹم آڈیو ریکارڈنگ",
+			"permissionInputMonitoring":      "انپٹ مانیٹرنگ",
+			"permissionFullDiskAccess":       "پور ڈسک رسائی",
+			"permissionAppManagement":        "اپلی کیشن مینجمنٹ",
+			"permissionDeveloperTools":       "ڈیولپر ٹولز",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "میڈیا اور اپل میوزک",
+			"authSessionDone":                "آپ اس صفحے کو بند کر سکتے ہیں اور اپلی کیشن واپس لے سکتے ہیں۔",
+			"pasteAndMatchStyle":             "لیپ اور اسٹائل کا میلان",
+			"startSpeaking":                  "بولنا شروع کریں",
+			"stopSpeaking":                   "بولنا رکھیں",
+			"bringAllToFront":                "سب کو آگے لائیں",
+			"checkForUpdates":                "اپ ڈیٹس کی تلاش کریں…",
+			"services":                       "سروسز",
+			"help":                           "مدد",
+			"roleLink":                       "لینک",
+			"roleTab":                        "ٹیب",
+			"roleSearchBox":                  "تلاش باکس",
+			"roleStatus":                     "سٹیٹس",
+			"roleMenu":                       "منو",
+			"roleMenuItem":                   "منو آئیٹم",
+			"roleDialog":                     "ڈائیلاگ",
+			"roleAlert":                      "آلرٹ",
+			"roleTable":                      "جدول",
+			"roleGrid":                       "گرڈ",
+			"roleRow":                        "سطر",
+			"roleColumnHeader":               "کالم ہیڈر",
+			"roleCell":                       "سل",
+			"roleTreeGrid":                   "ٹری گریڈ",
+			"roleRowHeader":                  "سطر ہیڈر",
+			"roleSpinButton":                 "سپن بٹن",
+			"roleListBox":                    "لیست باکس",
+			"roleOption":                     "آپشن",
+			"roleComboBox":                   "کمبو باکس",
+			"roleGroup":                      "گروپ",
+			"roleRegion":                     "منطقہ",
+			"roleNavigation":                 "نویگیشن",
+			"roleTree":                       "درخت",
+			"roleTreeItem":                   "درخت کا آئٹم",
+			"roleToolbar":                    "ٹول بار",
+			"statePartiallyChecked":          "پارچل کچک",
+			"stateExpanded":                  "پھیلاؤ",
+			"stateCollapsed":                 "کولپٹڈ",
+			"statePressed":                   "پریسڈ",
+			"stateBusy":                      "مشغول",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "Space",
+		},
+		AboutApp: func(app string) string {
+			return "بار " + app
+		},
+		HideApp: func(app string) string {
+			return app + " کو چھپائیں"
+		},
+		QuitApp: func(app string) string {
+			return app + " کو ختم کریں"
+		},
+		GuideDrag: func(app string, permission string) string {
+			return permission + " اجازت دینے کے لیے اوپر دی گئی فہرست میں " + app + " کو دھکیلا دیں۔"
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "ہیڈنگ لیول " + level
+		},
+		StateLevel: func(level string) string {
+			return "لیول " + level
+		},
+	})
+	desktoplocales.Supply("vi", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "Sửa",
+			"window":                         "Cửa sổ",
+			"about":                          "Giới thiệu",
+			"hide":                           "Ẩn",
+			"hideOthers":                     "Ẩn ứng dụng khác",
+			"showAll":                        "Hiện tất cả",
+			"quit":                           "Thoát",
+			"undo":                           "Hoàn tác",
+			"redo":                           "Làm lại",
+			"cut":                            "Cắt",
+			"copy":                           "Sao chép",
+			"paste":                          "Dán",
+			"delete":                         "Xóa",
+			"selectAll":                      "Chọn tất cả",
+			"minimize":                       "Thu nhỏ",
+			"zoom":                           "Thu phóng",
+			"toggleFullScreen":               "Bật/tắt toàn màn hình",
+			"enterFullScreen":                "Vào toàn màn hình",
+			"exitFullScreen":                 "Thoát toàn màn hình",
+			"close":                          "Đóng",
+			"cancel":                         "Hủy",
+			"ok":                             "OK",
+			"scanCode":                       "Quét mã",
+			"takePhoto":                      "Chụp ảnh",
+			"guideDragHint":                  "Kéo",
+			"permissionAccessibility":        "Trợ năng",
+			"permissionDeviceControl":        "Điều khiển thiết bị và truy cập dữ liệu",
+			"permissionScreenRecording":      "Ghi màn hình",
+			"permissionScreenAudioRecording": "Ghi màn hình và âm thanh hệ thống",
+			"permissionInputMonitoring":      "Giám sát đầu vào",
+			"permissionFullDiskAccess":       "Toàn quyền truy cập ổ đĩa",
+			"permissionAppManagement":        "Quản lý ứng dụng",
+			"permissionDeveloperTools":       "Công cụ nhà phát triển",
+			"permissionBluetooth":            "Bluetooth",
+			"permissionMediaLibrary":         "Phương tiện và Apple Music",
+			"authSessionDone":                "Bạn có thể đóng trang này và quay lại ứng dụng.",
+			"pasteAndMatchStyle":             "Dán và khớp kiểu",
+			"startSpeaking":                  "Bắt đầu đọc",
+			"stopSpeaking":                   "Dừng đọc",
+			"bringAllToFront":                "Đưa tất cả ra trước",
+			"checkForUpdates":                "Kiểm tra bản cập nhật…",
+			"services":                       "Dịch vụ",
+			"help":                           "Trợ giúp",
+			"roleLink":                       "liên kết",
+			"roleTab":                        "thẻ",
+			"roleSearchBox":                  "hộp tìm kiếm",
+			"roleStatus":                     "trạng thái",
+			"roleMenu":                       "menu",
+			"roleMenuItem":                   "mục menu",
+			"roleDialog":                     "hộp thoại",
+			"roleAlert":                      "cảnh báo",
+			"roleTable":                      "bảng",
+			"roleGrid":                       "lưới",
+			"roleRow":                        "hàng",
+			"roleColumnHeader":               "tiêu đề cột",
+			"roleCell":                       "ô",
+			"roleTreeGrid":                   "lưới phân cấp",
+			"roleRowHeader":                  "tiêu đề hàng",
+			"roleSpinButton":                 "nút tăng giảm",
+			"roleListBox":                    "hộp danh sách",
+			"roleOption":                     "tùy chọn",
+			"roleComboBox":                   "hộp tổ hợp",
+			"roleGroup":                      "nhóm",
+			"roleRegion":                     "vùng",
+			"roleNavigation":                 "điều hướng",
+			"roleTree":                       "cây",
+			"roleTreeItem":                   "mục trong cây",
+			"roleToolbar":                    "thanh công cụ",
+			"statePartiallyChecked":          "được chọn một phần",
+			"stateExpanded":                  "đã mở rộng",
+			"stateCollapsed":                 "đã thu gọn",
+			"statePressed":                   "đã nhấn",
+			"stateBusy":                      "đang bận",
+			"spokenSeparator":                ", ",
+			"keyEnter":                       "Enter",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "Backspace",
+			"keyDelete":                      "Del",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "Page Up",
+			"keyPageDown":                    "Page Down",
+			"keySpace":                       "Phím cách",
+		},
+		AboutApp: func(app string) string {
+			return "Giới thiệu " + app
+		},
+		HideApp: func(app string) string {
+			return "Ẩn " + app
+		},
+		QuitApp: func(app string) string {
+			return "Thoát " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "Kéo " + app + " vào danh sách ở trên để cấp quyền " + permission + "."
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "tiêu đề cấp " + level
+		},
+		StateLevel: func(level string) string {
+			return "cấp " + level
+		},
+	})
+	desktoplocales.Supply("zh-Hant", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "編輯",
+			"window":                         "視窗",
+			"about":                          "關於",
+			"hide":                           "隱藏",
+			"hideOthers":                     "隱藏其他",
+			"showAll":                        "全部顯示",
+			"quit":                           "結束",
+			"undo":                           "還原",
+			"redo":                           "重做",
+			"cut":                            "剪下",
+			"copy":                           "複製",
+			"paste":                          "貼上",
+			"delete":                         "刪除",
+			"selectAll":                      "全選",
+			"minimize":                       "最小化",
+			"zoom":                           "縮放",
+			"toggleFullScreen":               "切換全螢幕",
+			"enterFullScreen":                "進入全螢幕",
+			"exitFullScreen":                 "離開全螢幕",
+			"close":                          "關閉",
+			"cancel":                         "取消",
+			"ok":                             "好",
+			"scanCode":                       "掃描條碼",
+			"takePhoto":                      "拍照",
+			"guideDragHint":                  "拖移",
+			"permissionAccessibility":        "輔助使用",
+			"permissionDeviceControl":        "裝置控制與資料存取",
+			"permissionScreenRecording":      "螢幕錄製",
+			"permissionScreenAudioRecording": "螢幕與系統音訊錄製",
+			"permissionInputMonitoring":      "輸入監控",
+			"permissionFullDiskAccess":       "完整磁碟存取權",
+			"permissionAppManagement":        "App 管理",
+			"permissionDeveloperTools":       "開發者工具",
+			"permissionBluetooth":            "藍牙",
+			"permissionMediaLibrary":         "媒體與 Apple Music",
+			"authSessionDone":                "現在可以關閉此頁面並返回應用程式。",
+			"pasteAndMatchStyle":             "貼上並符合樣式",
+			"startSpeaking":                  "開始朗讀",
+			"stopSpeaking":                   "停止朗讀",
+			"bringAllToFront":                "將所有視窗移到最前面",
+			"checkForUpdates":                "檢查更新…",
+			"services":                       "服務",
+			"help":                           "輔助說明",
+			"roleLink":                       "連結",
+			"roleTab":                        "標籤頁",
+			"roleSearchBox":                  "搜尋框",
+			"roleStatus":                     "狀態",
+			"roleMenu":                       "選單",
+			"roleMenuItem":                   "選單項目",
+			"roleDialog":                     "對話框",
+			"roleAlert":                      "提示",
+			"roleTable":                      "表格",
+			"roleGrid":                       "格線",
+			"roleRow":                        "列",
+			"roleColumnHeader":               "欄標題",
+			"roleCell":                       "儲存格",
+			"roleTreeGrid":                   "樹狀格線",
+			"roleRowHeader":                  "列標題",
+			"roleSpinButton":                 "微調按鈕",
+			"roleListBox":                    "列表框",
+			"roleOption":                     "選項",
+			"roleComboBox":                   "組合框",
+			"roleGroup":                      "群組",
+			"roleRegion":                     "區域",
+			"roleNavigation":                 "導覽",
+			"roleTree":                       "樹狀檢視",
+			"roleTreeItem":                   "樹狀項目",
+			"roleToolbar":                    "工具列",
+			"statePartiallyChecked":          "部分選取",
+			"stateExpanded":                  "已展開",
+			"stateCollapsed":                 "已收合",
+			"statePressed":                   "已按下",
+			"stateBusy":                      "忙碌",
+			"spokenSeparator":                "，",
+			"keyEnter":                       "Return",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "退格",
+			"keyDelete":                      "刪除",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "空格",
+		},
+		AboutApp: func(app string) string {
+			return "關於 " + app
+		},
+		HideApp: func(app string) string {
+			return "隱藏 " + app
+		},
+		QuitApp: func(app string) string {
+			return "結束 " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "將 " + app + " 拖到上方列表以允許「" + permission + "」。"
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "第 " + level + " 層標題"
+		},
+		StateLevel: func(level string) string {
+			return "第 " + level + " 層"
+		},
+	})
+	mobilelocales.Supply("ar", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "جديد",
+			"shareTooLarge": "هذا كثير جدًا للمشاركة دفعة واحدة. شارك عددًا أقل أو عناصر أصغر.",
+			"shareDone":     "تم الانتهاء",
+			"shareCancel":   "إلغاء",
+		},
+		ShareSaved: func(app string) string {
+			return "تم الحفظ. افتح " + app + " للمتابعة."
+		},
+		ShareFailed: func(app string) string {
+			return "لم يستطع " + app + " استلام هذا. حاول مشاركة مرة أخرى."
+		},
+	})
+	mobilelocales.Supply("bg", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Нов",
+			"shareTooLarge": "Това е твърде много за споделено наведнъж. Споделете по-малко или по-малки елементи.",
+			"shareDone":     "Готово",
+			"shareCancel":   "Отказ",
+		},
+		ShareSaved: func(app string) string {
+			return "Запазено. Отворете " + app + ", за да продължите."
+		},
+		ShareFailed: func(app string) string {
+			return app + " не може да получи това. Опитайте да го споделите отно."
+		},
+	})
+	mobilelocales.Supply("bn", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "নতুন",
+			"shareTooLarge": "একসাথে এত বেশি শেয়ার করা যায় না। কম বা ছোট আইটেম শেয়ার করুন।",
+			"shareDone":     "সমাপ্ত",
+			"shareCancel":   "বাতিল",
+		},
+		ShareSaved: func(app string) string {
+			return "সংরক্ষিত। " + app + " খুলুন চালু করার জন্য।"
+		},
+		ShareFailed: func(app string) string {
+			return app + " এটি গ্রহণ করতে পারেনি। আবার শেয়ার করুন।"
+		},
+	})
+	mobilelocales.Supply("ca", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Novetat",
+			"shareTooLarge": "Aquest és massa per compartir d'una vegada. Comparteix menys o elements més petits.",
+			"shareDone":     "Fet",
+			"shareCancel":   "Cancel·la",
+		},
+		ShareSaved: func(app string) string {
+			return "Desat. Obre " + app + " per continuar."
+		},
+		ShareFailed: func(app string) string {
+			return "No s'ha pogut rebre això per " + app + ". Intenta compartir-lo de nou."
+		},
+	})
+	mobilelocales.Supply("cs", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nové",
+			"shareTooLarge": "Toto je příliš mnoho pro sdílení najednou. Sdílejte méně nebo menší položky.",
+			"shareDone":     "Hotovo",
+			"shareCancel":   "Zrušit",
+		},
+		ShareSaved: func(app string) string {
+			return "Uloženo. Otevřete " + app + " pro pokračování."
+		},
+		ShareFailed: func(app string) string {
+			return app + " se nedokázal přijímat toto. Zkuste je sdílet znovu."
+		},
+	})
+	mobilelocales.Supply("da", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Ny",
+			"shareTooLarge": "Det er for meget at dele på én gang. Del færre eller mindre elementer.",
+			"shareDone":     "Færdig",
+			"shareCancel":   "Annuller",
+		},
+		ShareSaved: func(app string) string {
+			return "Gemt. Åbn " + app + " for at fortsætte."
+		},
+		ShareFailed: func(app string) string {
+			return app + " kunne ikke modtage dette. Prøv at dele det igen."
+		},
+	})
+	mobilelocales.Supply("de", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Neu",
+			"shareTooLarge": "Die Datenmenge ist zu groß. Teile weniger oder kleinere Objekte.",
+			"shareDone":     "Fertig",
+			"shareCancel":   "Abbrechen",
+		},
+		ShareSaved: func(app string) string {
+			return "Gespeichert. Öffne " + app + ", um fortzufahren."
+		},
+		ShareFailed: func(app string) string {
+			return app + " konnte den Inhalt nicht empfangen. Teile ihn erneut."
+		},
+	})
+	mobilelocales.Supply("el", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Νέο",
+			"shareTooLarge": "Αυτό είναι πολύ για να μοιραστείτε ταυτόχρονα. Μοιράστε λιγότερο ή μικρότερα αντικείμενα.",
+			"shareDone":     "Ολοκληρώθηκε",
+			"shareCancel":   "Ακύρωση",
+		},
+		ShareSaved: func(app string) string {
+			return "Αποθηκεύτηκε. Άνοιξε " + app + " για να συνεχίσετε."
+		},
+		ShareFailed: func(app string) string {
+			return "Το " + app + " δεν μπορούσε να λάβει αυτό. Δοκιμάστε να το μοιράσετε ξανά."
+		},
+	})
+	mobilelocales.Supply("es", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nuevo",
+			"shareTooLarge": "El contenido es demasiado grande. Comparte menos elementos o más pequeños.",
+			"shareDone":     "Listo",
+			"shareCancel":   "Cancelar",
+		},
+		ShareSaved: func(app string) string {
+			return "Guardado. Abre " + app + " para continuar."
+		},
+		ShareFailed: func(app string) string {
+			return app + " no pudo recibir el contenido. Intenta compartirlo otra vez."
+		},
+	})
+	mobilelocales.Supply("et", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Uus",
+			"shareTooLarge": "See on liiga palju korraga jagamiseks. Jagage vähem või väiksemaid asju.",
+			"shareDone":     "Valmis",
+			"shareCancel":   "Tühjenda",
+		},
+		ShareSaved: func(app string) string {
+			return "Salvestatud. Avage " + app + ", et jätkata."
+		},
+		ShareFailed: func(app string) string {
+			return app + " ei suutis seda vastu võtta. Proovige jagada uuesti."
+		},
+	})
+	mobilelocales.Supply("fa", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "جدید",
+			"shareTooLarge": "این مقدار بیش از حد برای اشتراک\u200cگذاری همزمان است. تعداد کمتر یا موارد کوچکتری را به اشتراک بگذارید.",
+			"shareDone":     "انجام شد",
+			"shareCancel":   "لغو",
+		},
+		ShareSaved: func(app string) string {
+			return "ذخیره شد. برای ادامه، " + app + " را باز کنید."
+		},
+		ShareFailed: func(app string) string {
+			return app + " نمی\u200cتواند این را دریافت کند. دوباره آن را به اشتراک بگذارید."
+		},
+	})
+	mobilelocales.Supply("fi", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Uusi",
+			"shareTooLarge": "Tämä on liian paljon kerralla. Jaa vähemmän tai pienempiä kohteita.",
+			"shareDone":     "Valmis",
+			"shareCancel":   "Peruuta",
+		},
+		ShareSaved: func(app string) string {
+			return "Tallennettu. Avaa " + app + " jatkaaksesi."
+		},
+		ShareFailed: func(app string) string {
+			return app + " ei voinut vastaanottaa tätä. Yritä jakaa se uudelleen."
+		},
+	})
+	mobilelocales.Supply("fil", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Bago",
+			"shareTooLarge": "Masyadong malaki ang ibinahagi. Bawasan ang dami o laki ng mga item.",
+			"shareDone":     "Tapos",
+			"shareCancel":   "Kansela",
+		},
+		ShareSaved: func(app string) string {
+			return "Na-save na. Buksan ang " + app + " para magpatuloy."
+		},
+		ShareFailed: func(app string) string {
+			return "Hindi matanggap ng " + app + " ang ibinahagi. Subukang muli."
+		},
+	})
+	mobilelocales.Supply("fr", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nouveau",
+			"shareTooLarge": "Le contenu est trop volumineux. Partagez moins d’éléments ou des éléments plus petits.",
+			"shareDone":     "Terminé",
+			"shareCancel":   "Annuler",
+		},
+		ShareSaved: func(app string) string {
+			return "Enregistré. Ouvrez " + app + " pour continuer."
+		},
+		ShareFailed: func(app string) string {
+			return app + " n’a pas pu recevoir le contenu. Réessayez le partage."
+		},
+	})
+	mobilelocales.Supply("gu", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "નવું",
+			"shareTooLarge": "એક સાથે આટલું શેર કરવું અતિશય છે. ઓછા અથવા નાના વસ્તુઓ શેર કરો.",
+			"shareDone":     "કર્યું",
+			"shareCancel":   "રદ કરો",
+		},
+		ShareSaved: func(app string) string {
+			return "સેવ કર્યું. " + app + " ખોલો અને ચાલુ રાખો."
+		},
+		ShareFailed: func(app string) string {
+			return app + " આને મેળવી શકતું નથી. તેને ફરીથી શેર કરો."
+		},
+	})
+	mobilelocales.Supply("he", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "חדש",
+			"shareTooLarge": "זה מדי מדי לשתף בבת אחת. שתר פחות או פחות פריטים.",
+			"shareDone":     "גמר",
+			"shareCancel":   "ביטול",
+		},
+		ShareSaved: func(app string) string {
+			return "שמור. פתח את " + app + " כדי להמשיך."
+		},
+		ShareFailed: func(app string) string {
+			return "לא ניתן לקבל את זה ב-" + app + ". נסה לשתף שוב."
+		},
+	})
+	mobilelocales.Supply("hi", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "नया",
+			"shareTooLarge": "एक साथ इतने अधिक चीजें शेयर करना संभव नहीं है। कम या छोटी चीजें शेयर करें।",
+			"shareDone":     "पूर्ण",
+			"shareCancel":   "रद्द करें",
+		},
+		ShareSaved: func(app string) string {
+			return "सहेजा गया है। " + app + " खोलें जारी रखने के लिए।"
+		},
+		ShareFailed: func(app string) string {
+			return app + " ने इसे प्राप्त नहीं किया। कृपया इसे फिर से शेयर करें।"
+		},
+	})
+	mobilelocales.Supply("hr", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Novo",
+			"shareTooLarge": "Ovo je previše za dijeljenje odjednom. Dijelite manji broj ili manje predmete.",
+			"shareDone":     "Gotovo",
+			"shareCancel":   "Odustani",
+		},
+		ShareSaved: func(app string) string {
+			return "Učuvano. Otvorite " + app + " kako biste nastavili."
+		},
+		ShareFailed: func(app string) string {
+			return "Aplikacija " + app + " nije mogla primiti ovo. Pokušajte dijeliti ga ponovno."
+		},
+	})
+	mobilelocales.Supply("hu", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Új",
+			"shareTooLarge": "Ez túl sok a egyszeri megosztáshoz. Osztj kevesebb vagy kisebb elemet.",
+			"shareDone":     "Kész",
+			"shareCancel":   "Mégsem",
+		},
+		ShareSaved: func(app string) string {
+			return "Mentve. Nyisd meg a " + app + "-t a folytatáshoz."
+		},
+		ShareFailed: func(app string) string {
+			return "A " + app + " nem tudta ezt fogadni. Próbáld újra megosztani."
+		},
+	})
+	mobilelocales.Supply("id", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Baru",
+			"shareTooLarge": "Ini terlalu banyak untuk dibagikan sekaligus. Bagikan item yang lebih sedikit atau lebih kecil.",
+			"shareDone":     "Selesai",
+			"shareCancel":   "Batal",
+		},
+		ShareSaved: func(app string) string {
+			return "Disimpan. Buka " + app + " untuk melanjutkan."
+		},
+		ShareFailed: func(app string) string {
+			return app + " tidak bisa menerima ini. Coba bagikan lagi."
+		},
+	})
+	mobilelocales.Supply("it", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nuovo",
+			"shareTooLarge": "È troppo molto da condividere in una volta. Condividi meno o elementi più piccoli.",
+			"shareDone":     "Fatto",
+			"shareCancel":   "Annulla",
+		},
+		ShareSaved: func(app string) string {
+			return "Salvato. Apri " + app + " per continuare."
+		},
+		ShareFailed: func(app string) string {
+			return app + " non può ricevere questo. Riprova a condividerlo."
+		},
+	})
+	mobilelocales.Supply("ko", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "신규",
+			"shareTooLarge": "한 번에 공유하기에는 너무 큽니다. 항목 수나 크기를 줄이세요.",
+			"shareDone":     "완료",
+			"shareCancel":   "취소",
+		},
+		ShareSaved: func(app string) string {
+			return "저장되었습니다. 계속하려면 " + app + "을(를) 여세요."
+		},
+		ShareFailed: func(app string) string {
+			return app + "에서 콘텐츠를 받을 수 없습니다. 다시 공유해 보세요."
+		},
+	})
+	mobilelocales.Supply("lt", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nauja",
+			"shareTooLarge": "Tai per daug, kad dalinti vienu metu. Dalinkite mažiau ar mažesniems elementams.",
+			"shareDone":     "Atlikta",
+			"shareCancel":   "Atšaukti",
+		},
+		ShareSaved: func(app string) string {
+			return "Išsaugota. Atidarykite " + app + ", kad tęstumėte."
+		},
+		ShareFailed: func(app string) string {
+			return app + " negalėjo gauti šio. Bandykite dalinti dar kartą."
+		},
+	})
+	mobilelocales.Supply("lv", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Jauns",
+			"shareTooLarge": "Tā ir pārāk daudz, lai dalītos vienlaicīgi. Dalieties mazāk vai mazākiem priekšmetiem.",
+			"shareDone":     "Gatavs",
+			"shareCancel":   "Atcelt",
+		},
+		ShareSaved: func(app string) string {
+			return "Iglabots. Atveriet " + app + ", lai turpinātu."
+		},
+		ShareFailed: func(app string) string {
+			return app + " nevarēja saņemt to. Mēģiniet to dalīt vēlreiz."
+		},
+	})
+	mobilelocales.Supply("ml", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "പുതിയത്",
+			"shareTooLarge": "ഒപ്പ് ചെയ്യുന്നതിന് ഇത് അധികമാണ്. കുറവോ ചെറിയവോ ഷെയർ ചെയ്യുക.",
+			"shareDone":     "ചെയ്തു",
+			"shareCancel":   "റദ്ദാക്കുക",
+		},
+		ShareSaved: func(app string) string {
+			return "സേവനം ചെയ്തു. " + app + "-നെ തുറന്ന് തുടർന്നുപോകുക."
+		},
+		ShareFailed: func(app string) string {
+			return app + " ഇത് സ്വീകരിക്കാൻ കഴിയില്ല. ഇത് വീണ്ടും ഷെയർ ചെയ്യുക."
+		},
+	})
+	mobilelocales.Supply("mr", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "नवीन",
+			"shareTooLarge": "एकदा एकदा शेअर करण्यासाठी हे खूप जास्त आहे. कमी किंवा लहान वस्तू शेअर करा.",
+			"shareDone":     "पूर्ण",
+			"shareCancel":   "रद्द करा",
+		},
+		ShareSaved: func(app string) string {
+			return "सावध. " + app + " उघडा आणि सुरू करा."
+		},
+		ShareFailed: func(app string) string {
+			return app + " हे स्वीकारू शकले नाही. ते पुन्हा शेअर करा."
+		},
+	})
+	mobilelocales.Supply("ms", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Baru",
+			"shareTooLarge": "Ini terlalu banyak untuk dikongsi sekaligus. Kongsi item yang lebih sedikit atau lebih kecil.",
+			"shareDone":     "Selesai",
+			"shareCancel":   "Batal",
+		},
+		ShareSaved: func(app string) string {
+			return "Disediakan. Buka " + app + " untuk meneruskan."
+		},
+		ShareFailed: func(app string) string {
+			return app + " tidak boleh menerima ini. Cuba kongsi semula."
+		},
+	})
+	mobilelocales.Supply("nb", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Ny",
+			"shareTooLarge": "Det er for mye å dele på én gang. Del færre eller mindre elementer.",
+			"shareDone":     "Ferdig",
+			"shareCancel":   "Avbryt",
+		},
+		ShareSaved: func(app string) string {
+			return "Lagret. Åpne " + app + " for å fortsette."
+		},
+		ShareFailed: func(app string) string {
+			return app + " kunne ikke motta dette. Prøv å dele det igjen."
+		},
+	})
+	mobilelocales.Supply("ne", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "नयाँ",
+			"shareTooLarge": "एकै समयमा यति धेरै साझा गर्न सकिँदैन। कम वा साना वस्तुहरू साझा गर्नुहोस्।",
+			"shareDone":     "पूर्ण",
+			"shareCancel":   "रद्द गर्नुहोस्",
+		},
+		ShareSaved: func(app string) string {
+			return "बचाइयो। " + app + " खोल्नुहोस् ताकि प्रक्रिया जारी राखिन्छ।"
+		},
+		ShareFailed: func(app string) string {
+			return app + " ले यो प्राप्त गर्न सकेको छैन। यो पुनः साझा गर्नुहोस्।"
+		},
+	})
+	mobilelocales.Supply("nl", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nieuw",
+			"shareTooLarge": "Dit is te veel om op één keer te delen. Deel minder of kleinere items.",
+			"shareDone":     "Klaar",
+			"shareCancel":   "Annuleren",
+		},
+		ShareSaved: func(app string) string {
+			return "Opgeslagen. Open " + app + " om verder te gaan."
+		},
+		ShareFailed: func(app string) string {
+			return app + " kon dit niet ontvangen. Probeer het opnieuw te delen."
+		},
+	})
+	mobilelocales.Supply("pl", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nowe",
+			"shareTooLarge": "To za dużo do udostępnienia naraz. Udostępnij mniej lub mniejsze elementy.",
+			"shareDone":     "Gotowe",
+			"shareCancel":   "Anuluj",
+		},
+		ShareSaved: func(app string) string {
+			return "Zapisane. Otwórz " + app + ", aby kontynuować."
+		},
+		ShareFailed: func(app string) string {
+			return "Aplikacja " + app + " nie mogła odebrać tych danych. Spróbuj udostępnić je ponownie."
+		},
+	})
+	mobilelocales.Supply("pt-BR", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Novo",
+			"shareTooLarge": "Há muito conteúdo para compartilhar de uma vez. Compartilhe menos itens ou itens menores.",
+			"shareDone":     "Concluído",
+			"shareCancel":   "Cancelar",
+		},
+		ShareSaved: func(app string) string {
+			return "Salvo. Abra " + app + " para continuar."
+		},
+		ShareFailed: func(app string) string {
+			return app + " não conseguiu receber o conteúdo. Tente compartilhar de novo."
+		},
+	})
+	mobilelocales.Supply("ro", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nou",
+			"shareTooLarge": "Aceasta este prea mult pentru a fi partajat de o dată. Partagează mai puține sau elemente mai mici.",
+			"shareDone":     "Gata",
+			"shareCancel":   "Anulare",
+		},
+		ShareSaved: func(app string) string {
+			return "Salvat. Deschide " + app + " pentru a continua."
+		},
+		ShareFailed: func(app string) string {
+			return app + " nu a putut primi acest lucru. Încearcă să-l partajezi din nou."
+		},
+	})
+	mobilelocales.Supply("ru", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Новое",
+			"shareTooLarge": "Это слишком много для разового обмена. Поделитесь меньшим количеством или меньшими элементами.",
+			"shareDone":     "Готово",
+			"shareCancel":   "Отмена",
+		},
+		ShareSaved: func(app string) string {
+			return "Сохранено. Откройте " + app + ", чтобы продолжить."
+		},
+		ShareFailed: func(app string) string {
+			return app + " не может получить это. Попробуйте поделиться снова."
+		},
+	})
+	mobilelocales.Supply("sk", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nové",
+			"shareTooLarge": "Toto je príliš veľa na jedno naráz. Zdieľajte menej alebo menšie položky.",
+			"shareDone":     "Ukončené",
+			"shareCancel":   "Zrušiť",
+		},
+		ShareSaved: func(app string) string {
+			return "Uložené. Otvorte " + app + " na pokračovanie."
+		},
+		ShareFailed: func(app string) string {
+			return app + " nedokázalo prijímať toto. Skúste zdieľať to znova."
+		},
+	})
+	mobilelocales.Supply("sl", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Nov",
+			"shareTooLarge": "To je preveč za hkrati. Delite manj ali manjše predmete.",
+			"shareDone":     "Končano",
+			"shareCancel":   "Prekliči",
+		},
+		ShareSaved: func(app string) string {
+			return "Shranjeno. Za nadaljevanje odprite " + app + "."
+		},
+		ShareFailed: func(app string) string {
+			return "Za " + app + " ni bilo mogoče prejeti tega. Poskusite deliti ga spet."
+		},
+	})
+	mobilelocales.Supply("sr", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Ново",
+			"shareTooLarge": "Ово је превише за дељење на једном. Поделите мање или мање елементе.",
+			"shareDone":     "Готово",
+			"shareCancel":   "Откажи",
+		},
+		ShareSaved: func(app string) string {
+			return "Сачувано. Отворите " + app + " да бисте наставили."
+		},
+		ShareFailed: func(app string) string {
+			return app + " није могао примити ово. Покушајте поново да га поделите."
+		},
+	})
+	mobilelocales.Supply("sv", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Ny",
+			"shareTooLarge": "Detta är för mycket att dela på en gång. Dela färre eller mindre objekt.",
+			"shareDone":     "Klart",
+			"shareCancel":   "Avbryt",
+		},
+		ShareSaved: func(app string) string {
+			return "Sparat. Öppna " + app + " för att fortsätta."
+		},
+		ShareFailed: func(app string) string {
+			return app + " kunde inte ta emot detta. Försök dela det igen."
+		},
+	})
+	mobilelocales.Supply("sw", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Mpya",
+			"shareTooLarge": "Hii ni kubwa sana ya kufafanuliwa kwa siku. Fafanuliwa chini au vifaa vidogo.",
+			"shareDone":     "Imekamilika",
+			"shareCancel":   "Ghairi",
+		},
+		ShareSaved: func(app string) string {
+			return "Imesafanuliwa. Fungua " + app + " ili kufikia."
+		},
+		ShareFailed: func(app string) string {
+			return app + " haikubali hii. Tafadhali fanya kufafanuliwa tena."
+		},
+	})
+	mobilelocales.Supply("ta", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "புதியது",
+			"shareTooLarge": "இது ஒருமுறை பகிர்வதற்கு மிக அதிகம். குறைவான அல்லது சிறிய பொருட்களை பகிர்.",
+			"shareDone":     "முடிந்தது",
+			"shareCancel":   "ரத்து செய்யவும்",
+		},
+		ShareSaved: func(app string) string {
+			return "சேமிக்கப்பட்டது. " + app + "-ஐ திறந்து தொடருங்கள்."
+		},
+		ShareFailed: func(app string) string {
+			return app + " இதைப் பெற முடியவில்லை. இதை மீண்டும் பகிர்ந்து பாருங்கள்."
+		},
+	})
+	mobilelocales.Supply("te", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "కొత్తది",
+			"shareTooLarge": "ఒకసారి భాగస్వామ్యం చేయడానికి ఇది చాలా ఎక్కువ. తక్కువ లేదా చిన్న వస్తువులను భాగస్వామ్యం చేయండి.",
+			"shareDone":     "సమ্পూర్ణ",
+			"shareCancel":   "రద్దు చేయండి",
+		},
+		ShareSaved: func(app string) string {
+			return "సేవించబడింది. " + app + " తెరవడానికి కొనసాగించండి."
+		},
+		ShareFailed: func(app string) string {
+			return app + " దీనిని స్వీకరించలేకపోయింది. దానిని మళ్ళీ భాగస్వామ్యం చేయండి."
+		},
+	})
+	mobilelocales.Supply("th", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "ใหม่",
+			"shareTooLarge": "มีมากเกินไปที่จะแชร์ในครั้งเดียว กรุณาแชร์รายการที่น้อยลงหรือเล็กลง",
+			"shareDone":     "เสร็จสิ้น",
+			"shareCancel":   "ยกเลิก",
+		},
+		ShareSaved: func(app string) string {
+			return "บันทึกแล้ว เปิด " + app + " เพื่อต่อการใช้งาน"
+		},
+		ShareFailed: func(app string) string {
+			return app + " ไม่สามารถรับสิ่งนี้ได้ กรุณาลองแชร์อีกครั้ง"
+		},
+	})
+	mobilelocales.Supply("tr", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Yeni",
+			"shareTooLarge": "Bu kadar fazla öğe tek seferde paylaşılacak çok fazla. Daha az veya daha küçük öğeler paylaşın.",
+			"shareDone":     "Tamam",
+			"shareCancel":   "İptal",
+		},
+		ShareSaved: func(app string) string {
+			return "Kaydedildi. Devam etmek için " + app + " uygulamasını açın."
+		},
+		ShareFailed: func(app string) string {
+			return app + " bu içeriği alamadı. Lütfen paylaşmayı tekrar deneyin."
+		},
+	})
+	mobilelocales.Supply("uk", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Новий",
+			"shareTooLarge": "Це занадто багато для поділу одразу. Поділіться меншою кількістю або меншими елементами.",
+			"shareDone":     "Готово",
+			"shareCancel":   "Скасувати",
+		},
+		ShareSaved: func(app string) string {
+			return "Збережено. Відкрийте " + app + ", щоб продовжити."
+		},
+		ShareFailed: func(app string) string {
+			return app + " не може отримати це. Спробуйте поділитися його знову."
+		},
+	})
+	mobilelocales.Supply("ur", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "نیا",
+			"shareTooLarge": "ایک ساتھ اتنا شیئر کرنا زیادہ ہے۔ کم یا چھوٹے اشیاء شیئر کریں۔",
+			"shareDone":     "کام",
+			"shareCancel":   "منسوخ کریں",
+		},
+		ShareSaved: func(app string) string {
+			return "محفوظ شدہ۔ " + app + " کھولیں جاری رکھنے کے لیے۔"
+		},
+		ShareFailed: func(app string) string {
+			return app + " اسے نہیں وصول کر سکا۔ دوبارہ شیئر کرنا کوشش کریں۔"
+		},
+	})
+	mobilelocales.Supply("vi", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "Mới",
+			"shareTooLarge": "Nội dung quá lớn để chia sẻ cùng lúc. Hãy chia sẻ ít mục hơn hoặc các mục nhỏ hơn.",
+			"shareDone":     "Xong",
+			"shareCancel":   "Hủy",
+		},
+		ShareSaved: func(app string) string {
+			return "Đã lưu. Mở " + app + " để tiếp tục."
+		},
+		ShareFailed: func(app string) string {
+			return app + " không nhận được nội dung. Hãy thử chia sẻ lại."
+		},
+	})
+	mobilelocales.Supply("zh-Hant", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "有新內容",
+			"shareTooLarge": "分享的內容太多，請減少數量或縮小項目。",
+			"shareDone":     "完成",
+			"shareCancel":   "取消",
+		},
+		ShareSaved: func(app string) string {
+			return "已儲存。開啟 " + app + " 即可繼續。"
+		},
+		ShareFailed: func(app string) string {
+			return app + " 未收到這些內容，請重新分享。"
+		},
+	})
+	updaterlocales.Supply("ar", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "تحديث",
+			"later":              "لاحقًا",
+			"upToDate":           "أنت محدث",
+			"updateError":        "لا يمكن التحقق من التحديثات",
+			"updateErrorMessage": "حدث خطأ أثناء التحقق من التحديثات. حاول مرة أخرى لاحقًا.",
+			"installError":       "لا يمكن تثبيت التحديث",
+			"openPage":           "فتح الصفحة",
+			"ok":                 "موافق",
+			"updateDevelopment":  "هذا هو إصدار تجاري. لا يقوم بتحديث نفسه.",
+			"updateChannel":      "يتم تحديث هذا الإصدار من خلال قناته التوزيعية، وليس من خلال هذا التطبيق.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "متوفر إصدار جديد من " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " متوفر. لديك " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "إصدار جديد من " + app + " جاهز. أعد تشغيل التطبيق لاستخدامه."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " هو أحدث إصدار متاح."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "لم يتم تحميل أو تثبيت " + app + " " + version + ". يمكنك الحصول عليه من صفحته بدلاً من ذلك."
+		},
+		UpdateStore: func(store string) string {
+			return "ثبّت " + store + " هذا التطبيق ويتولّى تحديثه."
+		},
+	})
+	updaterlocales.Supply("bg", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Обновяване",
+			"later":              "По-късно",
+			"upToDate":           "Вие сте актуални",
+			"updateError":        "Не може да се проверят обновявания",
+			"updateErrorMessage": "Възникна грешка при проверката на обновявания. Опитайте отно по-късно.",
+			"installError":       "Не може да се инсталира обновяването",
+			"openPage":           "Отвори страница",
+			"ok":                 "Добре",
+			"updateDevelopment":  "Това е разработка изграден. Той не се обновява сам.",
+			"updateChannel":      "Този изграден се обновява чрез неговия канал на разпределение, не чрез това приложение.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Достъпна е нова версия на " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Достъпна е версия " + version + " на " + app + ". Вие имате " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Готов е нов изградени на " + app + ". Рестартирайте, за да го използвате."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Версия " + version + " на " + app + " е най-новата налична."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Версия " + version + " на " + app + " не може да се изтегли или инсталира. Можете да го получите от неговата страница."
+		},
+		UpdateStore: func(store string) string {
+			return store + " инсталира това приложение и управлява неговите обновявания."
+		},
+	})
+	updaterlocales.Supply("bn", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "আপডেট",
+			"later":              "পরে",
+			"upToDate":           "আপনি আপ-টু-ডেট",
+			"updateError":        "আপডেট খোঁজার জন্য সমস্যা হয়েছে",
+			"updateErrorMessage": "আপডেট খোঁজার সময় কিছু ভুল হয়েছে। পরে আবার চেষ্টা করুন।",
+			"installError":       "আপডেট ইনস্টল করতে পারা যায় না",
+			"openPage":           "পৃষ্ঠা খোলা",
+			"ok":                 "ঠিক আছে",
+			"updateDevelopment":  "এটি একটি ডেভেলপমেন্ট বিল্ড। এটি নিজেই আপডেট করে না।",
+			"updateChannel":      "এই বিল্ড আপডেট করে তার ডিস্ট্রিবিউশন চ্যানেল, এই অ্যাপ নয়।",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + "-এর একটি নতুন সংস্করণ उपলব্ধ"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " उपলব্ধ। আপনার কাছে " + current + " রয়েছে।"
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + "-এর একটি নতুন সংস্করণ প্রস্তুত। ব্যবহারের জন্য আবার শুরু করুন।"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " उपলব্ধ নতুনতম সংস্করণ।"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " ডাউনলোড বা ইনস্টল করতে পারেনি। এর পৃষ্ঠা থেকে আপনি এটি পেতে পারেন।"
+		},
+		UpdateStore: func(store string) string {
+			return store + " এই অ্যাপ ইনস্টল করেছে এবং তার আপডেট পরিচালনা করে।"
+		},
+	})
+	updaterlocales.Supply("ca", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Actualitzar",
+			"later":              "Més tard",
+			"upToDate":           "Estàs actualitzat",
+			"updateError":        "No es pot consultar actualitzacions",
+			"updateErrorMessage": "Hi ha hagut un error mentre es consultaven les actualitzacions. Intenta-ho de nou més tard.",
+			"installError":       "No es pot instal·lar l'actualització",
+			"openPage":           "Obre pàgina",
+			"ok":                 "D'acord",
+			"updateDevelopment":  "Aquesta és una compilació de desenvolupament. No s'actualitza per si mateixa.",
+			"updateChannel":      "Aquesta compilació s'actualitza mitjançant el seu canal de distribució, no aquesta aplicació.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Hi ha una nova versió de " + app + " disponible"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " està disponible. Teniu " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Hi ha una nova compilació de " + app + " preparada. Reinicia per utilitzar-la."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " és la versió més nova disponible."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "No s'ha pogut descarregar ni instal·lar " + app + " " + version + ". Pots obtenir-la de la seva pàgina en lloc."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ha instal·lat aquesta aplicació i gestiona les seves actualitzacions."
+		},
+	})
+	updaterlocales.Supply("cs", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Aktualizace",
+			"later":              "Později",
+			"upToDate":           "Jste aktuální",
+			"updateError":        "Není možné zkontrolovat aktualizace",
+			"updateErrorMessage": "Při kontrole aktualizace došlo k chybě. Zkuste to později.",
+			"installError":       "Není možné nainstalovat aktualizaci",
+			"openPage":           "Otevřít stránku",
+			"ok":                 "Doporučit",
+			"updateDevelopment":  "Toto je vývojový build. Neaktualizuje se sám.",
+			"updateChannel":      "Tento build je aktualizován přes jeho distribuční kanál, ne přes tuto aplikaci.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Pro " + app + " je dostupná nová verze"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Verze " + app + " " + version + " je dostupná. Máte " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Pro " + app + " je připraven nový build. Pro jeho použití restartujte."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Verze " + app + " " + version + " je nejnovější dostupná verze."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Verze " + app + " " + version + " se nedokázala stáhnout nebo nainstalovat. Můžete ji získat z její stránky."
+		},
+		UpdateStore: func(store string) string {
+			return store + " tento aplikaci nainstaloval a spravuje jeho aktualizace."
+		},
+	})
+	updaterlocales.Supply("da", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Opdater",
+			"later":              "Senere",
+			"upToDate":           "Du er op til dato",
+			"updateError":        "Kan ikke tjekke efter opdateringer",
+			"updateErrorMessage": "Noget gik galt under tjekket af opdateringer. Prøv igen senere.",
+			"installError":       "Kan ikke installere opdateringen",
+			"openPage":           "Åbn side",
+			"ok":                 "OK",
+			"updateDevelopment":  "Det er en udviklingsbygning. Den opdaterer sig ikke selv.",
+			"updateChannel":      "Denne bygning opdateres gennem sin distributionskanal, ikke denne app.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "En ny version af " + app + " er tilgængelig"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " er tilgængelig. Du har " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "En ny bygning af " + app + " er klar. Start om for at bruge den."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " er den nyeste tilgængelige version."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " kunne ikke downloades eller installeres. Du kan hente den fra dens side i stedet."
+		},
+		UpdateStore: func(store string) string {
+			return store + " installerede denne app og administrerer dens opdateringer."
+		},
+	})
+	updaterlocales.Supply("de", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Aktualisieren",
+			"later":              "Später",
+			"upToDate":           "Auf dem neuesten Stand",
+			"updateError":        "Suche nach Updates fehlgeschlagen",
+			"updateErrorMessage": "Bei der Suche nach Updates ist ein Fehler aufgetreten. Versuche es später erneut.",
+			"installError":       "Update konnte nicht installiert werden",
+			"openPage":           "Seite öffnen",
+			"ok":                 "OK",
+			"updateDevelopment":  "Diese Entwicklungsversion aktualisiert sich nicht selbst.",
+			"updateChannel":      "Diese Version wird über ihren Vertriebskanal aktualisiert.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Eine neue Version von " + app + " ist verfügbar"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " ist verfügbar. Du verwendest " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Eine neue Version von " + app + " ist bereit. Starte die App neu, um sie zu verwenden."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " ist die neueste verfügbare Version."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " konnte nicht geladen oder installiert werden. Du kannst die Version auf der App-Seite laden."
+		},
+		UpdateStore: func(store string) string {
+			return store + " hat diese App installiert und verwaltet die Updates."
+		},
+	})
+	updaterlocales.Supply("el", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Ενημέρωση",
+			"later":              "Αργότερα",
+			"upToDate":           "Είστε ενημερωμένος",
+			"updateError":        "Δεν μπορεί να ελέγξει για ενημερώσεις",
+			"updateErrorMessage": "Τιπο έγινε λάθος κατά την ελέγχου για ενημερώσεις. Δοκιμάστε ξανά αργότερα.",
+			"installError":       "Δεν μπορεί να εγκαταστήσει την ενημέρωση",
+			"openPage":           "Άνοιξε Σελίδα",
+			"ok":                 "ΟΚ",
+			"updateDevelopment":  "Αυτό είναι ένα build ανάπτυξης. Δεν ενημερώνει αυτός.",
+			"updateChannel":      "Αυτό το build ενημερώνεται μέσω του καναλός διανομής του, όχι αυτή εφαρμογή.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Διαθέσιμο είναι ένα νέο έκδοση του " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Το " + app + " έκδοση " + version + " είναι διαθέσιμο. Έχετε " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Έτοιμο είναι ένα νέο build του " + app + ". Επαναφορά για να το χρησιμοποιήσετε."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Το " + app + " έκδοση " + version + " είναι η νεότερη έκδοση διαθέσιμη."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Το " + app + " έκδοση " + version + " δεν μπορούσε να κατεβάσει ή να εγκατασταθεί. Μπορείτε να το λάβετε από τη σελίδα του αντίθετα."
+		},
+		UpdateStore: func(store string) string {
+			return "Το " + store + " εγκατάστησε αυτή εφαρμογή και διαχειρίζεται τις ενημερώσεις του."
+		},
+	})
+	updaterlocales.Supply("es", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Actualizar",
+			"later":              "Más tarde",
+			"upToDate":           "Estás al día",
+			"updateError":        "No se pueden buscar actualizaciones",
+			"updateErrorMessage": "Se produjo un error al buscar actualizaciones. Inténtalo más tarde.",
+			"installError":       "No se puede instalar la actualización",
+			"openPage":           "Abrir página",
+			"ok":                 "Aceptar",
+			"updateDevelopment":  "Esta versión de desarrollo no se actualiza automáticamente.",
+			"updateChannel":      "Esta versión se actualiza a través de su canal de distribución.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Hay una nueva versión de " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Ya está disponible " + app + " " + version + ". Tienes la versión " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "La nueva versión de " + app + " está lista. Reinicia la app para usarla."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " es la versión más reciente."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "No se pudo descargar o instalar " + app + " " + version + ". Puedes obtenerlo en su página."
+		},
+		UpdateStore: func(store string) string {
+			return store + " instaló esta app y gestiona sus actualizaciones."
+		},
+	})
+	updaterlocales.Supply("et", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Uuendage",
+			"later":              "Hiljem",
+			"upToDate":           "Olete päevitusel",
+			"updateError":        "Uuenduste kontrollimisel ei õnnestunud",
+			"updateErrorMessage": "Uuenduste kontrollimisel tekkis viga. Proovige uuesti hiljem.",
+			"installError":       "Uuenduse installimine ei õnnestunud",
+			"openPage":           "Ava lehekülg",
+			"ok":                 "OK",
+			"updateDevelopment":  "See on arendusversioon. See ei uuenda ennast.",
+			"updateChannel":      "See ehitus uuendab oma jaotuskanaali kaudu, mitte seda rakendust.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " jaoks on saadaval uus versioon"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " on saadaval. Teil on " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " jaoks on valmis uus ehitus. Alustage seda kasutamiseks uuesti."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " on saadaval uusim versioon."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " ei saanud alla laadida ega installida. Saate seda asemel selle lehekülje alt."
+		},
+		UpdateStore: func(store string) string {
+			return store + " installis selle rakenduse ja haldab selle uuendusi."
+		},
+	})
+	updaterlocales.Supply("fa", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "به\u200cروزرسانی",
+			"later":              "بعداً",
+			"upToDate":           "آپ\u200cدیت هستید",
+			"updateError":        "نمی\u200cتوان برای به\u200cروزرسانی جستجو کرد",
+			"updateErrorMessage": "در حین جستجو برای به\u200cروزرسانی مشکلی پیش آمد. دوباره تلاش کنید.",
+			"installError":       "نمی\u200cتوان به\u200cروزرسانی را نصب کرد",
+			"openPage":           "باز کردن صفحه",
+			"ok":                 "تایید",
+			"updateDevelopment":  "این یک نسخه آزمایشی است. خودبه\u200cخود به\u200cروزرسانی نمی\u200cشود.",
+			"updateChannel":      "این نسخه از طریق کانال توزیع خود به\u200cروزرسانی می\u200cشود، نه از طریق این برنامه.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "نسخه\u200cای جدید از " + app + " موجود است"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " موجود است. شما " + current + " را دارید."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "یک نسخه جدید از " + app + " آماده است. برای استفاده از آن، سیستم را مجدداً راه\u200cاندازی کنید."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " جدیدترین نسخه موجود است."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " قابل دانلود یا نصب نیست. می\u200cتوانید آن را از صفحه آن دریافت کنید."
+		},
+		UpdateStore: func(store string) string {
+			return store + " این برنامه را نصب کرده و به\u200cروزرسانی\u200cهای آن را مدیریت می\u200cکند."
+		},
+	})
+	updaterlocales.Supply("fi", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Päivitä",
+			"later":              "Myöhemmin",
+			"upToDate":           "Olet ajantasalla",
+			"updateError":        "Ei voi tarkistaa päivityksiä",
+			"updateErrorMessage": "Jokin meni virheellisesti päivitysten tarkistuksen aikana. Yritä myöhemmin.",
+			"installError":       "Ei voi asentaa päivitystä",
+			"openPage":           "Avaa sivu",
+			"ok":                 "OK",
+			"updateDevelopment":  "Tämä on kehitysversio. Se päivittää itseään.",
+			"updateChannel":      "Tämä versio päivitetään sen jakelukanavansa kautta, ei tämän sovelluksen kautta.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Uusi versio " + app + " on saatavilla"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " on saatavilla. Sinulla on " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Uusi " + app + " -versio on valmis. Aloita käyttö sen käyttämiseksi."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " on saatavilla olevin uusin versio."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " ei voinut ladata tai asentaa. Saat sen sen sivulta sen sijaan."
+		},
+		UpdateStore: func(store string) string {
+			return store + " asensi tämän sovelluksen ja hoitaa sen päivitykset."
+		},
+	})
+	updaterlocales.Supply("fil", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "I-update",
+			"later":              "Mamaya",
+			"upToDate":           "Napapanahon na",
+			"updateError":        "Hindi makakapag-check ng mga update",
+			"updateErrorMessage": "Nagkaproblema sa pagtingin kung may mga update. Subukang muli.",
+			"installError":       "Hindi ma-install ang update",
+			"openPage":           "Buksan ang pahina",
+			"ok":                 "OK",
+			"updateDevelopment":  "Development build ito. Hindi ito awtomatikong nag-a-update.",
+			"updateChannel":      "Ang pinagmulan ng app ang namamahala sa mga update.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Mayroong bagong bersyon ng " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Ang " + app + " " + version + " ay handa. Ang iyong kasalukuyan ay " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Handa ang bagong build ng " + app + ". I-restart ang app para gamitin ito."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Ang " + app + " " + version + " na ang pinakabagong bersyon."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Hindi ma-download o ma-install ang " + app + " " + version + ". Maaari mong buksan ang pahina nito."
+		},
+		UpdateStore: func(store string) string {
+			return "Ang " + store + " ang namamahala sa pag-install at mga update."
+		},
+	})
+	updaterlocales.Supply("fr", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Mettre à jour",
+			"later":              "Plus tard",
+			"upToDate":           "Vous êtes à jour",
+			"updateError":        "Impossible de rechercher des mises à jour",
+			"updateErrorMessage": "La recherche de mises à jour a échoué. Réessayez plus tard.",
+			"installError":       "Impossible d’installer la mise à jour",
+			"openPage":           "Ouvrir la page",
+			"ok":                 "OK",
+			"updateDevelopment":  "Cette version de développement ne se met pas à jour automatiquement.",
+			"updateChannel":      "Les mises à jour de cette version passent par son canal de distribution.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Une nouvelle version de " + app + " est disponible"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " est disponible. Vous utilisez la version " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Une nouvelle version de " + app + " est prête. Relancez l’app pour l’utiliser."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " est la dernière version disponible."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Impossible de télécharger ou d’installer " + app + " " + version + ". Vous pouvez l’obtenir sur la page de l’app."
+		},
+		UpdateStore: func(store string) string {
+			return store + " a installé cette app et gère ses mises à jour."
+		},
+	})
+	updaterlocales.Supply("gu", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "અપડેટ",
+			"later":              "પછી",
+			"upToDate":           "તમે સુધારામાં છો",
+			"updateError":        "અપડેટ માટે તપાસ કરી શકાતી નથી",
+			"updateErrorMessage": "અપડેટ તપાસ કરતી વખતે કંઈક ખોટું થયું. પછીથી ફરી પ્રયાસ કરો.",
+			"installError":       "અપડેટ ઇન્સ્ટોલ કરી શકાતો નથી",
+			"openPage":           "પાજો ખોલો",
+			"ok":                 "સાર્થક",
+			"updateDevelopment":  "આ એક વિકાસગત બિલ્ડ છે. તે પોતે જ અપડેટ નથી કરતું.",
+			"updateChannel":      "આ બિલ્ડ તેનું વિતરણ ચેનલ દ્વારા અપડેટ થાય છે, આ એપ દ્વારા નહીં.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " ની નવી વર્ઝન ઉપલબ્ધ છે"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " ઉપલબ્ધ છે. તમારી પાસે " + current + " છે."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " ની નવી બિલ્ડ તૈયાર છે. તેનો ઉપયોગ કરવા માટે પુનઃશરૂઆત કરો."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " ઉપલબ્ધ સૌથી નવી વર્ઝન છે."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " ને ડાઉનલોડ કરી શકાતું નથી અથવા ઇન્સ્ટોલ કરી શકાતું નથી. તમે તેની પાજેથી તે મેળવી શકો છો."
+		},
+		UpdateStore: func(store string) string {
+			return store + " આ એપ ઇન્સ્ટોલ કરી છે અને તેના અપડેટ મેનેજ કરે છે."
+		},
+	})
+	updaterlocales.Supply("he", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "עדכון",
+			"later":              "לאחר מכן",
+			"upToDate":           "אתה עדכני",
+			"updateError":        "לא ניתן לבדוק עדכונים",
+			"updateErrorMessage": "משהו השתבש בזמן בדיקת עדכונים. נסה שוב מאוחר יותר.",
+			"installError":       "לא ניתן להתקין עדכון",
+			"openPage":           "פתח דף",
+			"ok":                 "אישור",
+			"updateDevelopment":  "זו בניית פיתוח. היא לא מתעדכנת בעצמה.",
+			"updateChannel":      "בניית זו מתעדכנת דרך ערוץ התפוצה שלה, לא דרך אפליקציה זו.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "גרסה חדשה של " + app + " זמינה"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "גרסת " + app + " " + version + " זמינה. יש לך " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "בניית חדשה של " + app + " מוכנה. יש להפעיל מחדש כדי להשתמש בה."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "גרסת " + app + " " + version + " היא הגרסה החדשה ביותר הזמינה."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "לא ניתן להוריד או להתקין את גרסת " + app + " " + version + ". ניתן לקבל אותה מהדף שלה במקום."
+		},
+		UpdateStore: func(store string) string {
+			return "האפליקציה " + store + " התקינה את האפליקציה ומנהלת את עדכונותיה."
+		},
+	})
+	updaterlocales.Supply("hi", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "अपडेट",
+			"later":              "बाद में",
+			"upToDate":           "आपका संस्करण नवीनतम है",
+			"updateError":        "अपडेट की जाँच नहीं कर पाया",
+			"updateErrorMessage": "अपडेट की जाँच करते समय कुछ गलत हुआ है। कृपया बाद में पुनः प्रयास करें।",
+			"installError":       "अपडेट इंस्टॉल नहीं हो पाया",
+			"openPage":           "पृष्ठ खोलें",
+			"ok":                 "ठीक है",
+			"updateDevelopment":  "यह एक विकास संस्करण है। यह स्वयं अपडेट नहीं करता।",
+			"updateChannel":      "यह संस्करण अपने वितरण चैनल के माध्यम से अपडेट किया जाता है, न कि इस ऐप के माध्यम से।",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " का एक नया संस्करण उपलब्ध है"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " उपलब्ध है। आपके पास " + current + " हैं।"
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " का एक नया संस्करण तैयार है। इसे उपयोग करने के लिए पुनर्प्रारंभ करें।"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " उपलब्ध नवीनतम संस्करण है।"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " डाउनलोड या इंस्टॉल नहीं हो सका। इसके पेज से आप इसे प्राप्त कर सकते हैं।"
+		},
+		UpdateStore: func(store string) string {
+			return store + " ने इस ऐप को इंस्टॉल किया है और इसका अपडेट मैनेज करता है।"
+		},
+	})
+	updaterlocales.Supply("hr", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Ažuriranje",
+			"later":              "Kasnije",
+			"upToDate":           "Ažurirani ste",
+			"updateError":        "Ne mogu provjeriti ažuriranja",
+			"updateErrorMessage": "Došlo je do greške prilikom provjere ažuriranja. Pokušajte kasnije.",
+			"installError":       "Ne mogu instalirati ažuriranje",
+			"openPage":           "Otvorite stranicu",
+			"ok":                 "U redu",
+			"updateDevelopment":  "Ovo je izradak za razvoj. Ne ažurira se sam.",
+			"updateChannel":      "Ovaj izradak ažurira se putem kanala distribucije, a ne ovoj aplikaciji.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Dostupna je nova verzija " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " verzija " + version + " je dostupna. Imate " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Dostupan je novi izradak " + app + ". Ponovno pokrenite aplikaciju kako biste ga koristili."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Aplikacija " + app + " verzija " + version + " je najnovija dostupna verzija."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Aplikacija " + app + " verzija " + version + " nije mogla se preuzeti ili instalirati. Umjesto toga, možete je dobiti s njezine stranice."
+		},
+		UpdateStore: func(store string) string {
+			return store + " je instalirao ovu aplikaciju i upravlja njenoj ažuriranjima."
+		},
+	})
+	updaterlocales.Supply("hu", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Frissítés",
+			"later":              "Később",
+			"upToDate":           "Frissítve",
+			"updateError":        "Nem lehet frissítést ellenőrizni",
+			"updateErrorMessage": "Hiba történt a frissítés ellenőrzése közben. Próbáld újra később.",
+			"installError":       "Nem lehet telepíteni a frissítést",
+			"openPage":           "Oldal megnyitása",
+			"ok":                 "OK",
+			"updateDevelopment":  "Ez egy fejlesztési verzió. Önmagában nem frissül.",
+			"updateChannel":      "Ez a verzió a szórócsatornája révén frissül, nem ez a program.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Elérhető egy új verzió a " + app + "-ból"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Elérhető a " + app + " " + version + " verziója. Jelenleg a " + current + " verziód van."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Elérhető egy új " + app + " verzió. Indítsd újra a programot, hogy használd."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "A " + app + " " + version + " verziója a legfrissebb elérhető verzió."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "A " + app + " " + version + " verzió nem tölthető le vagy telepíthető. Ehelyett a saját oldalán keresztül lehetséges."
+		},
+		UpdateStore: func(store string) string {
+			return "A " + store + " telepítette ezt a programot és kezeli a frissítéseit."
+		},
+	})
+	updaterlocales.Supply("id", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Update",
+			"later":              "Nanti",
+			"upToDate":           "Anda sudah update",
+			"updateError":        "Tidak bisa memeriksa update",
+			"updateErrorMessage": "Terjadi kesalahan saat memeriksa update. Coba lagi nanti.",
+			"installError":       "Tidak bisa menginstal update",
+			"openPage":           "Buka Halaman",
+			"ok":                 "Oke",
+			"updateDevelopment":  "Ini adalah versi pengembangan. Tidak akan mengupdate dirinya sendiri.",
+			"updateChannel":      "Versi ini diupdate melalui saluran distribusinya, bukan aplikasi ini.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Versi baru dari " + app + " tersedia"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " tersedia. Anda memiliki " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Versi baru dari " + app + " siap. Mulai ulang untuk menggunakannya."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " adalah versi terbaru yang tersedia."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " tidak bisa diunduh atau diinstal. Anda bisa mendapatkannya dari halamannya."
+		},
+		UpdateStore: func(store string) string {
+			return store + " menginstal aplikasi ini dan mengelola pembaruan."
+		},
+	})
+	updaterlocales.Supply("it", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Aggiorna",
+			"later":              "Più tardi",
+			"upToDate":           "Sei aggiornato",
+			"updateError":        "Impossibile controllare gli aggiornamenti",
+			"updateErrorMessage": "Si è verificato un errore durante il controllo degli aggiornamenti. Riprova più tardi.",
+			"installError":       "Impossibile installare l'aggiornamento",
+			"openPage":           "Apri pagina",
+			"ok":                 "OK",
+			"updateDevelopment":  "Si tratta di una build di sviluppo. Non si aggiorna da solo.",
+			"updateChannel":      "Questo build viene aggiornato tramite il suo canale di distribuzione, non tramite questa app.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "È disponibile una nuova versione di " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " è disponibile. Attualmente hai " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "È pronto un nuovo build di " + app + ". Riavvia per utilizzarlo."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " è l'ultima versione disponibile."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Impossibile scaricare o installare " + app + " " + version + ". Scarica la versione dalla pagina dell’app."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ha installato questa app e gestisce i suoi aggiornamenti."
+		},
+	})
+	updaterlocales.Supply("ko", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "업데이트",
+			"later":              "나중에",
+			"upToDate":           "최신 버전입니다",
+			"updateError":        "업데이트를 확인할 수 없음",
+			"updateErrorMessage": "업데이트를 확인하는 중 오류가 발생했습니다. 나중에 다시 시도하세요.",
+			"installError":       "업데이트를 설치할 수 없음",
+			"openPage":           "페이지 열기",
+			"ok":                 "확인",
+			"updateDevelopment":  "개발용 빌드는 자동으로 업데이트되지 않습니다.",
+			"updateChannel":      "이 빌드는 배포 채널을 통해 업데이트됩니다.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "새로운 " + app + " 버전이 있습니다"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " 버전이 있습니다. 현재 버전은 " + current + "입니다."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "새 " + app + " 빌드가 준비되었습니다. 앱을 다시 시작하세요."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " 버전이 최신 버전입니다."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " 버전을 다운로드하거나 설치할 수 없습니다. 앱 페이지에서 받을 수 있습니다."
+		},
+		UpdateStore: func(store string) string {
+			return "이 앱의 설치와 업데이트는 " + store + "에서 관리합니다."
+		},
+	})
+	updaterlocales.Supply("lt", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Atnaujinti",
+			"later":              "Vėliau",
+			"upToDate":           "Jūs esate naujausi",
+			"updateError":        "Nepavyko patikrinti atnaujinimų",
+			"updateErrorMessage": "Klaida patikrinant atnaujinimus. Bandykite vėliau.",
+			"installError":       "Nepavyko įdiegti atnaujinimo",
+			"openPage":           "Atidaryti puslapį",
+			"ok":                 "Gerai",
+			"updateDevelopment":  "Tai testinis statmenis. Jis nepatvirtina pats.",
+			"updateChannel":      "Šis statmenis atnaujinamas per jo sklidimo kanalą, o ne per šią programą.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Pateikta nauja " + app + " versija"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Pateikta nauja " + app + " " + version + ". Jums yra " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Pateiktas naujas " + app + " statmenis. Paleiskite programą, kad naudotumėte."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " yra naujausia prieinama versija."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " negalėjo būti atsisiųstas ar įdiegtas. Galite gauti jį iš jo puslapio."
+		},
+		UpdateStore: func(store string) string {
+			return store + " įdiegė šią programą ir valdo jos atnaujinimus."
+		},
+	})
+	updaterlocales.Supply("lv", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Atjaunināt",
+			"later":              "Pēcāk",
+			"upToDate":           "Jūs esat atjaunināts",
+			"updateError":        "Nevaram pārbaudīt atjauninājumus",
+			"updateErrorMessage": "Kāda problēma notika pārbaudot atjauninājumus. Mēģiniet vēlreiz vēlāk.",
+			"installError":       "Nevaram ievietot atjauninājumu",
+			"openPage":           "Atveriet lapu",
+			"ok":                 "Lab",
+			"updateDevelopment":  "Tā ir attīstības būve. Tā neatjauninās pati.",
+			"updateChannel":      "Šī būve atjauninās caur to sadalīšanas kanālu, nevis šo programmē.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Ir pieejama jaunāka " + app + " versija"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Ir pieejama " + app + " " + version + ". Jūs izmantojat " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Ir gatavs jaunākais " + app + " būvē. Atsāciet, lai to izmantotu."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " ir jaunākā pieejamā versija."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " nevarēja tā lekt vai ievietot. Jūs varat iegūt to no tā lapas."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ievietoja šo programmē un pārvalda tā atjauninājumus."
+		},
+	})
+	updaterlocales.Supply("ml", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "പുനഃസംയോജനം",
+			"later":              "വൈകുക",
+			"upToDate":           "നിങ്ങൾക്ക് താഴ്ന്നുപോകുന്നതാണ്",
+			"updateError":        "പുനഃസംയോജനങ്ങൾ തിരയാൻ കഴിയില്ല",
+			"updateErrorMessage": "പുനഃസംയോജനങ്ങൾ തിരയുമ്പോൾ ഒരു തെറ്റുണ്ടായി. വീണ്ടും ശ്രമിക്കുക.",
+			"installError":       "പുനഃസംയോജനം ഇൻസ്റ്റാൾ ചെയ്യാൻ കഴിയില്ല",
+			"openPage":           "പേജ് തുറക്കുക",
+			"ok":                 "തീർച്ചയായോ",
+			"updateDevelopment":  "ഇതൊരു വികസന നിർമ്മാണമാണ്. ഇത് സ്വയം പുനഃസംയോജനം ചെയ്യുന്നില്ല.",
+			"updateChannel":      "ഈ നിർമ്മാണത്തെ അതിന്റെ വിതരണ ചാനലിലൂടെയാണ് പുനഃസംയോജനം ചെയ്യുന്നത്, ഈ ആപ്പ് വഴിയില്ല.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + "-ന്റെ പുതിയ ഒരു പതിപ്പ് ലഭ്യമാണ്"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + "-ന്റെ " + version + " പതിപ്പ് ലഭ്യമാണ്. നിങ്ങൾക്ക് " + current + " ലഭ്യമാണ്."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + "-ന്റെ പുതിയ ഒരു നിർമ്മാണം തയ്യാറാകുന്നു. ഇത് ഉപയോഗിക്കാൻ പുനഃസ്ഥാപിക്കുക."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + "-ന്റെ " + version + " ലഭ്യമായ ഏറ്റവും പുതിയ പതിപ്പാണ്."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + "-ന്റെ " + version + " പതിപ്പ് ഡൗൺലോഡ് ചെയ്യുന്നതിനോ ഇൻസ്റ്റാൾ ചെയ്യുന്നതിനോ കഴിയില്ല. അതിന്റെ പേജിൽ നിന്ന് ലഭിക്കാം."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ഈ ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്തു അതിന്റെ പുനഃസംയോജനങ്ങൾ നിയന്ത്രിക്കുന്നു."
+		},
+	})
+	updaterlocales.Supply("mr", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "अपडेट",
+			"later":              "काहीतरी",
+			"upToDate":           "तुम्हाला सध्या अपडेट आहे",
+			"updateError":        "अपडेट तपासणे शक्य नाही",
+			"updateErrorMessage": "अपडेट तपासताना काहीतरी चुकले. पुन्हा प्रयत्न करा.",
+			"installError":       "अपडेट इंस्टॉल शक्य नाही",
+			"openPage":           "पान उघडा",
+			"ok":                 "ठीक आहे",
+			"updateDevelopment":  "हे एक विकास इमारत आहे. हे स्वतः अपडेट होत नाही.",
+			"updateChannel":      "या इमारतीचे अपडेट त्याच्या वितरण चॅनेलद्वारे होत आहे, हे अॅप नाही.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " चे नवीन आवृत्ती उपलब्ध आहे"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " उपलब्ध आहे. तुमच्याकडे " + current + " आहे."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " चे नवीन इमारत तयार आहे. त्याचा वापर करण्यासाठी पुनर्रचना करा."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " उपलब्ध असलेल्या नवीनतम आवृत्ती आहे."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " डाउनलोड किंवा इंस्टॉल होऊ शकले नाही. त्याच्या पानातून तुम्ही ते मिळवू शकता."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ने हे अॅप इंस्टॉल केले आणि त्याचे अपडेट व्यवस्थापित केले."
+		},
+	})
+	updaterlocales.Supply("ms", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Kemas kini",
+			"later":              "Nanti",
+			"upToDate":           "Anda sudah tarikh terkini",
+			"updateError":        "Tidak boleh semak kemas kini",
+			"updateErrorMessage": "Sebuah kesilapan berlaku semasa semak kemas kini. Cuba semula kemudian.",
+			"installError":       "Tidak boleh memasang kemas kini",
+			"openPage":           "Buka Halaman",
+			"ok":                 "Baik",
+			"updateDevelopment":  "Ini adalah versi pembangunan. Ia tidak mengemas kini dirinya sendiri.",
+			"updateChannel":      "Cairan pembinaan ini dikemas kini melalui saluran distribusinya, bukan aplikasi ini.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Sebuah versi baharu " + app + " tersedia"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " tersedia. Anda mempunyai " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Sebuah versi pembinaan baharu " + app + " siap. Semak semula untuk menggunakannya."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " adalah versi terkini yang tersedia."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " tidak boleh didownload atau dipasang. Anda boleh mendapatkannya daripada halaman tersebut sebaliknya."
+		},
+		UpdateStore: func(store string) string {
+			return store + " memasang aplikasi ini dan menguruskan kemas kinya."
+		},
+	})
+	updaterlocales.Supply("nb", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Oppdater",
+			"later":              "Senere",
+			"upToDate":           "Du er oppdatert",
+			"updateError":        "Kan ikke sjekke etter oppdateringer",
+			"updateErrorMessage": "Noe gikk galt under sjekk av oppdateringer. Prøv igjen senere.",
+			"installError":       "Kan ikke installere oppdateringen",
+			"openPage":           "Åpne side",
+			"ok":                 "OK",
+			"updateDevelopment":  "Dette er en utviklingsversjon. Den oppdaterer seg ikke selv.",
+			"updateChannel":      "Dette bygget oppdateres gjennom sin distribusjonskanal, ikke denne appen.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "En ny versjon av " + app + " er tilgjengelig"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " er tilgjengelig. Du har " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "En ny byggeversjon av " + app + " er klar. Start opp for å bruke den."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " er den nyeste tilgjengelige versjonen."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " kunne ikke lastes ned eller installeres. Du kan hente den fra dens side i stedet."
+		},
+		UpdateStore: func(store string) string {
+			return store + " installerte denne appen og styrer oppdateringene."
+		},
+	})
+	updaterlocales.Supply("ne", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "अपडेट",
+			"later":              "पछाडि राख्नुहोस्",
+			"upToDate":           "तपाईं सधैं अपडेटेड छ",
+			"updateError":        "अपडेटको लागि जाँच गर्न सकिँदैन",
+			"updateErrorMessage": "अपडेटको लागि जाँच गर्दा कुनै समस्या भयो। पछाडि पुनः प्रयास गर्नुहोस्।",
+			"installError":       "अपडेट स्थापित गर्न सकिँदैन",
+			"openPage":           "पृष्ठ खोल्नुहोस्",
+			"ok":                 "ठीक छ",
+			"updateDevelopment":  "यो एक विकास बिल्ड हो। यो आफैं अपडेट हुँदैन।",
+			"updateChannel":      "यो बिल्ड यसको वितरण च्यानलबाट अपडेट हुन्छ, यो अनुप्रयोगबाट होइन।",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " को नयाँ संस्करण उपलब्ध छ"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " उपलब्ध छ। तपाईंले " + current + " भएका छन्।"
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " को नयाँ बिल्ड तयार छ। यसलाई प्रयोग गर्न पुनः सुरु गर्नुहोस्।"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " उपलब्ध नयाँतम संस्करण हो।"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " डाउनलोड वा स्थापित गर्न सकिँदैन। यसको पृष्ठबाट यसलाई प्राप्त गर्न सकिन्छ।"
+		},
+		UpdateStore: func(store string) string {
+			return store + " ले यो अनुप्रयोग स्थापित गर्यो र यसको अपडेट व्यवस्थापन गर्छ।"
+		},
+	})
+	updaterlocales.Supply("nl", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Bijwerken",
+			"later":              "Later",
+			"upToDate":           "U bent up-to-date",
+			"updateError":        "Kan niet controleren op bijwerken",
+			"updateErrorMessage": "Er is iets misgegaan tijdens het controleren op bijwerken. Probeer het later opnieuw.",
+			"installError":       "Kan de bijwerking niet installeren",
+			"openPage":           "Pagina openen",
+			"ok":                 "OK",
+			"updateDevelopment":  "Dit is een ontwikkelingsbuild. Hij update zichzelf niet.",
+			"updateChannel":      "Deze build wordt geüpdated via zijn distributiekanal, niet via deze app.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Er is een nieuwe versie van " + app + " beschikbaar"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " is beschikbaar. U heeft " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Er is een nieuwe build van " + app + " klaar. Start opnieuw om deze te gebruiken."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " is de nieuwste beschikbare versie."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " kon niet worden gedownload of geïnstalleerd. U kunt het in plaats daarvan op de pagina ophalen."
+		},
+		UpdateStore: func(store string) string {
+			return store + " heeft deze app geïnstalleerd en beheert de bijwerken."
+		},
+	})
+	updaterlocales.Supply("pl", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Aktualizacja",
+			"later":              "Później",
+			"upToDate":           "Jesteś na wirtualnym poziomie",
+			"updateError":        "Nie można sprawdzić aktualizacji",
+			"updateErrorMessage": "Wystąpił błąd podczas sprawdzania aktualizacji. Spróbuj ponownie później.",
+			"installError":       "Nie można zainstalować aktualizacji",
+			"openPage":           "Otwórz stronę",
+			"ok":                 "OK",
+			"updateDevelopment":  "Jest to kompilacja deweloperska. Nie aktualizuje się sama.",
+			"updateChannel":      "Ta kompilacja jest aktualizowana przez kanał dystrybucyjny, nie przez to aplikację.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Dostępna jest nowa wersja " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Dostępna jest wersja " + app + " " + version + ". Posiadasz " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Gotowa jest nowa kompilacja " + app + ". Uruchom ponownie, aby użyć jej."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Wersja " + app + " " + version + " jest najnowszą dostępną."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Nie można pobrać ani zainstalować " + app + " " + version + ". Możesz pobrać je z jego strony zamiast tego."
+		},
+		UpdateStore: func(store string) string {
+			return store + " zainstalował tę aplikację i zarządza jej aktualizacjami."
+		},
+	})
+	updaterlocales.Supply("pt-BR", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Atualizar",
+			"later":              "Mais tarde",
+			"upToDate":           "Tudo atualizado",
+			"updateError":        "Não foi possível buscar atualizações",
+			"updateErrorMessage": "Ocorreu um erro ao buscar atualizações. Tente novamente mais tarde.",
+			"installError":       "Não foi possível instalar a atualização",
+			"openPage":           "Abrir página",
+			"ok":                 "OK",
+			"updateDevelopment":  "Esta versão de desenvolvimento não se atualiza automaticamente.",
+			"updateChannel":      "Esta versão é atualizada pelo canal de distribuição.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Há uma nova versão de " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " está disponível. Você usa a versão " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Uma nova versão de " + app + " está pronta. Reinicie o app para usá-la."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " é a versão mais recente disponível."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Não foi possível baixar ou instalar " + app + " " + version + ". Baixe a versão na página do app."
+		},
+		UpdateStore: func(store string) string {
+			return store + " instalou este app e gerencia as atualizações."
+		},
+	})
+	updaterlocales.Supply("ro", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Actualizare",
+			"later":              "Mai târziu",
+			"upToDate":           "Ești la zi",
+			"updateError":        "Nu se poate verifica actualizările",
+			"updateErrorMessage": "A apărut o greșeală la verificarea actualizărilor. Încearcă mai târziu.",
+			"installError":       "Nu se poate instala actualizarea",
+			"openPage":           "Deschide pagină",
+			"ok":                 "OK",
+			"updateDevelopment":  "Aceasta este o versiune de dezvoltare. Nu se actualizează singură.",
+			"updateChannel":      "Această versiune se actualizează prin canalul său de distribuție, nu prin această aplicație.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "O nouă versiune a lui " + app + " este disponibilă"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " este disponibil. Ai " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "O nouă versiune a lui " + app + " este gata. Repornește pentru a o folosi."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " este cea mai nouă versiune disponibilă."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " nu a putut fi descărcat sau instalat. Poți obține versiunea de pe pagina sa."
+		},
+		UpdateStore: func(store string) string {
+			return store + " a instalat această aplicație și gestionează actualizările sale."
+		},
+	})
+	updaterlocales.Supply("ru", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Обновить",
+			"later":              "Позже",
+			"upToDate":           "Вы на последнем этапе",
+			"updateError":        "Не удалось проверить обновления",
+			"updateErrorMessage": "Произошла ошибка при проверке обновлений. Попробуйте позже.",
+			"installError":       "Не удалось установить обновление",
+			"openPage":           "Открыть страницу",
+			"ok":                 "ОК",
+			"updateDevelopment":  "Это сборная для разработки. Она не обновляется сама.",
+			"updateChannel":      "Это сборное обновляется через его канал дистрибуции, а не через это приложение.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Доступна новая версия " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Доступна версия " + app + " " + version + ". У вас установлена " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Готово новое сборное " + app + ". Перезапустите приложение, чтобы использовать его."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Версия " + app + " " + version + " является самой новой доступной."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Версия " + app + " " + version + " не была загружена или установлена. Вы можете получить её с её страницы."
+		},
+		UpdateStore: func(store string) string {
+			return store + " установил это приложение и управляет его обновлениями."
+		},
+	})
+	updaterlocales.Supply("sk", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Aktualizovať",
+			"later":              "Skôr",
+			"upToDate":           "Ste aktuálne",
+			"updateError":        "Nemožno skontrolovať aktualizácie",
+			"updateErrorMessage": "Pri skúmaní aktualizácií došlo k chýbke. Skúste to neskôr.",
+			"installError":       "Nemožno nainštalovať aktualizáciu",
+			"openPage":           "Otvoriť stránku",
+			"ok":                 "OK",
+			"updateDevelopment":  "Toto je vývojová verzia. Neaktualizuje sa sama.",
+			"updateChannel":      "Táto verzia sa aktualizuje cez jej distribučný kanál, nie cez túto aplikáciu.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Dostupná je nová verzia " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " je dostupné. Máte " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Dostupná je nová verzia " + app + ". Pre jej použitie restartujte."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return "Verzia " + app + " " + version + " je najnovšia dostupná."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Verzia " + app + " " + version + " sa nedokázala stiahnuť alebo nainštalovať. Získajte ju z jej stránky."
+		},
+		UpdateStore: func(store string) string {
+			return store + " tento aplikáciu nainštaloval a riadi jej aktualizácie."
+		},
+	})
+	updaterlocales.Supply("sl", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Posodobitev",
+			"later":              "Kasneje",
+			"upToDate":           "Ste ažurirani",
+			"updateError":        "Ni mogoče preverjanja posodobitev",
+			"updateErrorMessage": "Pri preverjanju posodobitev je prišlo do napake. Poskusite kasneje.",
+			"installError":       "Ni mogoče namestitve posodobitve",
+			"openPage":           "Odpri stran",
+			"ok":                 "V redu",
+			"updateDevelopment":  "To je razvojni gradbeni izdelek. Ne posodavlja samodejno.",
+			"updateChannel":      "Ta gradbeni izdelek se posodavlja skozi njegov kanal distribucije, ne pa ta aplikacija.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Za " + app + " je na voljo nova verzija"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Za " + app + " " + version + " je na voljo. Imate " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Za " + app + " je pripravljen novi gradbeni izdelek. Za uporabo ga ponovno zaženite."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " je najnovejše razpoložljive verzije."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Za " + app + " " + version + " ni bilo mogoče prenesti ali namestiti. Namesto tega jo lahko dobite na svoji strani."
+		},
+		UpdateStore: func(store string) string {
+			return store + " je namestil ta aplikacijo in upravlja njene posodobitve."
+		},
+	})
+	updaterlocales.Supply("sr", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Ажурирај",
+			"later":              "Касније",
+			"upToDate":           "Ажуриран сте",
+			"updateError":        "Не могу проверити ажурирања",
+			"updateErrorMessage": "Нешто је пошло погрешно док се проверавају ажурирања. Покушајте поново касније.",
+			"installError":       "Не могу инсталирати ажурирање",
+			"openPage":           "Отвори страницу",
+			"ok":                 "У redu",
+			"updateDevelopment":  "Ово је изградња за развој. Не ажурира се сам.",
+			"updateChannel":      "Ова изградња се ажурира преко свог канала дистрибуције, а не преко овог апликације.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Доступна је нова верзија " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " је доступно. Имате " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Доступна је нова изградња " + app + ". Поновите почетак ради коришћења."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " је најновија доступна верзија."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " није могао се преузети или инсталирати. Можете га добити са његове странице."
+		},
+		UpdateStore: func(store string) string {
+			return store + " је инсталирао овај аплика и управља његовим ажурирањима."
+		},
+	})
+	updaterlocales.Supply("sv", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Uppdatera",
+			"later":              "Senare",
+			"upToDate":           "Du är uppdaterad",
+			"updateError":        "Kan inte söka efter uppdateringar",
+			"updateErrorMessage": "Något gick fel vid sökandet efter uppdateringar. Försök igen senare.",
+			"installError":       "Kan inte installera uppdateringen",
+			"openPage":           "Öppna sida",
+			"ok":                 "OK",
+			"updateDevelopment":  "Detta är en utvecklingsversion. Den uppdaterar sig inte själv.",
+			"updateChannel":      "Denna byggnad uppdateras genom dess distribueringskanal, inte denna app.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "En ny version av " + app + " är tillgänglig"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " är tillgänglig. Du har " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "En ny byggnad av " + app + " är redo. Starta om för att använda den."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " är den senaste tillgängliga versionen."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " kunde inte laddas ner eller installeras. Du kan hämta den istället från dess sida."
+		},
+		UpdateStore: func(store string) string {
+			return store + " installerade denna app och hanterar dess uppdateringar."
+		},
+	})
+	updaterlocales.Supply("sw", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Fafanua",
+			"later":              "Baadaye",
+			"upToDate":           "Uko na siku",
+			"updateError":        "Hakuna uwezo wa kufafanua mfululizo",
+			"updateErrorMessage": "Nimefanyika hatari wakati wa kufafanua mfululizo. Tafadhali jaribu tena baadaye.",
+			"installError":       "Hakuna uwezo wa kufafanua mfululizo",
+			"openPage":           "Fungua Kichwa",
+			"ok":                 "Sawa",
+			"updateDevelopment":  "Hii ni mfululizo wa kutoa. Haifafanuiwe yenyewe.",
+			"updateChannel":      "Mfululizo huu unafafanuliwa kupitia kanisa lake, sio kwa mfululizo huu.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Kuna mfululizo mpya wa " + app + " uliowekwa"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " ilivyo. Unapenda " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Kuna mfululizo mpya wa " + app + " uliowekwa. Rejeshia ili kutumia."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " ni mfululizo mpya uliowekwa."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " haikuweza kurejeshwa au kurejeshwa. Unaweza kupata kwenye kichwa chake badala yake."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ilirejeshwa mfululizo huu na kutoa mfululizo wake."
+		},
+	})
+	updaterlocales.Supply("ta", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "புதுப்பிப்பு",
+			"later":              "பின்னாளில்",
+			"upToDate":           "நீங்கள் புதுப்பிக்கப்பட்ட நிலையில்",
+			"updateError":        "புதுப்பிப்புகளைச் சோதிக்க முடியவில்லை",
+			"updateErrorMessage": "புதுப்பிப்புகளைச் சோதிக்கும் போது ஏதேனும் தவறு நடந்தது. பின்னாளில் முயற்சிக்கவும்.",
+			"installError":       "புதுப்பிப்பை நிறுவ முடியவில்லை",
+			"openPage":           "பக்கத்தை திற",
+			"ok":                 "சரி",
+			"updateDevelopment":  "இது ஒரு வளர்ச்சி கட்டமைப்பு. இது தானாகவே புதுப்பிக்கப்படாது.",
+			"updateChannel":      "இந்த கட்டமைப்பு அதன் பரவல் சேவை வழியாக புதுப்பிக்கப்படுகிறது, இப்பிரிப்பின் மூலம் அல்ல.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + "-ன் ஒரு புதிய பதிப்பு கிடைத்துள்ளது"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + "-ன் " + version + " கிடைத்துள்ளது. உங்களுக்கு " + current + " உள்ளது."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + "-ன் ஒரு புதிய கட்டமைப்பு தயார். அதைப் பயன்படுத்த உறுதிப்படுத்த."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + "-ன் " + version + " கிடைக்கக்கூடிய புதிய பதிப்பாகும்."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + "-ன் " + version + " லாடவு செய்யப்படவில்லை அல்லது நிறுவப்படவில்லை. அதன் பக்கத்தில் இருந்து அதைப் பெறலாம்."
+		},
+		UpdateStore: func(store string) string {
+			return store + " இந்தப் பயன்பாட்டை நிறுவியது மற்றும் அதன் புதுப்பிப்புகளை நிர்வகிக்கிறது."
+		},
+	})
+	updaterlocales.Supply("te", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "అప్\u200cడేట్",
+			"later":              "తర్వాత",
+			"upToDate":           "మీరు తాజాగా ఉన్నారు",
+			"updateError":        "అప్\u200cడేట్\u200cల కోసం పరిశీలన చేయలేము",
+			"updateErrorMessage": "అప్\u200cడేట్\u200cల కోసం పరిశీలన చేయడానికి కొన్ని సమస్యలు వచ్చాయి. తర్వాత మళ్ళీ ప్రయత్నించండి.",
+			"installError":       "అప్\u200cడేట్\u200cను ఇన్\u200cస్టాల్ చేయలేము",
+			"openPage":           "పేజీ తెరవండి",
+			"ok":                 "సరిచూసుకో",
+			"updateDevelopment":  "ఇది అభివృద్ధి నిర్మాణం. ఇది తాత్కాలికంగా అప్\u200cడేట్ చేసుకోదు.",
+			"updateChannel":      "ఈ నిర్మాణాన్ని దాని విభజన మార్గం ద్వారా అప్\u200cడేట్ చేయబడింది, ఈ అప్లికేషన్ ద్వారా కాదు.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " యొక్క కొత్త వర్షం లభ్యమైంది"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " లభ్యమైంది. మీకు " + current + " ఉంది."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " యొక్క కొత్త నిర్మాణం సిద్ధమైంది. దానిని ఉపయోగించడానికి మళ్ళీ ప్రారంభించండి."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " అందుబాటులో ఉన్న అత్యంత తాజా వర్షం."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " డౌన్\u200cలోడ్ లేదా ఇన్\u200cస్టాల్ చేయలేకపోయింది. దాని పేజీ నుండి దానిని పొందవచ్చు."
+		},
+		UpdateStore: func(store string) string {
+			return store + " ఈ అప్లికేషన్\u200cను ఇన్\u200cస్టాల్ చేసి దాని అప్\u200cడేట్\u200cలను నిర్వహిస్తుంది."
+		},
+	})
+	updaterlocales.Supply("th", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "อัปเดต",
+			"later":              "ทีหลัง",
+			"upToDate":           "คุณอัปเดตแล้ว",
+			"updateError":        "ไม่สามารถตรวจสอบการอัปเดตได้",
+			"updateErrorMessage": "เกิดข้อผิดพลาดขณะตรวจสอบการอัปเดต กรุณาลองอีกครั้งในภายหลัง",
+			"installError":       "ไม่สามารถติดตั้งการอัปเดตได้",
+			"openPage":           "เปิดหน้า",
+			"ok":                 "ตกลง",
+			"updateDevelopment":  "นี่คือ build สำหรับพัฒนาการ ไม่มีการอัปเดตตัวเอง",
+			"updateChannel":      "build นี้ได้รับการอัปเดตผ่านช่องทางการกระจายตัว ไม่ใช่แอปนี้",
+		},
+		UpdateAvailable: func(app string) string {
+			return "มีเวอร์ชันใหม่ของ " + app + " พร้อมใช้งาน"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " เวอร์ชัน " + version + " พร้อมใช้งาน คุณมี " + current
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "มี build ใหม่ของ " + app + " พร้อมใช้งาน กรุณาเริ่มใช้งานใหม่เพื่อใช้"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " เวอร์ชัน " + version + " เป็นเวอร์ชันใหม่ล่าสุดที่มี"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "ไม่สามารถดาวน์โหลดหรือติดตั้ง " + app + " เวอร์ชัน " + version + " ได้ คุณสามารถรับจากหน้าของมันแทน"
+		},
+		UpdateStore: func(store string) string {
+			return store + " ติดตั้งแอปนี้และจัดการการอัปเดต"
+		},
+	})
+	updaterlocales.Supply("tr", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Güncelle",
+			"later":              "Sonra",
+			"upToDate":           "Güncel oluyorsunuz",
+			"updateError":        "Güncelleme kontrolü yapılamıyor",
+			"updateErrorMessage": "Güncelleme kontrolü sırasında bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
+			"installError":       "Güncelleme yüklenemiyor",
+			"openPage":           "Sayfayı Aç",
+			"ok":                 "Tamam",
+			"updateDevelopment":  "Bu bir geliştirme derlemesidir. Kendi kendini güncellemez.",
+			"updateChannel":      "Bu derleme, uygulaması üzerinden değil, dağıtım kanalı üzerinden güncellenir.",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " uygulamasının yeni bir sürümü mevcut"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " sürümü mevcut. Sizin " + current + " sürümünüz var."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " uygulamasının yeni bir derlemesi hazır. Kullanmak için yeniden başlatın."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " sürümü, mevcut en yeni sürümdür."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " sürümü indirilemedi veya yüklenemedi. Bunun yerine sayfasından alabilirsiniz."
+		},
+		UpdateStore: func(store string) string {
+			return store + " bu uygulamayı yükledi ve güncellemelerini yönetiyor."
+		},
+	})
+	updaterlocales.Supply("uk", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Оновити",
+			"later":              "Пізніше",
+			"upToDate":           "Ви на оновленій версії",
+			"updateError":        "Неможливо перевірити оновлення",
+			"updateErrorMessage": "Щось пішло не так під час перевірки оновлень. Спробуйте пізніше.",
+			"installError":       "Неможливо встановити оновлення",
+			"openPage":           "Відкрити сторінку",
+			"ok":                 "ОК",
+			"updateDevelopment":  "Це розробоча збірка. Вона не оновлюється сама.",
+			"updateChannel":      "Ця збірка оновлюється через її канал розподілу, а не через це додаток.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Доступна нова версія " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " доступна. У вас " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Готовий новий збірка " + app + ". Перезавантажте, щоб використати його."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " — найновіша доступна версія."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " не може бути завантажено або встановлено. Ви можете отримати його замість цього з його сторінки."
+		},
+		UpdateStore: func(store string) string {
+			return "Цей додаток встановив " + store + " та керує його оновленнями."
+		},
+	})
+	updaterlocales.Supply("ur", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "اپ ڈیٹ",
+			"later":              "بعد میں",
+			"upToDate":           "آپ اپ ڈیٹ کے مطابق ہیں",
+			"updateError":        "اپ ڈیٹ چیک نہیں کر سکتا",
+			"updateErrorMessage": "اپ ڈیٹ چیک کرتے وقت کوئی غلطی ہوئی۔ کچھ دیر بعد دوبارہ کوشش کریں۔",
+			"installError":       "اپ ڈیٹ انسٹال نہیں کر سکتا",
+			"openPage":           "صفحہ کھولیں",
+			"ok":                 "ٹھیک ہے",
+			"updateDevelopment":  "یہ ایک ڈیولپمنٹ بیلڈ ہے۔ یہ خود کو اپ ڈیٹ نہیں کرتا۔",
+			"updateChannel":      "اس بیلڈ کو اپ ڈیٹ اس کی ڈسٹری بیوشن چینل کے ذریعے ہوتا ہے، اس ایپ کے ذریعے نہیں۔",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " کی نئی ورژن دستیاب ہے"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " دستیاب ہے۔ آپ کے پاس " + current + " ہے۔"
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " کی نئی بیلڈ تیار ہے۔ اسے استعمال کرنے کے لیے دوبارہ شروع کریں۔"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " دستیاب نئے ترین ورژن ہے۔"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " ڈاؤن لوڈ یا انسٹال نہیں ہو سکا۔ آپ اس کی صفحہ سے اسے حاصل کر سکتے ہیں۔"
+		},
+		UpdateStore: func(store string) string {
+			return store + " نے اس ایپ انسٹال کی ہے اور اس کے اپ ڈیٹس کا انتظام کرتا ہے۔"
+		},
+	})
+	updaterlocales.Supply("vi", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "Cập nhật",
+			"later":              "Để sau",
+			"upToDate":           "Bạn đang dùng bản mới nhất",
+			"updateError":        "Không thể kiểm tra bản cập nhật",
+			"updateErrorMessage": "Đã xảy ra lỗi khi kiểm tra bản cập nhật. Hãy thử lại sau.",
+			"installError":       "Không thể cài đặt bản cập nhật",
+			"openPage":           "Mở trang",
+			"ok":                 "OK",
+			"updateDevelopment":  "Bản dựng phát triển này không tự cập nhật.",
+			"updateChannel":      "Bản dựng này được cập nhật qua kênh phân phối.",
+		},
+		UpdateAvailable: func(app string) string {
+			return "Đã có phiên bản mới của " + app
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return "Đã có " + app + " " + version + ". Bạn đang dùng phiên bản " + current + "."
+		},
+		UpdateReadyMessage: func(app string) string {
+			return "Bản dựng mới của " + app + " đã sẵn sàng. Khởi động lại ứng dụng để sử dụng."
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " là phiên bản mới nhất hiện có."
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return "Không thể tải xuống hoặc cài đặt " + app + " " + version + ". Bạn có thể tải từ trang của ứng dụng."
+		},
+		UpdateStore: func(store string) string {
+			return store + " đã cài đặt ứng dụng này và quản lý các bản cập nhật."
+		},
+	})
+	updaterlocales.Supply("zh-Hant", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "更新",
+			"later":              "稍後",
+			"upToDate":           "已是最新版本",
+			"updateError":        "無法檢查更新",
+			"updateErrorMessage": "檢查更新時發生錯誤，請稍後再試。",
+			"installError":       "無法安裝更新",
+			"openPage":           "開啟網頁",
+			"ok":                 "好",
+			"updateDevelopment":  "這是開發版本，不會自行更新。",
+			"updateChannel":      "此版本由發行管道更新，無法在應用程式內更新。",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " 有新版本可用"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " 現已推出，目前的版本是 " + current + "。"
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " 的新版本已就緒，重新啟動即可使用。"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " 是目前最新的版本。"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " 下載或安裝失敗，請前往網頁取得。"
+		},
+		UpdateStore: func(store string) string {
+			return "此應用程式由 " + store + " 安裝並負責更新。"
+		},
+	})
 }
 
 // Messages say the messages in one language, their times in the hour
@@ -44,21 +12186,201 @@ func For(cx *core.Scope) Messages {
 // Parameters names the parameters of each message that has some, by
 // its method, for code that calls the messages by name, such as a
 // binding that declares them to another language.
-var Parameters = map[string][]string{}
+var Parameters = map[string][]string{
+	"SaveChanges": {"name"},
+	"Hits":        {"n"},
+	"Characters":  {"n"},
+	"CliStats":    {"lines", "chars", "heads"},
+}
 
 // Translation is a language's messages another package supplies:
 // those without arguments in Texts, by key, and a function for each
 // of the others; a key or a field left out leaves the message to the
 // catalog.
 type Translation struct {
-	Texts map[string]string
+	Texts       map[string]string
+	SaveChanges func(name string) string
+	Hits        func(n int) string
+	Characters  func(n int) string
+	CliStats    func(lines string, chars string, heads string) string
 }
 
-var supplied = map[string]Translation{}
+var supplyMu sync.Mutex
+
+var supplied atomic.Pointer[map[string]Translation]
 
 // The indexes of the messages without arguments in the tables.
 const (
 	textAppName = iota
+	textLanguage
+	textLanguageSystem
+	textLanguageName
+	textUnsaved
+	textWelcomeFile
+	textUntitled
+	textFailed
+	textInvalidLink
+	textLostChanges
+	textSave
+	textDiscard
+	textCancel
+	textSaved
+	textChooseName
+	textNoOverwrite
+	textHtmlDone
+	textDocumentOutline
+	textFile
+	textSaveAs
+	textPaperSize
+	textMargins
+	textPageNumbers
+	textCompareFile
+	textCompareClipboard
+	textUseChange
+	textRecentFiles
+	textRecoverDraft
+	textCopyImage
+	textResolved
+	textTypewriter
+	textReadingView
+	textExportPdf
+	textExportHtml
+	textCopyMarkdown
+	textMarkdownCopied
+	textFocusMode
+	textNewFile
+	textOpen
+	textFind
+	textHeadingOne
+	textHeadingTwo
+	textBold
+	textItalic
+	textStrike
+	textInlineCode
+	textEditLink
+	textBulletList
+	textOrderedList
+	textTasks
+	textQuote
+	textCodeBlock
+	textInsertTable
+	textInsertImage
+	textEditTable
+	textRowAfter
+	textColumnAfter
+	textDeleteRow
+	textDeleteColumn
+	textDeleteTable
+	textLinkAddress
+	textRemoveLink
+	textApply
+	textOutline
+	textNoHeadings
+	textSourceLabel
+	textBody
+	textPlaceholder
+	textPrevHit
+	textNextHit
+	textReplaceWith
+	textReplace
+	textReplaceAll
+	textCloseFind
+	textExitFocus
+	textBackToEditor
+	textSourceMode
+	textPreviewAgain
+	textProofOutdated
+	textPdfName
+	textPdfDone
+	textPdfTitle
+	textPdfPage
+	textPreviousPage
+	textNextPage
+	textSavePdf
+	textPrinting
+	textLocalImage
+	textImageSize
+	textImageFormat
+	textRawHtml
+	textImageFailed
+	textLinkInvalid
+	textTargetMissing
+	textLinkUnsupported
+	textNeedChrome
+	textChromeFailed
+	textPdfInvalid
+	textUtfOnly
+	textChanged
+	textPageInvalid
+	textPreviewFailed
+	textSourceOnly
+	textNoTitle
+	textImage
+	textClips
+	textAddClip
+	textSectionClip
+	textCopySection
+	textCopyCode
+	textClipHint
+	textClipEmpty
+	textCopied
+	textAlreadyAdded
+	textIncludeTitles
+	textPreview
+	textCopy
+	textMoveUp
+	textMoveDown
+	textRemove
+	textReturnSource
+	textNote
+	textKeepOld
+	textReplaceClip
+	textStale
+	textSnapshot
+	textSourceGone
+	textCloseClips
+	textReviewClips
+	textLoseClips
+	textClipFile
+	textClipDone
+	textDependency
+	textPasteDocument
+	textReturnBack
+	textUpdated
+	textExternalChange
+	textCompare
+	textDiskVersion
+	textHereVersion
+	textReload
+	textClose
+	textCheckAgain
+	textWelcomeTitle
+	textWelcomeBody
+	textWelcomeStart
+	textWelcomeHow
+	textWelcomeClips
+	textWelcomeList
+	textWelcomeRead
+	textWelcomeClip
+	textWelcomePdf
+	textShortcuts
+	textAction
+	textCliHeading
+	textCliRead
+	textCliWindow
+	textCliWrite
+	textCliOutput
+	textCliLiteral
+	textCliError
+	textCliPath
+	textCliOutputPath
+	textCliLine
+	textCliRegular
+	textCliConflict
+	textZoomIn
+	textZoomOut
+	textPreviousVersion
+	textClipRow
 	numTexts
 )
 
@@ -66,24 +12388,975 @@ const (
 // index, by which Supply reads a Translation's Texts.
 var keyOfText = [numTexts]string{
 	"appName",
+	"language",
+	"languageSystem",
+	"languageName",
+	"unsaved",
+	"welcomeFile",
+	"untitled",
+	"failed",
+	"invalidLink",
+	"lostChanges",
+	"save",
+	"discard",
+	"cancel",
+	"saved",
+	"chooseName",
+	"noOverwrite",
+	"htmlDone",
+	"documentOutline",
+	"file",
+	"saveAs",
+	"paperSize",
+	"margins",
+	"pageNumbers",
+	"compareFile",
+	"compareClipboard",
+	"useChange",
+	"recentFiles",
+	"recoverDraft",
+	"copyImage",
+	"resolved",
+	"typewriter",
+	"readingView",
+	"exportPdf",
+	"exportHtml",
+	"copyMarkdown",
+	"markdownCopied",
+	"focusMode",
+	"newFile",
+	"open",
+	"find",
+	"headingOne",
+	"headingTwo",
+	"bold",
+	"italic",
+	"strike",
+	"inlineCode",
+	"editLink",
+	"bulletList",
+	"orderedList",
+	"tasks",
+	"quote",
+	"codeBlock",
+	"insertTable",
+	"insertImage",
+	"editTable",
+	"rowAfter",
+	"columnAfter",
+	"deleteRow",
+	"deleteColumn",
+	"deleteTable",
+	"linkAddress",
+	"removeLink",
+	"apply",
+	"outline",
+	"noHeadings",
+	"sourceLabel",
+	"body",
+	"placeholder",
+	"prevHit",
+	"nextHit",
+	"replaceWith",
+	"replace",
+	"replaceAll",
+	"closeFind",
+	"exitFocus",
+	"backToEditor",
+	"sourceMode",
+	"previewAgain",
+	"proofOutdated",
+	"pdfName",
+	"pdfDone",
+	"pdfTitle",
+	"pdfPage",
+	"previousPage",
+	"nextPage",
+	"savePdf",
+	"printing",
+	"localImage",
+	"imageSize",
+	"imageFormat",
+	"rawHtml",
+	"imageFailed",
+	"linkInvalid",
+	"targetMissing",
+	"linkUnsupported",
+	"needChrome",
+	"chromeFailed",
+	"pdfInvalid",
+	"utfOnly",
+	"changed",
+	"pageInvalid",
+	"previewFailed",
+	"sourceOnly",
+	"noTitle",
+	"image",
+	"clips",
+	"addClip",
+	"sectionClip",
+	"copySection",
+	"copyCode",
+	"clipHint",
+	"clipEmpty",
+	"copied",
+	"alreadyAdded",
+	"includeTitles",
+	"preview",
+	"copy",
+	"moveUp",
+	"moveDown",
+	"remove",
+	"returnSource",
+	"note",
+	"keepOld",
+	"replaceClip",
+	"stale",
+	"snapshot",
+	"sourceGone",
+	"closeClips",
+	"reviewClips",
+	"loseClips",
+	"clipFile",
+	"clipDone",
+	"dependency",
+	"pasteDocument",
+	"returnBack",
+	"updated",
+	"externalChange",
+	"compare",
+	"diskVersion",
+	"hereVersion",
+	"reload",
+	"close",
+	"checkAgain",
+	"welcomeTitle",
+	"welcomeBody",
+	"welcomeStart",
+	"welcomeHow",
+	"welcomeClips",
+	"welcomeList",
+	"welcomeRead",
+	"welcomeClip",
+	"welcomePdf",
+	"shortcuts",
+	"action",
+	"cliHeading",
+	"cliRead",
+	"cliWindow",
+	"cliWrite",
+	"cliOutput",
+	"cliLiteral",
+	"cliError",
+	"cliPath",
+	"cliOutputPath",
+	"cliLine",
+	"cliRegular",
+	"cliConflict",
+	"zoomIn",
+	"zoomOut",
+	"previousVersion",
+	"clipRow",
 }
 
 // textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts("Jimo",
+var textsEn = i18n.NewTexts("JimoLanguageSystem defaultEnglishUnsavedWriting notes.mdUntitledCould not complete actionEnter a web address, a heading link or a relative Markdown path.Unsaved changes will be lost.SaveDiscardCancelSavedChoose another name or use Save.Cannot overwrite the current documentHTML exportedDocument outlineFileSave As…PaperMarginsPage numbersCompare with file…Compare with ClipboardUse changeRecent filesRecover a copyCopy image into document folder?ResolvedTypewriter scrollingReading viewExport PDF…Export HTML…Copy as MarkdownMarkdown copiedFocus modeNewOpen…FindHeading 1Heading 2BoldItalicStrikethroughInline codeEdit linkBulleted listNumbered listTask listQuoteCode blockInsert tableInsert image…Edit tableInsert row belowInsert column to the rightDelete rowDelete columnDelete tableLink addressRemove linkApplyOutlineNo headings yetMarkdown sourceBodyStart writing…Previous matchNext matchReplace withReplaceReplace allClose searchExit focus modeEditorSourceContent changed. Preview again.Text or images changed. Preview again before exporting.Choose a different .pdf filePDF exportedExport PDFPDF pagePrevious pageNext pageSave PDF…Preparing PDF…PDF supports PNG, JPEG and GIF files inside the document folder.Unreadable image or larger than 16 MBInvalid image or more than 40 megapixelsReplace raw HTML with Markdown before printing.Could not embed imageInvalid linkHeading not foundThis link cannot be included in a PDFPDF export requires local Chrome or Chromium. Set JIMO_CHROME to its executable if needed.Chrome could not printIncomplete PDF. Check Chrome and the temporary directory.Choose a UTF-8 text fileThe file changed on disk. Save a copy to keep both versions.Invalid page numberPDF preview unavailableOpened in source mode to preserve unsupported formatting.Untitled headingImageClipsAdd clipClip sectionCopy sectionCopy codeSelect text or place the cursor in a paragraph, table row or code block.Select text or a single data row first.CopiedAlready in clipsInclude headingsReview MarkdownCopyMove upMove downRemoveGo to sourceAdd a note…Keep snapshotUse current selectionSource changed. Check this clip.Using saved excerptThe original draft is no longer open.Keep your clips before closing?Review clipsClips are temporary. Closing this window clears them.Clips.mdClips savedCheck link and image destinations before sharing.Open from ClipboardGo backReloaded from diskFile changed on diskCompareOn diskCurrent draftLoad disk versionCloseSource changed again. Review before copying.Writing notesCapture an idea and refine it as you read. Select some text and try **bold**, *italic* or `inline code`.Start with a lineType `#` and a space at the start of a line for a heading. Use the outline to jump to a section.Place the cursor in a table row and press ⌘⇧E to clip it with its header.Try it outRead through the draftClip one useful paragraphPreview the PDFShortcutsActionJimo · Markdown editorRun with no arguments to open the editor. Use - for stdin with open, export, outline or stats.Open reuses the current window. --source, --focus, --line (from 1), --wait or stdin open a separate window and wait.new opens a blank document or creates a file at the given path. --stdin reads initial text. append adds stdin without an extra newline.export defaults to stdout. --force replaces existing output. Use --pdf or a .pdf path for PDF via local Chrome or Chromium.Use jimo open -- FILE for filenames starting with a dash or matching a command.Run jimo --help for usage.Specify a file pathSpecify an output pathLine must be greater than zeroCan only overwrite regular filesCannot overwrite input fileFit widthFit pagePrevious versionClip this row",
 	[]uint16{
-		4,
+		4, 8, 14, 7, 7, 16, 8, 25, 64, 29, 4, 7, 6, 5, 32, 37,
+		13, 16, 4, 10, 5, 7, 12, 20, 22, 10, 12, 14, 32, 8, 20, 12,
+		13, 14, 16, 15, 10, 3, 7, 4, 9, 9, 4, 6, 13, 11, 9, 13,
+		13, 9, 5, 10, 12, 15, 10, 16, 26, 10, 13, 12, 12, 11, 5, 7,
+		15, 15, 4, 16, 14, 10, 12, 7, 11, 12, 15, 6, 6, 31, 55, 28,
+		12, 10, 8, 13, 9, 11, 16, 64, 37, 40, 47, 21, 12, 17, 37, 90,
+		22, 57, 24, 60, 19, 23, 57, 16, 5, 5, 8, 12, 12, 9, 72, 39,
+		6, 16, 16, 15, 4, 7, 9, 6, 12, 13, 13, 21, 32, 19, 37, 31,
+		12, 53, 8, 11, 49, 19, 7, 18, 20, 7, 7, 13, 17, 5, 44, 13,
+		104, 17, 96, 77, 10, 22, 25, 15, 9, 6, 23, 94, 116, 135, 123, 79,
+		26, 19, 22, 30, 32, 27, 9, 8, 16, 13,
+	})
+
+// textsAr are the messages without arguments in ar.
+var textsAr = i18n.NewTexts("Jimoاللغةلغة النظامالعربيةغير محفوظملاحظات الكتابة.mdبلا عنوانتعذّر إكمال العمليةأدخل عنوان ويب أو رابطًا لعنوان داخل المستند أو مسارًا نسبيًا لملف Markdown.ستُفقد التغييرات غير المحفوظة.حفظعدم الحفظإلغاءتم الحفظاختر اسمًا آخر أو استخدم الحفظ.لا يمكن الكتابة فوق المستند الحاليتم تصدير HTMLمخطط المستندملفحفظ باسم…الورقالهوامشأرقام الصفحاتمقارنة بملف…مقارنة بالحافظةاعتماد التغييرالملفات الأخيرةاستعادة نسخةنسخ الصورة إلى مجلد المستند؟تم الحلتمرير الآلة الكاتبةوضع القراءةتصدير PDF…تصدير HTML…نسخ بصيغة Markdownتم نسخ Markdownوضع التركيزجديدفتح…بحثعنوان 1عنوان 2عريضمائلشطبكود مدمجتعديل الرابطقائمة نقطيةقائمة مرقّمةقائمة مهاماقتباسكتلة كودإدراج جدولإدراج صورة…تعديل الجدولإدراج صف أدناهإدراج عمود على اليمينحذف الصفحذف العمودحذف الجدولعنوان الرابطإزالة الرابطتطبيقمخططلا توجد عناوين بعدمصدر Markdownالنصابدأ الكتابة…التطابق السابقالتطابق التالياستبدال بـاستبدالاستبدال الكلإغلاق البحثخروج من وضع التركيزالمحررالمصدرتغيّر المحتوى. أعد فتح المعاينة.تغيّر النص أو الصور. أعد فتح المعاينة قبل التصدير.اختر ملف PDF آخرتم تصدير PDFتصدير PDFصفحة PDFالصفحة السابقةالصفحة التاليةحفظ PDF…جارٍ إعداد PDF…يدعم PDF ملفات PNG و JPEG و GIF داخل مجلد المستند.صورة غير قابلة للقراءة أو أكبر من 16 ميجابايتصورة غير صالحة أو أكثر من 40 ميجابكسلاستبدل HTML خام بـ Markdown قبل الطباعة.لم يتم إدراج الصورةرابط غير صالحالعنوان غير موجودلا يمكن تضمين هذا الرابط في ملف PDFيتطلب تصدير PDF تثبيت Chrome أو Chromium. يمكنك تحديد مسار المتصفح في JIMO_CHROME.لم يتمكن Chrome من الطباعةملف PDF غير مكتمل. تحقق من Chrome والمجلد المؤقت.اختر ملف نصي UTF-8تغيّر الملف على القرص. احفظ نسخة للاحتفاظ بالإصدارين.رقم صفحة غير صالحمعاينة PDF غير متوفرةتم الفتح في وضع المصدر للحفاظ على التنسيق غير المدعوم.عنوان غير مسمّىصورةمقتطفاتإضافة مقتطفاستخراج قسمنسخ قسمنسخ كوداختر نصًا أو ضع المؤشر في فقرة أو صف جدول أو كتلة كود.اختر نصًا أو صف بيانات واحدًا أولاً.تم النسخموجود بالفعل في المقتطفاتتضمين العناوينمراجعة Markdownنسختحريك للأعلىتحريك للأسفلإزالةاذهب إلى المصدرإضافة ملاحظة…الاحتفاظ بالنسخة السابقةاستخدم الاختيار الحاليتم تغيير المصدر. تحقق من هذا المقتطف.يستخدم مقتطفًا محفوظًالم تعد المسودة الأصلية مفتوحة.هل تريد حفظ المقتطفات قبل الإغلاق؟مراجعة المقتطفاتالمقتطفات مؤقتة وستُحذف عند إغلاق النافذة.مقتطفات.mdتم حفظ المقتطفاتتحقّق من وجهات الروابط ومسارات الصور قبل المشاركة.فتح من الحافظةالرجوعتم إعادة التحميل من القرصتم تغيير الملف على القرصمقارنةعلى القرصالمسودة الحاليةتحميل نسخة القرصإغلاقتم تغيير المصدر مرة أخرى. راجع قبل النسخ.ملاحظات الكتابةدوّن فكرة ونقّحها أثناء القراءة. حدّد نصًا وجرّب **الخط العريض** أو *المائل* أو `الكود المضمّن`.ابدأ بسطراكتب `#` ثم مسافة في بداية السطر لإنشاء عنوان. استخدم المخطط للانتقال إلى أي قسم.ضع المؤشر في صف من الجدول واضغط على ⌘⇧E لاستخراج الصف مع عناوين الأعمدة.جربهتصفح المسودةاستخرج فقرة مفيدةمعاينة ملف PDFاختصاراتإجراءJimo · محرر Markdownشغّل البرنامج بلا وسائط لفتح المحرر. استخدم - للقراءة من stdin مع open أو export أو outline أو stats.يفتح open الملف في النافذة الحالية. مع --source أو --focus أو --line (بدءًا من 1) أو --wait أو stdin يفتح نافذة منفصلة وينتظر.new يفتح مستندًا فارغًا أو ينشئ ملفًا في المسار المحدد. --stdin يقرأ النص الأولي. append يضيف stdin دون سطر جديد إضافي.export الافتراضي هو stdout. --force يحل محل الإخراج الموجود. استخدم --pdf أو مسار .pdf لـ PDF عبر Chrome أو Chromium المحلي.استخدم jimo open -- FILE إذا بدأ اسم الملف بشرطة أو طابق اسم أمر.تشغيل jimo --help للاستخدام.حدد مسار ملفحدد مسار مخرجيجب أن يكون السطر أكبر من صفريمكن استبدال الملفات العادية فقطلا يمكن الكتابة فوق ملف الإدخالملاءمة العرضملاءمة الصفحةالإصدار السابقاستخراج هذا الصف",
+	[]uint16{
+		4, 10, 19, 14, 17, 32, 17, 36, 131, 56, 6, 17, 10, 15, 56, 63,
+		20, 23, 6, 18, 10, 14, 25, 24, 29, 27, 29, 23, 52, 13, 36, 21,
+		17, 18, 26, 20, 21, 8, 9, 6, 12, 12, 8, 8, 6, 15, 23, 21,
+		23, 19, 12, 15, 19, 22, 23, 26, 39, 15, 19, 19, 23, 23, 10, 8,
+		33, 17, 8, 26, 27, 27, 19, 14, 23, 21, 35, 12, 12, 58, 90, 26,
+		19, 14, 12, 27, 27, 13, 26, 76, 80, 65, 61, 35, 24, 32, 60, 122,
+		42, 79, 28, 97, 31, 36, 98, 28, 8, 14, 21, 21, 13, 13, 95, 65,
+		15, 47, 27, 21, 6, 23, 23, 10, 28, 26, 46, 42, 66, 42, 55, 63,
+		31, 78, 17, 30, 92, 26, 12, 46, 44, 12, 17, 29, 30, 10, 73, 29,
+		168, 17, 143, 131, 8, 23, 32, 23, 16, 10, 25, 154, 189, 194, 180, 102,
+		42, 22, 24, 52, 60, 57, 23, 25, 27, 30,
+	})
+
+// textsBg are the messages without arguments in bg.
+var textsBg = i18n.NewTexts("JimoЕзикСистемен езикБългарскиНезапазени промениПише се бележка.mdБез заглавиеНеуспешно изпълнение на действиеВъведете URL, връзка към заглавие или относителен път към Markdown файл.Незапазените промени ще бъдат загубени.ЗапазиНе запазвайОтказЗапазеноИзберете друго име или използвайте Спазване.Невъзможно да се перезапише текущия документHTML е експортиранСтруктура на документаФайлЗапази като…ХартияПолетаНомера на странициСравнение с файл…Сравнение с клипбордаПриеми промянатаПоследни файловеВъзстанови копиеКопиране на изображението в папката на документа?РешеноПревъртане като пишеща машинаРежим на четенеЕкспортирай PDF…Експорт на HTML…Копиране като MarkdownMarkdown е копиранРежим на фокусНовОтвори…НамиранеЗаглавие 1Заглавие 2МятоКурсивЗачеркванеВграден кодРедактиране на връзкаБуклетен списъкНумерирани списъкСписък с задачиЦитатБлок с кодВмъкване на таблицаВмъкване на изображение…Редактиране на таблицаВмъкване на ред подВмъкване на колона отдясноИзтриване на редИзтриване на колонаИзтриване на таблицаАдрес на връзкаПремахване на връзкаПрилаганеСтруктураВсе още няма заглавияMarkdown източникОсновноЗапочнете писане…Предишно съвпадениеСледващо съвпадениеЗаместване сЗаместванеЗаместване на всичкиЗатвори търсенеИзлез от режим на фокусРедакторИзточникСъдържанието се промени. Прегледай отново.Текстът или изображението се промени. Прегледай отново преди експортиране.Избери различен .pdf файлPDF е експортиранЕкспортирай PDFСтраница на PDFПредишна страницаСледваща страницаЗапази PDF…Подготовка на PDF…PDF поддържа PNG, JPEG и GIF файлове вътре в папката на документа.Нечитаемо изображение или по-голямо от 16 MBНевалидно изображение или повече от 40 мегапикселаЗамени суров HTML с Markdown преди печат.Не може да се вмъкне изображениеНевалидна връзкаЗаглавие не е намереноТази връзка не може да бъде включена в PDFЗа експортиране на PDF е необходим локален Chrome или Chromium. Ако е необходимо, задай JIMO_CHROME към неговия изпълним файл.Chrome не може да отпечатаНепълноценен PDF. Провери Chrome и временната папка.Избери текстов файл с UTF-8 кодиранеФайлът се промени на диска. Запази копие, за да се запазят и двете версии.Невалиден номер на страницаПредпросмотр на PDF недостъпенОтворен в режим на източник, за да се запазят несъдържа формати.Без име заглавиеИзображениеОткъсиДобави откъсИзвлечи секцияКопирай секцияКопирай кодИзбери текст или постави курсора в параграф, ред на таблица или блок с код.Избери текст или един ред с данни първо.КопираноВече е в извлечениятаВключи заглавияПрегледай MarkdownКопирайПремести нагореПремести надолуПремахниОтиди към източникДобави бележка…Запази снимкаИзползвай текущо избиранеИзточникът се промени. Провери това извлечение.Използва се запазено извлечениеОригиналът на черновата вече не е отворен.Запази извадки преди затваряне?Преглед на откъситеИзвадките са временни. Затварянето на този прозорец ги изчиства.Откъси.mdИзвадките са запазениПроверете връзките и дестинациите на изображенията преди споделяне.Открий от буферизацияНазадПрезаредено от дискФайлът е променен на дискСравняванеНа дискТекущ черновЗареждане на версията от дискЗатвориИзточникът се промени отново. Прегледай преди копиране.Пише се бележкаЗакапи идея и я уточнявай, докато четеш. Избери текст и опитай **жирно**, *курсив* или `инлайн код`.Започни с редВъведи `#` и интервал в началото на ред за заглавие. Използвай изгледния план, за да скокнеш до секция.В ред на табела, натисни ⌘⇧E, за да извлечеш реда с заглавните му колони.Опитай гоПрочети черноватаИзвлечи полезен параграфПредварителен изглед на PDFСъкращенияДействиеJimo · Редактор за MarkdownЗапусни без аргументи, за да отвори редактора. Използвай - за stdin с open, export, outline или stats.Open reuse-ва текущия прозорец. --source, --focus, --line (от 1), --wait или stdin отварят отделен прозорец и чакат.new отваря празен документ или създава файл по даден път. --stdin чете начален текст. append добавя stdin без допълнителен интервал.export по подразбиране използва stdout. --force замества съществуващ изход. Използвай --pdf или път към .pdf за PDF чрез локален Chrome или Chromium.Използвай jimo open -- FILE за имена на файлове, започващи с черта или съвпадащи с команда.Запусни jimo --help за информация за употреба.Специфицирай път към файлСпецифицирай път към изходРедът трябва да е по-голям от нулаМоже да се замества само на редовни файловеНе може да се замества входният файлПрилагоди ширинаПрилагоди страницаПредишна версияИзвади тази ред",
+	[]uint16{
+		4, 8, 25, 18, 35, 31, 23, 61, 121, 73, 12, 21, 10, 16, 82, 83,
+		30, 42, 8, 24, 12, 12, 34, 33, 40, 31, 31, 31, 91, 12, 55, 28,
+		29, 27, 34, 26, 26, 6, 15, 16, 18, 18, 8, 12, 20, 21, 40, 29,
+		33, 28, 10, 18, 36, 47, 42, 35, 49, 30, 36, 38, 28, 38, 18, 18,
+		39, 25, 14, 34, 37, 37, 23, 20, 38, 29, 42, 16, 16, 78, 138, 43,
+		29, 26, 25, 33, 33, 19, 32, 106, 77, 92, 63, 59, 31, 41, 73, 203,
+		42, 87, 62, 132, 51, 54, 116, 30, 22, 12, 23, 27, 27, 21, 135, 72,
+		16, 39, 29, 27, 14, 29, 29, 16, 34, 30, 25, 48, 87, 59, 77, 58,
+		36, 118, 15, 40, 126, 40, 10, 36, 46, 20, 13, 23, 54, 14, 102, 28,
+		173, 24, 183, 131, 17, 33, 46, 48, 20, 16, 38, 155, 166, 221, 229, 151,
+		75, 47, 49, 61, 79, 66, 31, 35, 29, 28,
+	})
+
+// textsBn are the messages without arguments in bn.
+var textsBn = i18n.NewTexts("Jimoভাষাসিস্টেম ডিফল্টবাংলাসংরক্ষিত হয়নিনোট লিখছেন.mdশিরোনামহীনঅ্যাকশন সম্পন্ন করতে ব্যর্থএকটি ওয়েব ঠিকানা, হেডিং লিংক বা আপেক্ষিক Markdown পথ লিখুন।সংরক্ষণ না করা পরিবর্তনগুলি হারিয়ে যাবে।সংরক্ষণ করুনসংরক্ষণ করবেন নাবাতিলসংরক্ষিতঅন্য নাম নির্বাচন করুন অথবা সংরক্ষণ করুন।বর্তমান ডকুমেন্ট ওভাররাইট করতে পারাচ্ছে নাHTML-এর মধ্যে রূপান্তরিতনথির রূপরেখাফাইলঅন্য নামে সংরক্ষণ করুন…কাগজমার্জিনপৃষ্ঠা নম্বরফাইলের সঙ্গে তুলনা…ক্লিপবোর্ডের সঙ্গে তুলনাপরিবর্তন গ্রহণসাম্প্রতিক ফাইলকপি পুনরুদ্ধারছবিটি নথির ফোল্ডারে কপি করবেন?সমাধান হয়েছেটাইপরাইটার স্ক্রলিংপঠন মোডPDF এক্সপোর্ট করুন…HTML-এর মধ্যে রূপান্তর করুন…Markdown-এর মধ্যে কপি করুনMarkdown কপি হয়েছেফোকাস মোডনতুনখুলুন…সন্ধান করুনহেডিং ১হেডিং ২ফোল্ডারইটালিকস্ট্রাইকথ্রুলাইন কোডলিংক সম্পাদন করুনবুলেটেড লিস্টনম্বরড লিস্টটাস্ক লিস্টকুটুমকোড ব্লকটেবিল যোগ করুনছবি যোগ করুন…টেবিল সম্পাদন করুননিচের পয়েন্টে পয়েন্ট যোগ করুনডান পাশের কলাম যোগ করুনপয়েন্ট মুছে ফেলুনকলাম মুছে ফেলুনটেবিল মুছে ফেলুনলিংক ঠিকানালিংক সরানপ্রয়োগ করুনরূপরেখাএখনও কোনো হেডিং নেইMarkdown সোর্সশরীরলিখুন…পূর্ববর্তী ম্যাচপরবর্তী ম্যাচনিয়মিতনিয়মিতসব নিয়মিতঅনুসন্ধান বন্ধ করুনফোকাস মোড থেকে বের হোনসম্পাদকউৎসকন্টেন্ট পরিবর্তিত হয়েছে। আবার প্রিভিউ দেখুন।টেক্সট বা ছবি পরিবর্তিত হয়েছে। এক্সপোর্ট করার আগে আবার প্রিভিউ দেখুন।একটি ভিন্ন .pdf ফাইল নির্বাচন করুনPDF এক্সপোর্ট করা হয়েছেPDF এক্সপোর্ট করুনPDF পেজপূর্ববর্তী পেজপরবর্তী পেজPDF সংরক্ষণ করুন…PDF প্রস্তুতকরণ চলছে…PDF ডকুমেন্ট ফোল্ডারের মধ্যে PNG, JPEG এবং GIF ফাইল সমর্থন করে।অপরিচ্ছন্ন ছবি বা ১৬ MB-এর বেশিঅবৈধ ছবি বা ৪০ মেগাপিক্সেলের বেশিপ্রিন্ট করার আগে রো-এমএল-এর বদলে Markdown ব্যবহার করুন।ছবি এমবেড করতে পারেনিঅবৈধ লিংকহেডিং পাওয়া যায়নিএই লিংক PDF-এ অন্তর্ভুক্ত করা যায় নাPDF এক্সপোর্টের জন্য লোকাল Chrome বা Chromium প্রয়োজন। প্রয়োজনে JIMO_CHROME এর এক্সিকিউটেবল সেট করুন।Chrome প্রিন্ট করতে পারেনিঅসম্পূর্ণ PDF। Chrome এবং টেম্পোরারি ডিরেক্টরি চেক করুন।একটি UTF-8 টেক্সট ফাইল নির্বাচন করুনডিস্কে ফাইল পরিবর্তিত হয়েছে। দুটি ভার্সন রাখার জন্য একটি কপি সেভ করুন।অবৈধ পেজ নম্বরPDF প্রিভিউ অপ্রাপ্তঅসমর্থনীয় ফরম্যাটিং বজায় রাখার জন্য উৎস মোডে খোলা হয়েছে।নামকৃত হেডিং নেইছবিউদ্ধৃতিউদ্ধৃতি যোগ করুনসেকশন এক্সট্রাক্ট করুনসেকশন কপি করুনকোড কপি করুনটেক্সট নির্বাচন করুন অথবা প্যারাগ্রাফ, টেবিলের রো বা কোড ব্লকে কার্সর রাখুন।প্রথমে টেক্সট বা একটি ডাটা রো নির্বাচন করুন।কপি করা হয়েছেএক্সসের্প্টে ইতিবাচকহেডিং অন্তর্ভুক্ত করুনMarkdown রিভিউ করুনকপি করুনউপরে সরাননিচে সরানহট করুনউৎসে যানএকটি নোট যোগ করুন…স্ন্যাপশট বজায় রাখুনবর্তমান নির্বাচন ব্যবহার করুনউৎস পরিবর্তিত হয়েছে। এই এক্সসের্প্ট চেক করুন।সেভ করা এক্সসের্প্ট ব্যবহার করা হচ্ছেমূল ড্রাফট আর খোলা নেই।বন্ধ করার আগে উত্তেজনা সংরক্ষণ করবেন?উদ্ধৃতি পর্যালোচনা করুনউত্তেজনা অস্থায়ী। এই উইন্ডো বন্ধ করলে সেগুলো মুছে যাবে।উদ্ধৃতি.mdউত্তেজনা সংরক্ষিতশেয়ার করার আগে লিংক এবং ছবি লক্ষ্যস্থল পরীক্ষা করুন।ক্লিপবোর্ড থেকে খোলাপিছনে যানডিস্ক থেকে আনতডিস্কে ফাইল পরিবর্তিত হয়েছেতুলনা করুনডিস্কেবর্তমান ড্রাফটডিস্ক ভার্সন লোড করুনবন্ধ করুনউৎস আবার পরিবর্তিত হয়েছে। কপি করার আগে পর্যালোচনা করুন।নোট লিখছেনএকটি আইডিয়া ধারণ করুন এবং পড়ার সময় সেটিকে উন্নত করুন। কিছু টেক্সট নির্বাচন করুন এবং **bold**, *italic* বা `inline code` চেষ্টা করুন।একটি লাইন দিয়ে শুরু করুনএকটি লাইনের শুরুতে `#` এবং একটি স্পেস টাইপ করুন একটি হেডিং তৈরি করতে। আউটলাইন ব্যবহার করে সেকশনে ছুঁতে।একটি টেবিলের লাইনে, ⌘⇧E চাপুন লাইন এবং তার কলাম হেডিংস সহ লাইনটি আনত।এটি চেষ্টা করুনড্রাফট পড়ে যানএকটি উপকারী প্যারাগ্রাফ আনতPDF এর প্রিভিউ দেখুনশর্টকাটকাজJimo · Markdown এডিটরএডিটর খোলার জন্য কোনো অর্গুমেন্ট ছাড়া চালান। open, export, outline বা stats এর জন্য stdin এর সাথে - ব্যবহার করুন।open বর্তমান উইন্ডো পুনরায় ব্যবহার করে। --source, --focus, --line (১ থেকে), --wait বা stdin একটি আলাদা উইন্ডো খুলে অপেক্ষা করবে।new একটি খালি ডকুমেন্ট খুলে দেয় অথবা দেওয়া পথে একটি ফাইল তৈরি করে। --stdin প্রাথমিক টেক্সট পড়ে। append stdin-এর অতিরিক্ত নতুন লাইন ছাড়া যোগ করে।export ডিফল্টভাবে stdout-এ। --force বিদ্যমান আউটপুট প্রতিস্থাপন করে। --pdf বা একটি .pdf পথ ব্যবহার করুন স্থানীয় Chrome বা Chromium এর মাধ্যমে PDF এর জন্য।jimo open -- FILE ব্যবহার করুন ড্যাশ দিয়ে শুরু হওয়া ফাইলনাম বা একটি কমান্ডের সাথে মিলানো ফাইলনামের জন্য।ব্যবহারের জন্য jimo --help চালান।একটি ফাইল পথ নির্দিষ্ট করুনএকটি আউটপুট পথ নির্দিষ্ট করুনলাইন শূন্যের চেয়ে বেশি হতে হবেকেবল সাধারণ ফাইল ওভাররাইট করতে পারাইনপুট ফাইল ওভাররাইট করতে পারাপ্রস্থ মানানসই করুনপেজ মানানসই করুনআগের সংস্করণএই পয়েন্টটি আলাদা করুন",
+	[]uint16{
+		4, 12, 40, 15, 40, 31, 30, 75, 144, 113, 34, 44, 15, 24, 111, 116,
+		58, 34, 12, 63, 12, 21, 34, 53, 68, 40, 43, 40, 80, 37, 55, 19,
+		47, 68, 54, 37, 25, 12, 18, 31, 19, 19, 21, 18, 36, 22, 47, 37,
+		34, 31, 15, 22, 38, 35, 50, 85, 61, 50, 41, 44, 31, 25, 34, 21,
+		51, 24, 12, 18, 46, 37, 21, 21, 28, 53, 58, 21, 9, 128, 190, 84,
+		60, 44, 13, 40, 31, 41, 53, 141, 77, 89, 131, 57, 25, 53, 91, 227,
+		60, 136, 88, 191, 38, 50, 161, 44, 9, 21, 44, 62, 38, 32, 204, 118,
+		38, 58, 62, 37, 22, 25, 25, 19, 22, 48, 59, 81, 126, 101, 61, 99,
+		65, 152, 24, 49, 143, 56, 25, 38, 78, 28, 18, 40, 57, 25, 152, 28,
+		305, 67, 269, 179, 41, 41, 75, 48, 21, 9, 32, 244, 267, 352, 327, 256,
+		71, 73, 79, 83, 95, 79, 53, 44, 34, 63,
+	})
+
+// textsCa are the messages without arguments in ca.
+var textsCa = i18n.NewTexts("JimoIdiomaPer defecte del sistemaCatalàSense desarEscrint notes.mdSense títolNo s'ha pogut completar l'accióIntroduïu una adreça web, un enllaç de capçalera o un camí Markdown relatiu.Es perdran els canvis que no s’hagin desat.DesaNo desisCancel·laGuardatTria un altre nom o utilitza Desa.No es pot sobrescriure el document actualHTML exportatEsquema del documentFitxerDesa com a…PaperMargesNúmeros de pàginaCompara amb un fitxer…Compara amb el porta-retallsAccepta el canviFitxers recentsRecupera una còpiaVoleu copiar la imatge a la carpeta del document?ResoltDesplaçament de màquina d’escriureMode de lecturaExporta com a PDF…Exporta HTML…Copia com a MarkdownMarkdown copiatMode de concentracióNouObre…TrobaCapçalera 1Capçalera 2NegretaCursivaTrencadaCodi en líniaEdita l'enllaçLlista amb puntsLlista numeradaLlista de tasquesCitaBloc de codiInsereix taulaInsereix imatge…Edita taulaInsereix fila a sotaInsereix columna a la dretaEsborra filaEsborra columnaEsborra taulaAdreça d'enllaçElimina enllaçAplicaEsquemaEncara no hi ha capçaleresFont MarkdownCosComença a escriure…Coincidència anteriorPròxima coincidènciaSubstitueix ambSubstitueixSubstitueix totTancar la cercaSortir del mode de focusEditorCodi fontEl contingut ha canviat. Voleu veure el previu?El text o les imatges han canviat. Voleu veure el previu abans d'exportar?Trieu un fitxer .pdf diferentPDF exportatExporta com a PDFPàgina del PDFPàgina anteriorPàgina següentDesa el PDF…Preparant el PDF…El PDF suporta fitxers PNG, JPEG i GIF dins de la carpeta del document.Imatge no llegible o més gran de 16 MBImatge no vàlida o més de 40 megapíxelsSubstituir HTML brut per Markdown abans d'imprimir.No s'ha pogut incrustar la imatgeEnllaç no vàlidCap títol trobatAquest enllaç no es pot incloure en un PDFL'exportació de PDF requereix Chrome o Chromium local. Configureu JIMO_CHROME al seu executable si cal.Chrome no ha pogut imprimirPDF incomplet. Comproveu Chrome i el directori temporal.Trieu un fitxer de text UTF-8El fitxer ha canviat al disc. Desar una còpia per guardar ambdós versions.Número de pàgina no vàlidEl previu del PDF no està disponibleObert en mode font per preservar el format no suportat.Títol sense nomImatgeFragmentsAfegeix un fragmentExtraure seccióCopiar seccióCopiar codiTrieu text o posiu el cursor en un paràgraf, fila de taula o bloc de codi.Trieu primer el text o una fila única de dades.CopiatJa a les excerptsIncloure títolsRevisar MarkdownCopiaMoure cap amuntMoure cap avallEliminarAnar a la fontAfegir una nota…Mantener instantàniaUtilitzar la selecció actualLa font ha canviat. Comproveu aquest excerpt.Utilitzant excerpt guardatEl bocí original ja no està obert.Desaquestar els excisos abans de tancar?Revisa els fragmentsEls excisos són temporals. Tancar aquesta finestra els netejarà.Fragments.mdExcisos desatsComprovar les destinacions dels enllaços i imatges abans de compartir.Obrir des de la TaquillaAnular enrereRecarregat des del discEl fitxer ha canviat al discCompararAl discBocadís actualCarregar la versió del discTancarLa font ha canviat de nou. Revisar abans de copiar.Escrint notesCaptar una idea i refinarla mentre llegiu. Seleccioni un text i provi **negreta**, *cursiva* o `codi en línia`.Començar amb una líniaEscribi `#` i un espai al principi d'una línia per a un títol. Utilitzi l'esquema per saltar a una secció.En una fila de taula, premi ⌘⇧E per extreure la fila amb els seus capçaleres de columna.Provar-loLlegir el bocadísExtraure un paràgraf útilVista prèvia del PDFDreceresAccióJimo · editor de MarkdownExecuti sense arguments per obrir l'editor. Utilitzi - per a stdin amb open, export, outline o stats.Open reutilitza la finestra actual. --source, --focus, --line (des de 1), --wait o stdin obren una finestra separada i esperen.new obre un document buit o crea un fitxer a la ruta indicada. --stdin llegeix el text inicial. append afegeix stdin sense una línia extra.export per defecte és a stdout. --force substitueix la sortida existent. Utilitzi --pdf o una ruta .pdf per PDF mitjançant Chrome o Chromium local.Feu servir jimo open -- FILE per als noms de fitxer que comencen amb un guionet o coincideixen amb una ordre.Executi jimo --help per a l'ús.Especificar una ruta de fitxerEspecificar una ruta de sortidaLa línia ha de ser superior a zeroNomés es pot sobrescriure fitxers regularsNo es pot sobrescriure el fitxer d'entradaAjustar l'ampladaAjustar la pàginaVersió anteriorExtraure aquesta fila",
+	[]uint16{
+		4, 6, 23, 7, 11, 16, 12, 32, 81, 45, 4, 8, 10, 7, 34, 41,
+		13, 20, 6, 13, 5, 6, 19, 24, 28, 16, 15, 19, 49, 6, 38, 15,
+		20, 15, 20, 15, 21, 3, 7, 5, 12, 12, 7, 7, 8, 14, 15, 16,
+		15, 17, 4, 12, 14, 18, 11, 20, 27, 12, 15, 13, 17, 15, 6, 7,
+		27, 13, 3, 22, 22, 22, 15, 11, 15, 15, 24, 6, 9, 47, 74, 29,
+		12, 17, 15, 16, 16, 14, 19, 71, 39, 42, 51, 33, 17, 17, 43, 104,
+		27, 56, 29, 76, 28, 37, 55, 16, 6, 9, 19, 16, 14, 11, 75, 48,
+		6, 17, 16, 16, 5, 15, 15, 8, 14, 18, 21, 29, 45, 26, 36, 40,
+		20, 66, 12, 14, 71, 24, 13, 23, 28, 8, 7, 15, 28, 6, 51, 13,
+		112, 24, 109, 93, 9, 18, 27, 21, 8, 6, 26, 101, 127, 140, 149, 109,
+		32, 30, 31, 35, 43, 42, 17, 18, 16, 21,
+	})
+
+// textsCs are the messages without arguments in cs.
+var textsCs = i18n.NewTexts("JimoJazykJazyk systémuČeštinaNeuloženoPisání poznámek.mdBez názvuAkce nedokončenaZadejte webovou adresu, odkaz na nadpis nebo relativní cestu k Markdown souboru.Neuložené změny budou ztraceny.UložitNeukládatZrušitUloženoVyberte jiný název nebo použít Uložit.Není možné přepsat aktuální dokumentHTML exportovánoOsnova dokumentuSouborUložit jako…PapírOkrajeČísla stránekPorovnat se souborem…Porovnat se schránkouPřijmout změnuNedávné souboryObnovit kopiiZkopírovat obrázek do složky dokumentu?VyřešenoPosouvání psacího strojeRežim čteníExportovat PDF…Exportovat HTML…Zkopírovat jako MarkdownMarkdown zkopírovánRežim fokusuNovýOtevřít…HledatNadpis 1Nadpis 2TučnéKurzivníZakřížkovanéInline kódUpravit odkazSeznam s odrážkamiSeznam s číslovánímÚložiště úkolůCítitKódový blokVložit tabulkuVložit obrázek…Upravit tabulkuVložit řádek nížeVložit sloupec dopravaSmazat řádekSmazat sloupecSmazat tabulkuAdresa odkazuOdstranit odkazPoužítOsnovaZatím žádné nadpisyZdroj MarkdownTěloZačněte psát…Předchozí shodaDalší shodaNahradit zaNahraditNahradit všeZavřít vyhledáváníUkončit režim fokusuEditorZdrojZměněn obsah. Znovu zobrazit náhled.Změněn text nebo obrázek. Znovu zobrazit náhled před exportem.Vyberte jiný soubor .pdfPDF exportovánExportovat PDFStrana PDFPředchozí stranaDalší stranaUložit PDF…Příprava PDF…PDF podporuje soubory PNG, JPEG a GIF uvnitř složky dokumentu.Nečitelný obrázek nebo větší než 16 MBNeplatný obrázek nebo více než 40 megapixelůNahraďte hrubý HTML Markdown před tiskem.Nepodařilo se vložit obrázekNeplatná odkazová vazbaNalezena nadpis nebylTento odkaz se nemůže zahrnout do PDFExport PDF vyžaduje lokální Chrome nebo Chromium. Nastavte proměnnou JIMO_CHROME na její spustitelný soubor, pokud je to nutné.Chrome se nedaří tisknoutNeúplný PDF. Zkontrolujte Chrome a dočasnou složku.Vyberte textový soubor UTF-8Soubor se změnil na disku. Uložte kopii pro zachování obou verzí.Neplatné číslo stránkyNahled PDF není k dispoziciOtevřeno v režimu zdroje pro zachování nepodporovaného formátování.Nedatovaný nadpisObrázekÚryvkyPřidat úryvekExtrakce sekceKopírovat sekciKopírovat kódVyberte text nebo umístěte kurzor v odstavci, řádku tabulky nebo bloku kódu.Nejprve vyberte text nebo jediný řádek dat.ZkopírovánoUž v excerptechZahrnout nadpisyZkontrolovat MarkdownKopírovatPosunout nahoruPosunout dolůOdstranitPřejít ke zdrojiPřidat poznámku…Udržet snímekPoužít aktuální výběrZdroj se změnil. Zkontrolujte tento excerpt.Používá uložený excerptPůvodní návrh již není otevřenýUložit úryvky před zavřením?Zkontrolovat úryvkyÚryvky jsou dočasný. Zavřením tohoto okna se vymažou.Úryvky.mdÚryvky uloženyZkontrolujte cíle odkazů a obrázků před sdílením.Otevřít z výřezuJít zpětNačteno z diskuSoubor změněn na diskuSrovnatNa diskuAktuální návrhNačíst verzi z diskuZavřítZdroj se změnil znovu. Zkontrolujte před kopírováním.Pisání poznámekChyťte myšlenku a vylepšujte ji při čtení. Vyberte text a zkuste **tučné**, *kurzivní* nebo `inline code`.Začněte s řádkemDo řádku napište `#` a mezera pro nadpis. Použijte vyhledávací index pro skok do sekce.V řádku tabulky stiskněte ⌘⇧E k extrakci řádku včetně nadpisů sloupců.Zkuste toProjďte si návrhExtrahujte užitečný odstavceNáhled PDFZkratkyAkceJimo · Editor MarkdownSpusťte bez argumentů pro otevření editoru. Použijte - pro stdin s příkazy open, export, outline nebo stats.open znovu použije aktuální okno. Volby --source, --focus, --line (od 1), --wait nebo stdin otevřou samostatné okno a příkaz počká.new otevře prázdný dokument nebo vytvoří soubor v zadané cestě. --stdin načte úvodní text. append připojí stdin bez dalšího konce řádku.export standardně zapisuje na stdout. --force přepíše existující výstup. Pro PDF z místního prohlížeče Chrome nebo Chromium použijte --pdf nebo cestu s příponou .pdf.Použijte jimo open -- FILE pro soubory začínající pomlčkou nebo odpovídající příkaz.Spusťte jimo --help pro použití.Uveďte cestu k souboruUveďte cestu k výstupuČára musí být větší než nulaMůže být přepsán pouze regulární souborNemůže být přepsán vstupní souborPřizpůsobit šířkuPřizpůsobit stránkuPředchozí verzeVyjmout kopii tohoto řádku",
+	[]uint16{
+		4, 5, 14, 9, 10, 21, 10, 17, 81, 34, 7, 10, 7, 8, 43, 42,
+		17, 16, 6, 15, 6, 6, 16, 23, 22, 16, 17, 13, 42, 10, 27, 14,
+		17, 18, 25, 21, 13, 5, 12, 6, 8, 8, 7, 9, 16, 11, 13, 20,
+		23, 20, 6, 13, 15, 19, 15, 22, 23, 14, 14, 14, 13, 15, 8, 6,
+		23, 14, 5, 18, 17, 13, 11, 8, 13, 23, 22, 6, 5, 39, 67, 25,
+		15, 14, 10, 18, 14, 14, 17, 64, 45, 49, 44, 31, 25, 21, 39, 134,
+		27, 55, 29, 70, 26, 28, 75, 18, 8, 7, 15, 14, 16, 15, 81, 46,
+		13, 16, 16, 21, 10, 15, 14, 9, 18, 20, 15, 27, 45, 28, 38, 33,
+		20, 59, 10, 16, 56, 20, 10, 16, 24, 7, 8, 17, 22, 8, 58, 18,
+		115, 20, 93, 83, 9, 18, 31, 11, 7, 4, 23, 115, 140, 152, 181, 95,
+		35, 23, 24, 36, 46, 39, 22, 22, 17, 28,
+	})
+
+// textsDa are the messages without arguments in da.
+var textsDa = i18n.NewTexts("JimoSprogSystemstandardDanskIkke gemtSkriv noter.mdUtitletKunne ikke udføre handlingIndtast en webadresse, en overskriftslink eller en relativ Markdown-sti.Ændringer, du ikke har gemt, går tabt.GemGem ikkeAnnullerGemtVælg en anden navn eller brug Gem.Kan ikke overskrive det nuværende dokumentHTML eksporteretDokumentoversigtFilGem som…PapirMargenerSidetalSammenlign med fil…Sammenlign med udklipsholderAcceptér ændringSeneste filerGendan en kopiKopiér billedet til dokumentmappen?LøstSkrivemaskinerulningLæsevisningEksportér PDF…Eksporter som HTML…Kopier som MarkdownMarkdown kopieretFokusmodusNyÅbn…FindOverskrift 1Overskrift 2Fed skriftKursivGennemstregetIndlejret kodeRediger linkPunktlisteNummereret listeOpgavelisteCitatKodeblokIndsæt tabelIndsæt billede…Rediger tabelIndsæt række underIndsæt kolonne til højreSlet rækkeSlet kolonneSlet tabelLinkadresseFjern linkAnvendOversigtIngen overskrifter endnuMarkdown kildeKropStart at skrive…Forrige matchNæste matchErstat medErstatErstat alleLuk søgningAfslut fokuslægeRedaktørKildeIndhold ændret. Vis forside igen.Tekst eller billeder ændret. Vis forside igen før eksport.Vælg en anden .pdf filPDF eksporteretEksportér PDFPDF-sideForrige sideNæste sideGem PDF…Forbereder PDF…PDF understøtter PNG, JPEG og GIF-filer inde i dokumentmappen.Ulæsbart billede eller større end 16 MBUgyldigt billede eller mere end 40 megapikselErstat rå HTML med Markdown før udskrivning.Kunne ikke indlejre billedeUgyldig linkOverskrift ikke fundetDenne link kan ikke inkluderes i en PDFPDF eksport kræver lokal Chrome eller Chromium. Indstil JIMO_CHROME til dets eksekverbar, hvis nødvendigt.Chrome kunne ikke udskriveUfuldstændig PDF. Tjek Chrome og den midlertidige mappe.Vælg en UTF-8 tekstfilFil ændret på disk. Gem en kop for at bevare begge versioner.Ugyldig side nummerPDF forside ikke tilgængeligÅbnet i kilde-læge for at bevare uunderstøttet formatering.Utitler overskriftBilledeUddragTilføj uddragEkstraher afsnitKopier afsnitKopier kodeVælg tekst eller placer markøren i et afsnit, tabelrække eller kodeblok.Vælg tekst eller en enkelt data-række først.KopieretBere i ekstrakterInkluder overskrifterGennemgå MarkdownKopierFlyt opFlyt nedFjernGå til kildeTilføj en note…Behold snapshotBrug nuværende udvælgelseKilde ændret. Tjek denne ekstrakt.Bruger gemt ekstraktDen oprindelige udkast er ikke længere åbnet.Gem eksakter før lukning?Gennemse uddragEksakter er midlertidige. Lukning af dette vindue rydder dem.Uddrag.mdEksakter gemtTjek link- og billedmål før deling.Åbn fra UdklipGå tilbageGenindlæst fra diskFil ændret på diskSammenlignPå diskNuværende udkastIndlæs disk-versionLukKilde ændret igen. Gennemfør før kopiering.Skriv noterFang en idé og forfin den, mens du læser. Vælg tekst og prøv **fed**, *kursiv* eller `inline code`.Start med en linjeTast `#` og et rum ved linjens start for overskrift. Brug oversigten for at springe til en sektion.I en tabelrad, tryk ⌘⇧E for at ekstrahere raden med sine kolonneoverskrifter.Prøv detGå igennem udkastetEkstraher en nyttig afsnitForhåndsvis PDFGenvejeHandlingJimo · Markdown-redaktørKør uden argumenter for at åbne redaktøren. Brug - for stdin med open, export, outline eller stats.Open genbruger det nuværende vindue. --source, --focus, --line (fra 1), --wait eller stdin åbner et separat vindue og vent.new åbner et tomt dokument eller opretter en fil på det angivne sti. --stdin læser initial tekst. append tilføjer stdin uden ekstra linjeskift.export standardiserer til stdout. --force erstatter eksisterende output. Brug --pdf eller en .pdf sti for PDF via lokal Chrome eller Chromium.Brug jimo open -- FILE for filnavne der starter med et bindestreg eller matcher en kommando.Kør jimo --help for brug.Angiv en filstiAngiv en outputstiLinje skal være større end nulKan kun overskrive regulære filerKan ikke overskrive inputfilPas breddePas sideTidligere versionUdtræk denne række",
+	[]uint16{
+		4, 5, 14, 5, 9, 14, 7, 27, 72, 40, 3, 8, 8, 4, 35, 43,
+		16, 16, 3, 10, 5, 8, 7, 21, 28, 18, 13, 14, 36, 5, 20, 12,
+		17, 21, 19, 17, 10, 2, 7, 4, 12, 12, 10, 6, 13, 14, 12, 10,
+		16, 11, 5, 8, 13, 18, 13, 20, 26, 11, 12, 10, 11, 10, 6, 8,
+		24, 14, 4, 18, 13, 12, 10, 6, 11, 12, 17, 9, 5, 34, 60, 23,
+		15, 14, 8, 12, 11, 10, 17, 63, 41, 45, 46, 27, 12, 22, 39, 108,
+		26, 57, 23, 63, 19, 29, 62, 18, 7, 6, 14, 16, 13, 11, 75, 47,
+		8, 17, 21, 18, 6, 7, 8, 5, 13, 18, 15, 27, 35, 20, 47, 26,
+		15, 61, 9, 13, 37, 15, 11, 20, 20, 10, 8, 17, 20, 3, 46, 11,
+		103, 18, 99, 81, 9, 20, 26, 16, 7, 8, 26, 102, 125, 147, 142, 92,
+		26, 15, 18, 32, 34, 28, 10, 8, 17, 20,
+	})
+
+// textsDe are the messages without arguments in de.
+var textsDe = i18n.NewTexts("JimoSpracheSystemspracheDeutschUngespeichertSchreibnotizen.mdOhne TitelAktion fehlgeschlagenEine Webadresse, einen Link zu einer Überschrift oder einen relativen Markdown-Pfad eingeben.Ungesicherte Änderungen gehen verloren.SichernNicht sichernAbbrechenGesichertAnderen Namen wählen oder „Sichern“ verwenden.Das aktuelle Dokument kann nicht überschrieben werdenHTML exportiertDokumentgliederungAblageSichern unter…PapierRänderSeitenzahlenMit Datei vergleichen…Mit Zwischenablage vergleichenÄnderung übernehmenZuletzt geöffnetKopie wiederherstellenBild in den Dokumentordner kopieren?ErledigtSchreibmaschinenmodusLeseansichtAls PDF exportieren…Als HTML exportieren…Als Markdown kopierenMarkdown kopiertFokusmodusNeuÖffnen…SuchenÜberschrift 1Überschrift 2FettKursivDurchgestrichenInline-CodeLink bearbeitenAufzählungNummerierte ListeAufgabenlisteZitatCodeblockTabelle einfügenBild einfügen…Tabelle bearbeitenZeile darunter einfügenSpalte rechts einfügenZeile löschenSpalte löschenTabelle löschenLinkadresseLink entfernenAnwendenGliederungNoch keine ÜberschriftenMarkdown-QuelltextTextMit dem Schreiben beginnen…Vorheriger TrefferNächster TrefferErsetzen durchErsetzenAlle ersetzenSuche schließenFokusmodus beendenEditorQuelltextInhalt geändert. Vorschau erneut öffnen.Text oder Bilder geändert. Vor dem Export die Vorschau erneut öffnen.Andere PDF-Datei wählenPDF exportiertAls PDF exportierenPDF-SeiteVorherige SeiteNächste SeitePDF sichern…PDF wird erstellt…PDF unterstützt PNG-, JPEG- und GIF-Bilder im Dokumentordner.Bild nicht lesbar oder größer als 16 MBBild ungültig oder größer als 40 MegapixelVor dem Drucken HTML durch Markdown ersetzen.Bild konnte nicht eingebettet werdenUngültiger LinkÜberschrift nicht gefundenDieser Link kann nicht ins PDF übernommen werdenFür den PDF-Export muss Chrome oder Chromium installiert sein. Bei Bedarf den Programmpfad in JIMO_CHROME angeben.Drucken mit Chrome fehlgeschlagenPDF unvollständig. Chrome und temporären Ordner prüfen.Eine UTF-8-Textdatei wählenDie Datei wurde auf dem Datenträger geändert. Eine Kopie sichern, um beide Versionen zu behalten.Ungültige SeitennummerPDF-Vorschau nicht verfügbarIm Quelltextmodus geöffnet, um nicht unterstützte Formatierung zu erhalten.Unbenannte ÜberschriftBildAuszügeAuszug hinzufügenAbschnitt übernehmenAbschnitt kopierenCode kopierenText auswählen oder den Cursor in einen Absatz, eine Tabellenzeile oder einen Codeblock setzen.Zuerst Text oder eine einzelne Datenzeile auswählen.KopiertAuszug bereits vorhandenÜberschriften übernehmenMarkdown prüfenKopierenNach obenNach untenEntfernenZum OriginalNotiz hinzufügen…Auszug beibehaltenAktuelle Auswahl verwendenOriginal geändert. Auszug prüfen.Ursprünglicher Auszug beibehaltenDer ursprüngliche Entwurf ist geschlossen.Auszüge vor dem Schließen sichern?Auszüge prüfenAuszüge sind temporär. Beim Schließen dieses Fensters werden sie gelöscht.Auszüge.mdAuszüge gesichertVor dem Teilen Linkziele und Bilder prüfen.Aus Zwischenablage öffnenZurückVom Datenträger neu geladenDatei auf dem Datenträger geändertVergleichenAuf DatenträgerAktueller EntwurfVersion vom Datenträger ladenSchließenOriginal erneut geändert. Vor dem Kopieren prüfen.SchreibnotizenHalte eine Idee fest und verfeinere sie beim Lesen. Markiere Text und probiere **Fettdruck**, *Kursivschrift* oder `Inline-Code` aus.Mit einer Zeile anfangenGib am Zeilenanfang `#` und ein Leerzeichen für eine Überschrift ein. Über die Gliederung kannst du zu einem Abschnitt springen.Setze den Cursor in eine Tabellenzeile und drücke ⌘⇧E, um sie mit der Kopfzeile zu übernehmen.AusprobierenEntwurf durchlesenEinen hilfreichen Absatz übernehmenPDF-Vorschau öffnenKurzbefehleAktionJimo · Markdown-EditorOhne Argumente öffnet sich der Editor. Mit - lesen open, export, outline und stats von stdin.open nutzt das aktuelle Fenster. Mit --source, --focus, --line (ab 1), --wait oder stdin öffnet es ein eigenes Fenster und wartet.new öffnet ein leeres Dokument oder erstellt eine Datei am angegebenen Pfad. --stdin liest den Anfangstext. append hängt stdin ohne zusätzlichen Zeilenumbruch an.export schreibt standardmäßig nach stdout. --force überschreibt die vorhandene Ausgabe. Mit --pdf oder einem .pdf-Pfad erstellt Chrome oder Chromium lokal eine PDF-Datei.Verwende jimo open -- FILE für Dateinamen, die mit einem Bindestrich beginnen oder einem Befehl entsprechen.Mit jimo --help erhältst du Hilfe.Dateipfad angebenAusgabepfad angebenDie Zeilennummer muss größer als null seinNur reguläre Dateien können überschrieben werdenDie Eingabedatei kann nicht überschrieben werdenAn Breite anpassenAn Seite anpassenVorherige VersionZeile übernehmen",
+	[]uint16{
+		4, 7, 13, 7, 13, 17, 10, 21, 94, 40, 7, 13, 9, 9, 51, 54,
+		15, 18, 6, 16, 6, 7, 12, 24, 30, 21, 17, 22, 36, 8, 21, 11,
+		22, 23, 21, 16, 10, 3, 10, 6, 14, 14, 4, 6, 15, 11, 15, 11,
+		17, 13, 5, 9, 17, 17, 18, 24, 23, 14, 15, 16, 11, 14, 8, 10,
+		25, 18, 4, 29, 18, 17, 14, 8, 13, 16, 18, 6, 9, 42, 71, 24,
+		14, 19, 9, 15, 14, 14, 20, 62, 41, 45, 45, 36, 16, 27, 49, 115,
+		33, 58, 28, 99, 23, 29, 77, 23, 4, 8, 18, 21, 18, 13, 96, 53,
+		7, 24, 26, 16, 8, 9, 10, 9, 12, 20, 18, 26, 35, 34, 43, 36,
+		16, 78, 11, 18, 44, 26, 7, 28, 36, 11, 16, 17, 30, 10, 52, 14,
+		133, 24, 131, 100, 12, 18, 36, 20, 11, 6, 23, 94, 131, 165, 173, 109,
+		35, 17, 19, 44, 51, 49, 18, 17, 17, 17,
+	})
+
+// textsEl are the messages without arguments in el.
+var textsEl = i18n.NewTexts("JimoΓλώσσαΓλώσσα συστήματοςΕλληνικάΜη αποθηκευμένοΓραφή σημειώσεων.mdΧωρίς τίτλοΔεν ολοκληρώθηκε η ενέργειαΕισάγετε μια διεύθυνση ιστού, ένα σύνδεσμο τίτλου ή μια σχετική οδό Markdown.Οι μη αποθηκευμένες αλλαγές θα χαθούν.ΑποθήκευσηΝα μη γίνει αποθήκευσηΑκύρωσηΑποθηκευμένοΕπιλέξτε άλλο όνομα ή χρησιμοποιήστε Αποθήκευση.Δεν είναι δυνατόν να καλυφθεί το τρέχον έγγραφοΕξαγωγή HTMLΔιάρθρωση εγγράφουΑρχείοΑποθήκευση ως…ΧαρτίΠεριθώριαΑριθμοί σελίδωνΣύγκριση με αρχείο…Σύγκριση με πρόχειροΑποδοχή αλλαγήςΠρόσφατα αρχείαΕπαναφορά αντιγράφουΑντιγραφή εικόνας στον φάκελο του εγγράφου;ΕπιλύθηκεΚύλιση γραφομηχανήςΠροβολή ανάγνωσηςΕξαγωγή PDF…Εξαγωγή HTML…Αντιγραφή ως MarkdownMarkdown αντιγράφηκεΛειτουργία εστίασηςΝέοΆνοιγμα…ΑναζήτησηΤίτλος 1Τίτλος 2ΠολύςΚλίσηΣτοίχισμαΕπιγραφή κώδικαΕπεξεργασία σύνδεσμουΑριθμημένη λίσταΑριθμημένη λίσταΛίστα εργασίαςΕπαίτησηΚώδικας μπλοκΕισαγωγή πίνακαΕισαγωγή εικόνας…Επεξεργασία πίνακαΕισαγωγή γραμμής κάτωΕισαγωγή στήλης δεξιάΔιαγραφή γραμμήςΔιαγραφή στήληςΔιαγραφή πίνακαΔιεύθυνση σύνδεσμουΑφαίρεση σύνδεσμουΕφαρμογήΔιάρθρωσηΔεν υπάρχουν τίτλοι ακόμηΠηγή MarkdownΣώμαΞεκινήστε τη συγγραφή…Προηγούμενο σύμπερασμαΕπόμενο σύμπερασμαΑντικατάσταση μεΑντικατάστασηΑντικατάσταση όλωνΚλείσιμο αναζήτησηςΈξοδος από τον τρόπο εστίασηςΕκδόραςΠηγήΑλλάξετε το περιεχόμενο. Επανεκτελέστε την προβολή.Αλλάστηκαν κείμενο ή εικόνες. Επανεκτελέστε την προβολή πριν την εξαγωγή.Επιλέξτε ένα διαφορετικό αρχείο .pdfΤο PDF εξήχθηΕξαγωγή PDFΣελίδα PDFΠροηγούμενη σελίδαΕπόμενη σελίδαΑποθήκευση PDF…Ετοιμάζεται PDF…Το PDF υποστηρίζει αρχεία PNG, JPEG και GIF μέσα στο φάκελο του εγγράφου.Αδιάβαστη εικόνα ή μεγαλύτερη από 16 MBΑκυρώμενη εικόνα ή περισσότερα από 40 μεγέθεις εικονοπλάκεςΑντικαταστήστε το άγριο HTML με Markdown πριν την εκτύπωση.Δεν ήταν δυνατόν να ενσωματωθεί η εικόναΑκυρώμενος σύνδεσμοςΤίτλος δεν βρέθηκεΟ σύνδεσμος αυτός δεν μπορεί να συμπεριληφθεί σε ένα PDFΗ εξαγωγή PDF απαιτεί τοπικό Chrome ή Chromium. Ρυθμίστε το JIMO_CHROME στο εκτελέσιμο του αν χρειάζεται.Το Chrome δεν μπορεί να εκτυπώσειΑτελής PDF. Ελέγξτε το Chrome και τον προσωρινό φάκελο.Επιλέξτε ένα αρχείο κειμένου UTF-8Το αρχείο άλλαξε στο δίσκο. Αποθηκεύστε ένα αντίγραφο για να διατηρηθούν και οι δύο εκδόσεις.Ακυρώμενος αριθμός σελίδαςΔιαθέσιμη προβολή PDFΆνοιξε στον τρόπο πηγής για να διατηρηθεί το μη υποστηριζόμενο μορφοποίηση.Άγνωστος τίτλοςΕικόναΑποσπάσματαΠροσθήκη αποσπάσματοςΕξαγωγή τμήματοςΑντιγραφή τμήματοςΑντιγραφή κώδικαΕπιλέξτε κείμενο ή τοποθετήστε τον δείκτη σε ένα παράγραφο, γραμμή πίνακα ή μπλοκ κώδικα.Επιλέξτε πρώτα κείμενο ή μια ενδιάμεση γραμμή δεδομένων.ΑντιγράφηκεΕίναι ήδη στις εκφράσειςΣυμπεριλάβετε τίτλουςΑναθεώρηση MarkdownΑντιγραφήΚίνηση προς τα πάνωΚίνηση προς τα κάτωΑφαίρεσηΜετάβαση στην πηγήΠροσθήκη σημείωσης…Διατήρηση στιγμιότυπουΧρήση της τρέχουσας επιλογήςΗ πηγή άλλαξε. Ελέγξτε αυτή την εκφράση.Χρήση αποθηκευμένης εκφράσεωςΗ πρωτοτύπος σκεύασμα δεν ανοίγει πλέον.Αποθήκευση αποσπασμάτων πριν το κλείσιμο;Έλεγχος αποσπασμάτωνΤα αποσπάσματα είναι προσωρινά. Το κλείσιμο αυτού του παράθυρου τα διαγράφει.Αποσπάσματα.mdΑποσπάσματα αποθηκευμέναΕλέγξτε τους προορισμούς συνδέσμων και εικόνων πριν το μοιρασμό.Άνοιγμα από το Πίνακα ΕλέγχουΠροηγούμενοΕπαναφόρτωση από δίσκοΑρχείο αλλάχθηκε στον δίσκοΣύγκρισηΣτον δίσκοΤρέχουσα εκδοχήΦόρτωση εκδοχής δίσκουΚλείσιμοΗ πηγή άλλαξε ξανά. Επανάληψη πριν το αντιγραφή.Γραφή σημειώσεωνΑπορρίψτε μια ιδέα και την αναβαθμίστε καθώς διαβάζετε. Επιλέξτε κάποιο κείμενο και δοκιμάστε **παχύγραμμο**, *κλίμακα* ή `inline code`.Έναρξη με γραμμήΓράψτε `#` και ένα διάστημα στην αρχή μιας γραμμής για ένα τίτλο. Χρησιμοποιήστε το περίγραμμα για να περάσετε σε μια ενότητα.Σε μια γραμμή πίνακα, πατήστε ⌘⇧E για να αποσπάσετε τη γραμμή με τους τίτλους στήλης.Δοκιμάστε τοΔιαβάστε την εκδοχήΑποσπάστε ένα χρήσιμο παράγραφοΠροεπισκόπηση του PDFΣτοίχισμαΔράσηJimo · επεξεργαστής MarkdownΕκτέλεση χωρίς αργό για το άνοιγμα του επεξεργαστή. Χρησιμοποιήστε - για stdin με open, export, outline ή stats.Το Open επαναχρησιμοποιεί το τρέχον παράθυρο. --source, --focus, --line (από 1), --wait ή stdin ανοίγει ένα ξεχωριστό παράθυρο και περιμένει.new ανοίγει ένα κενό έγγραφο ή δημιουργεί ένα αρχείο στην δοσμένη διαδρομή. --stdin διαβάζει αρχικό κείμενο. append προσθέτει stdin χωρίς επιπλέον διάστημα.export προεπιλέγεται στο stdout. --force αντικαθιστά την υπάρχουσα έξοδο. Χρησιμοποιήστε --pdf ή μια διαδρομή .pdf για PDF μέσω τοπικής Chrome ή Chromium.Χρησιμοποιήστε jimo open -- FILE για ονόματα αρχείων που ξεκινούν με ένα δάσος ή που ταιριάζουν με ένα εντολή.Εκτέλεση jimo --help για χρήση.Ορίστε μια διαδρομή αρχείουΟρίστε μια διαδρομή εξόδουΗ γραμμή πρέπει να είναι μεγαλύτερη από το μηδένΜπορεί να αντικαταστήσει μόνο κανονικά αρχείαΔεν μπορεί να αντικαταστήσει το αρχείο εισόδουΣυμμόρφωση πλάτουςΣυμμόρφωση σελίδαςΠροηγούμενη έκδοσηΕξαγωγή αυτής της γραμμής",
+	[]uint16{
+		4, 12, 33, 16, 29, 34, 21, 51, 133, 70, 20, 41, 14, 24, 90, 87,
+		19, 35, 12, 28, 10, 18, 29, 37, 38, 29, 29, 39, 81, 18, 37, 33,
+		21, 22, 32, 31, 37, 6, 17, 18, 14, 14, 10, 10, 18, 29, 41, 31,
+		31, 27, 16, 25, 29, 34, 35, 40, 40, 31, 29, 29, 37, 35, 16, 18,
+		47, 17, 8, 43, 43, 35, 31, 26, 35, 37, 54, 14, 8, 95, 135, 64,
+		21, 18, 16, 35, 27, 27, 29, 119, 68, 109, 97, 74, 39, 34, 100, 165,
+		55, 91, 59, 170, 50, 37, 139, 29, 12, 22, 41, 31, 35, 31, 163, 104,
+		22, 45, 41, 29, 18, 35, 35, 16, 34, 38, 43, 53, 72, 56, 74, 77,
+		39, 142, 25, 47, 119, 54, 22, 42, 51, 16, 19, 29, 42, 16, 87, 31,
+		234, 30, 227, 155, 23, 36, 59, 37, 18, 10, 41, 175, 219, 267, 239, 187,
+		47, 51, 49, 88, 85, 86, 35, 35, 35, 47,
+	})
+
+// textsEs are the messages without arguments in es.
+var textsEs = i18n.NewTexts("JimoIdiomaIdioma del sistemaEspañolSin guardarNotas de escritura.mdSin títuloNo se pudo completar la acciónIntroduce una URL, un enlace a un título o una ruta relativa a un archivo Markdown.Se perderán los cambios sin guardar.GuardarNo guardarCancelarGuardadoElige otro nombre o usa Guardar.No se puede sobrescribir el documento actualHTML exportadoEsquema del documentoArchivoGuardar como…PapelMárgenesNúmeros de páginaComparar con un archivo…Comparar con el portapapelesAceptar cambioArchivos recientesRecuperar una copia¿Copiar la imagen a la carpeta del documento?ResueltoDesplazamiento de máquina de escribirModo de lecturaExportar a PDF…Exportar a HTML…Copiar como MarkdownMarkdown copiadoModo de concentraciónNuevoAbrir…BuscarTítulo 1Título 2NegritaCursivaTachadoCódigo en líneaEditar enlaceLista con viñetasLista numeradaLista de tareasCitaBloque de códigoInsertar tablaInsertar imagen…Editar tablaInsertar fila debajoInsertar columna a la derechaEliminar filaEliminar columnaEliminar tablaDirección del enlaceQuitar enlaceAplicarEsquemaAún no hay títulosCódigo fuente MarkdownTextoEmpieza a escribir…Coincidencia anteriorSiguiente coincidenciaReemplazar porReemplazarReemplazar todoCerrar búsquedaSalir del modo de concentraciónEditorFuenteEl contenido ha cambiado. Vuelve a abrir la vista previa.Han cambiado el texto o las imágenes. Revisa la vista previa antes de exportar.Elige otro archivo PDFPDF exportadoExportar a PDFPágina del PDFPágina anteriorPágina siguienteGuardar PDF…Preparando el PDF…El PDF admite imágenes PNG, JPEG y GIF de la carpeta del documento.No se puede leer la imagen o supera los 16 MBImagen no válida o de más de 40 megapíxelesSustituye el HTML sin procesar por Markdown antes de imprimir.No se pudo incrustar la imagenEnlace no válidoNo se encontró el títuloEste enlace no puede incluirse en el PDFPara exportar a PDF, instala Chrome o Chromium. Puedes indicar la ruta del ejecutable con JIMO_CHROME.Chrome no pudo imprimirPDF incompleto. Comprueba Chrome y la carpeta temporal.Elige un archivo de texto UTF-8El archivo ha cambiado en el disco. Guarda una copia para conservar ambas versiones.Número de página no válidoVista previa del PDF no disponibleSe abrió en modo fuente para conservar el formato no compatible.Título sin nombreImagenExtractosAñadir extractoExtraer secciónCopiar secciónCopiar códigoSelecciona texto o coloca el cursor en un párrafo, una fila de tabla o un bloque de código.Primero selecciona texto o una fila de datos.CopiadoEl extracto ya está en la listaIncluir títulosRevisar MarkdownCopiarSubirBajarQuitarIr al originalAñadir una nota…Conservar el extractoUsar la selección actualEl original ha cambiado. Revisa el extracto.Se conserva el extracto originalEl borrador original ya no está abierto.¿Guardar los extractos antes de cerrar?Revisar extractosLos extractos son temporales. Se perderán al cerrar la ventana.Extractos.mdExtractos guardadosComprueba los enlaces y las imágenes antes de compartir.Abrir desde el portapapelesVolverSe volvió a cargar desde el discoEl archivo ha cambiado en el discoCompararEn el discoBorrador actualCargar versión del discoCerrarEl original volvió a cambiar. Revísalo antes de copiar.Notas de escrituraAnota una idea y afínala al leer. Selecciona texto y prueba **negrita**, *cursiva* o `código en línea`.Empieza con una líneaEscribe `#` y un espacio al inicio de una línea para crear un título. Usa el esquema para ir a una sección.Sitúa el cursor en una fila de la tabla y pulsa ⌘⇧E para extraerla con su encabezado.PruébaloLeer el borradorExtraer un párrafo útilPrevisualizar el PDFAtajosAcciónJimo · Editor de MarkdownEjecuta sin argumentos para abrir el editor. Usa - para leer de stdin con open, export, outline o stats.open reutiliza la ventana actual. Con --source, --focus, --line (desde 1), --wait o stdin, abre otra ventana y espera.new abre un documento vacío o crea un archivo en la ruta indicada. --stdin lee el texto inicial. append añade stdin sin otro salto de línea.export usa stdout por defecto. --force reemplaza la salida existente. Usa --pdf o una ruta .pdf para generar un PDF con Chrome o Chromium local.Usa jimo open -- FILE para nombres que empiecen por un guion o coincidan con un comando.Ejecuta jimo --help para ver el uso.Indica la ruta de un archivoIndica una ruta de salidaEl número de línea debe ser mayor que ceroSolo se pueden sobrescribir archivos normalesNo se puede sobrescribir el archivo de entradaAjustar al anchoAjustar a la páginaVersión anteriorExtraer esta fila",
+	[]uint16{
+		4, 6, 18, 8, 11, 21, 11, 31, 84, 37, 7, 10, 8, 8, 32, 44,
+		14, 21, 7, 15, 5, 9, 19, 26, 28, 14, 18, 19, 46, 8, 38, 15,
+		17, 18, 20, 16, 22, 5, 8, 6, 9, 9, 7, 7, 7, 17, 13, 18,
+		14, 15, 4, 17, 14, 18, 12, 20, 29, 13, 16, 14, 21, 13, 7, 7,
+		20, 23, 5, 21, 21, 22, 14, 10, 15, 16, 32, 6, 6, 57, 80, 22,
+		13, 14, 15, 16, 17, 14, 20, 68, 45, 46, 62, 30, 17, 26, 40, 102,
+		23, 55, 31, 84, 29, 34, 65, 18, 6, 9, 16, 16, 15, 14, 93, 45,
+		7, 32, 16, 16, 6, 5, 5, 6, 14, 19, 21, 25, 44, 32, 41, 40,
+		17, 64, 12, 19, 57, 27, 6, 34, 34, 8, 11, 15, 25, 6, 57, 18,
+		106, 22, 110, 90, 9, 16, 25, 20, 6, 7, 26, 104, 118, 143, 144, 88,
+		36, 28, 25, 44, 45, 46, 16, 20, 17, 17,
+	})
+
+// textsEt are the messages without arguments in et.
+var textsEt = i18n.NewTexts("JimoKeelSüsteemi keelEestiSalvestamataKirjuta märkusi.mdPealkirjataToiming ei lõppenudSisestage veebiaadress, pealkirja link või suhteline Markdown teekond.Salvestamata muudatused lähevad kaotsi.SalvestaÄra salvestaLoobuSalvestatudVali teine nimi või kasuta Salvesta.Ei saa üle kirjutada olemasolevat dokumentiHTML eksportitudDokumendi liigendusFailSalvesta kui…PaberVeerisedLeheküljenumbridVõrdle failiga…Võrdle lõikelauagaRakenda muudatusHiljutised failidTaasta koopiaKas kopeerida pilt dokumendi kausta?LahendatudKirjutusmasina kerimineLugemisvaadeEkspordi PDF-ina…Ekspordi HTML…Kopeeri MarkdowninaMarkdown kopeeritudFookusrežiimUusAva…OtsiPealkiri 1Pealkiri 2RasvitusKursiivLõikumineSisendkoodRedigeeri linkTüvesiNumbersiÜlesande loendTsitaatKoodiblokkSisesta tabelSisesta pilt…Redigeeri tabelSisesta rida allpoolSisesta veeru paremaleKustuta ridaKustuta veergKustuta tabelLinki aadressEemalda linkRakendaLiigendusPealkirju veel ei oleMarkdown allikasKehaAlusta kirjutamist…Eelmine vastusJärgmine vastusAsenda järgmisegaAsendaAsenda kõikSulge otsingVälja sissefokuseerimisrežiimistRedaktorAllikasSisu muutus. Uuesti eelvaade.Tekst või pildid muutus. Eelvaade enne eksportimist.Vali teine .pdf failPDF eksportitudEkspordi PDF-inaPDF lehtEelmine lehtJärgmine lehtSalvesta PDF…PDF valmistub…PDF toetab PNG, JPEG ja GIF faile dokumendi kaustas.Loetamatu pilt või suurem kui 16 MBVigane pilt või rohk kui 40 megapikselitAsenda rohke HTML Markdown-ga enne trükkimist.Pilt ei saanud sissekandmaVigane linkPealkirja ei leitudSee link ei saa PDF-sse sisestudaPDF eksport kohaliku Chrome või Chromium-i eeldab. Kui vajalik, seadi JIMO_CHROME oma eksekutivaile.Chrome ei saanud trükkidaEbaõige PDF. Kontrolli Chrome ja ajutine kaust.Vali UTF-8 tekstifailFail muutus diskil. Salvesta koopia, et säilitada mõlemat versiooni.Vigane lehe numberPDF eelvaade saadaval ei oleAvatud allikarežiimis, et säilitada toetamata formaati.Tiitliteta pealkiriPiltVäljavõttedLisa väljavõteVabastada lõhkeKopeeri lõhkeKopeeri koodVali tekst või aseta kursor lõhkele, tabelireale või koodbloki.Vali kõigepealt tekst või üks andmerida.KopeeritudJuba vastuvõetud lõhkeHõlma pealkirjuUuesti MarkdownKopeeriLiiguta ülesLiiguta allaEemaldaMinge allikaleLisa märkus…Hoida hetkepiltKasuta praegust valikutAllikas muutus. Kontrolli seda lõhke.Kasutatakse salvestatud lõhkeAlgversioon ei ole enam avatud.Salvesta lõikesid sulgemisel?Vaata väljavõtteidLõikesid on ajutised. Akna sulgemisel need kustutatakse.Väljavõtted.mdLõikesid salvestatudKontrolli linkide ja pildide sihtkohti jagamise eel.Ava klõpsuistMine tagasiLaaditud diskistFail muutus diskilVõrrelgeDiskilVajalik luueskissLaadi diskivariantSulgeAllikas muutus uuesti. Vaata ülevaate enne kopeerimist.Kirjuta märkusiKinnusta ideid ja täienda neid lugedes. Vali mõni tekst ja proovi **rasvaga**, *kõrgendatud* või `siserahvaste kood`.Alusta joonestSisesta `#` ja ruumaja joone alguses pealkirja jaoks. Kasuta raamikat, et püsti pealkirja.Tabeli ridade, vajuta ⌘⇧E, et eraldada rida koos veergpealkirjadega.Proovi sedaLuge läbi luueskissEralda kasulik lõigeEelvaade PDF-leLühikesed teedToimingJimo · Markdown editorRedaktori avamiseks käivita programm ilma argumentideta. Käskudega open, export, outline ja stats kasuta stdin lugemiseks märki -.Open kasutab praegulist akent. --source, --focus, --line (1-st), --wait või stdin avavad eraldi akend ja ootavad.new avab tühja dokumendi või loob faili antud teel. --stdin loeb algteksti. append lisab stdin ilma lisarida.export kirjutab vaikimisi väljundisse stdout. --force kirjutab olemasoleva faili üle. PDF-i loomiseks kohaliku Chrome’i või Chromiumiga kasuta --pdf või .pdf-lõpuga failiteed.Kasuta jimo open -- FILE failinimele, mis algab tühisega või vastab käskle.Jooksuta jimo --help kasutusjuhendile.Määra failiteeMäära väljunditeeJoone peab olema suurem kui nullVõib ülekirjutada ainult tavalisi failideEi saa ülekirjutada sisendfailiSobita laiustSobita lehekülgeEelmine versioonVastaen seda rida",
+	[]uint16{
+		4, 4, 14, 5, 12, 19, 11, 20, 71, 40, 8, 13, 5, 11, 37, 44,
+		16, 19, 4, 15, 5, 8, 17, 18, 20, 16, 17, 13, 36, 10, 23, 12,
+		19, 16, 19, 19, 13, 3, 6, 4, 10, 10, 8, 7, 10, 10, 14, 7,
+		8, 15, 7, 10, 13, 15, 15, 20, 22, 12, 13, 13, 13, 12, 7, 9,
+		21, 16, 4, 21, 14, 16, 18, 6, 12, 12, 34, 8, 7, 29, 53, 20,
+		15, 16, 8, 12, 14, 15, 16, 52, 36, 41, 47, 26, 11, 19, 33, 101,
+		26, 48, 21, 70, 18, 28, 57, 19, 4, 13, 16, 16, 14, 12, 66, 43,
+		10, 24, 16, 15, 7, 13, 12, 7, 14, 15, 15, 23, 38, 30, 31, 30,
+		20, 57, 16, 21, 52, 14, 11, 16, 18, 9, 6, 17, 18, 5, 56, 16,
+		121, 14, 91, 72, 11, 20, 21, 15, 15, 7, 23, 133, 114, 111, 182, 78,
+		38, 16, 20, 32, 43, 32, 13, 17, 16, 17,
+	})
+
+// textsFa are the messages without arguments in fa.
+var textsFa = i18n.NewTexts("Jimoزبانپیش\u200cفرض سیستمفارسیذخیره\u200cنشدهنوشتن یادداشت.mdبدون عنوانعملیات انجام نشدآدرس وب، لینک عنوان یا مسیر مارک\u200cداون نسبی وارد کنید.تغییرات ذخیره نشده از بین می\u200cروند.ذخیرهذخیره نکنلغوذخیره شدیک نام دیگر انتخاب کنید یا ذخیره را استفاده کنید.نمی\u200cتوان روی سند فعلی نوشتخروجی HTMLطرح کلی سندفایلذخیره به عنوان…کاغذحاشیه\u200cهاشماره صفحاتمقایسه با فایل…مقایسه با کلیپ\u200cبوردپذیرش تغییرفایل\u200cهای اخیربازیابی یک نسخهتصویر در پوشه سند کپی شود؟حل شدپیمایش ماشین تحریرحالت مطالعهخروجی PDF…خروجی HTML…کپی به\u200cصورت MarkdownMarkdown کپی شدحالت تمرکزجدیدباز کردن…جست\u200cوجوعنوان ۱عنوان ۲پررتایلیخط\u200cخوردگیکد خطیویرایش لینکلیست نقطه\u200cچینلیست شماره\u200cگذاری شدهلیست وظیفهاقتباسبلاک کدجایگذاری جدولجایگذاری تصویر…ویرایش جدولجایگذاری ردیف زیرجایگذاری ستون به راستحذف ردیفحذف ستونحذف جدولآدرس لینکحذف لینکاجراطرح کلیهنوز عنوانی وجود نداردمنبع مارک\u200cداونبدنهشروع نوشتن…مطابق قبلیمطابق بعدیجایگزین باجایگزینجایگزین همهجستجو را ببندیدحالت تمرکز را خروج کنیدویرایشگرمنبعتغییر محتوا. دوباره پیش\u200cنمایش کنید.متن یا تصویر تغییر کرد. قبل از خروج، دوباره پیش\u200cنمایش کنید.یک فایل .pdf متفاوت را انتخاب کنیدPDF با موفقیت صادر شدخروجی PDFصفحه PDFصفحه قبلیصفحه بعدیذخیره PDF…در حال آماده\u200cسازی PDF…PDF فایل\u200cهای PNG، JPEG و GIF را در پوشه سند پشتیبانی می\u200cکند.تصویر غیرقابل خواند یا بزرگتر از ۱۶ مگابایتتصویر نامعتبر یا بیش از ۴۰ مگاپیکسلقبل از چاپ، HTML خام را به Markdown تبدیل کنید.نمی\u200cتوان تصویر را پیچیدلینک نامعتبرعنوان یافت نشداین لینک نمی\u200cتواند در PDF گنجانده شودصادر کردن PDF نیازمند کروم یا کروم\u200cفریم\u200cمیکال محلی است. در صورت نیاز، JIMO_CHROME را به مسیر اجرایی آن تنظیم کنید.کروم نمی\u200cتواند چاپ کندPDF ناقص است. کروم و پوشه موقت را بررسی کنید.یک فایل متنی UTF-8 را انتخاب کنیدفایل در دیسک تغییر کرد. یک نسخه کپی را ذخیره کنید تا هر دو نسخه حفظ شوند.شماره صفحه نامعتبرپیش\u200cنمایش PDF در دسترس نیستدر حالت منبع باز شد تا فرمت\u200cهای پشتیبانی\u200cنشده حفظ شوند.عنوان بدون عنوانتصویرگزیده\u200cهاافزودن گزیدهاستخراج بخشکپی کردن بخشکپی کردن کدمتن را انتخاب کنید یا نشانگر را در یک پاراگراف، ردیف جدول یا بلوک کد قرار دهید.ابتدا متن یا یک ردیف داده واحد را انتخاب کنید.کپی شددر حال حاضر در نقل\u200cقول\u200cهاشامل عناوینمرور Markdownکپیحرکت به بالاحرکت به پایینحذفرفتن به منبعاضافه کردن یادداشت…نگه داشتن عکس لحظه\u200cایاستفاده از انتخاب فعلیمنبع تغییر کرد. این نقل\u200cقول را بررسی کنید.استفاده از نقل\u200cقول ذخیره\u200cشدهنسخه اولیه طرح دیگر باز نیست.آیا قبل از بستن، خلاصه\u200cها را ذخیره کنیم؟مرور گزیده\u200cهاخلاصه\u200cها موقت هستند. بستن این پنجره آن\u200cها را پاک می\u200cکند.گزیده\u200cها.mdخلاصه\u200cها ذخیره شدندقبل از اشتراک\u200cگذاری، مقصد لینک و تصویر را بررسی کنید.باز کردن از کلیپ\u200cبوردبازگشتبارگذاری مجدد از دیسکفایل در دیسک تغییر کرده استمقایسهروی دیسکپیش\u200cنویس فعلیبارگذاری نسخه دیسکبستنمنبع مجدداً تغییر کرد. قبل از کپی کردن، بررسی کنید.نوشتن یادداشتیک ایده را ثبت و هنگام خواندن آن را اصلاح کنید. برخی متن را انتخاب کرده و **بولد**، *ایتالیک* یا `کد خطی` را امتحان کنید.با یک خط شروع کنیدبرای عنوان، `#` و یک فاصله را در ابتدای خط تایپ کنید. از فهرست برای پرش به بخش استفاده کنید.در یک ردیف جدول، کلیدهای ⌘⇧E را فشار دهید تا ردیف با سرستون\u200cهای آن استخراج شود.آن را امتحان کنیدمرور پیش\u200cنویساستخراج یک پاراگراف مفیدپیش\u200cنمایش PDFمیانبرهاعملJimo · ویرایشگر Markdownبرای باز کردن ویرایشگر، برنامه را بدون آرگومان اجرا کنید. در open، export، outline و stats برای خواندن از stdin از - استفاده کنید.دستور open از پنجرهٔ فعلی استفاده می\u200cکند. با --source، --focus، --line (از ۱)، --wait یا stdin پنجره\u200cای جدا باز می\u200cکند و منتظر می\u200cماند.new یک سند خالی باز می\u200cکند یا در مسیر داده\u200cشده یک فایل ایجاد می\u200cکند. --stdin متن اولیه را می\u200cخواند. append متن ورودی استاندارد را بدون خط جدید اضافی اضافه می\u200cکند.export پیش\u200cفرض به stdout است. --force خروجی موجود را جایگزین می\u200cکند. برای PDF از طریق Chrome یا Chromium محلی از --pdf یا یک مسیر .pdf استفاده کنید.برای نام\u200cهای فایل با شروع به یک خط تیره یا مطابقت با یک دستور، از jimo open -- FILE استفاده کنید.برای استفاده، jimo --help را اجرا کنید.مشخص کردن مسیر فایلمشخص کردن مسیر خروجیخط باید بزرگتر از صفر باشدفقط می\u200cتوان فایل\u200cهای عادی را بازنویسی کردنمی\u200cتوان فایل ورودی را بازنویسی کردتنظیم عرضتنظیم صفحهنسخه قبلیاین ردیف را استخراج کنید",
+	[]uint16{
+		4, 8, 26, 10, 21, 28, 19, 30, 97, 63, 10, 17, 6, 15, 88, 49,
+		15, 20, 8, 29, 8, 17, 21, 29, 37, 21, 26, 28, 47, 9, 34, 21,
+		17, 18, 31, 20, 19, 8, 18, 15, 13, 13, 6, 10, 19, 11, 21, 26,
+		39, 19, 12, 13, 25, 30, 21, 32, 39, 15, 15, 15, 17, 15, 8, 13,
+		41, 28, 8, 22, 19, 19, 19, 14, 21, 28, 42, 16, 8, 65, 107, 58,
+		35, 14, 12, 17, 17, 17, 40, 97, 79, 64, 72, 44, 23, 26, 66, 195,
+		42, 76, 55, 128, 34, 48, 102, 30, 10, 17, 23, 21, 22, 20, 141, 82,
+		11, 48, 21, 17, 6, 22, 24, 6, 22, 37, 40, 41, 76, 55, 52, 74,
+		26, 104, 20, 37, 97, 40, 12, 39, 49, 12, 15, 26, 34, 8, 91, 25,
+		208, 32, 160, 144, 31, 26, 45, 23, 16, 6, 33, 207, 212, 281, 224, 160,
+		61, 35, 37, 47, 78, 66, 17, 19, 17, 44,
+	})
+
+// textsFi are the messages without arguments in fi.
+var textsFi = i18n.NewTexts("JimoKieliJärjestelmän oletusSuomiTallentamatonKirjoita muistiinpanoja.mdNimetönToiminto ei onnistunutSyötä verkkosoite, otsikko-linkki tai suhteellinen Markdown-polku.Tallentamattomat muutokset menetetään.TallennaÄlä tallennaPeruutaTallennettuValitse toinen nimi tai käytä Tallenna.Ei voi kirjoittaa päälle nykyistä dokumenttiaHTML-tulostettuAsiakirjan jäsennysTiedostoTallenna nimellä…PaperiMarginaalitSivunumerotVertaa tiedostoon…Vertaa leikepöytäänHyväksy muutosViimeisimmät tiedostotPalauta kopioKopioidaanko kuva asiakirjan kansioon?RatkaistuKirjoituskonevieritysLukunäkymäVie PDF…Vie HTML-ksi…Kopioi Markdown-ksiMarkdown kopioituFokus-tilaUusiAvaa…EtsiOtsikko 1Otsikko 2LihavoituKursiiviPeräkkäinSisäinen koodiMuokkaa linkkiäPisteellinen listaNumeroitu listaTehtävälistaLainausKoodiriviLisää taulukkoLisää kuva…Muokkaa taulukkoaLisää rivi alapuoleenLisää sarake oikeallePoista riviPoista sarakePoista taulukkoLinkin osoitePoista linkkiSovellutaJäsennysEi vielä otsikoitaMarkdown-lähdeKappaleAloita kirjoittaminen…Edellinen yhdistelmäSeuraava yhdistelmäVaihda tälleVaihdaVaihda kaikkiSulje hakuPoista tarkennustilaToimistoLähdeSisältö on muuttunut. Toista esikatselu.Teksti tai kuvat on muuttunut. Toista esikatselu ennen vientiä.Valitse eri .pdf-tiedostoPDF vietyVie PDFPDF-sivuEdellinen sivuSeuraava sivuTallenna PDF…PDF-valmistelu…PDF tukee PNG-, JPEG- ja GIF-tiedostoja dokumentin kansiossa.Luettavaaton kuva tai suurempi kuin 16 MBVirheellinen kuva tai enemmän kuin 40 megapikseliäVaihda raakahypärlätkä Markdown-tiedostoon ennen tulostusta.Kuvaa ei voitu sijoittaaVirheellinen linkkiOtsikkoa ei löytynytTämä linkkiä ei voi sisällyttää PDF-tiedostoonPDF-vienti vaatii paikallisen Chrome- tai Chromium-selun. Aseta JIMO_CHROME sen suorituskykyiseksi tarvittaessa.Chrome ei voinut tulostaaEpäselkeä PDF. Tarkista Chrome ja väliaikainen kansio.Valitse UTF-8-tekstitiedostoTiedosto on muuttunut levyllä. Tallenna kopio säilyttääkseen molemmat versiot.Virheellinen sivunumeroPDF-esikatselu saatavilla ei oleAvattu lähtemoodissa säilyttääkseen tukemattoman muotoilun.Nimetön otsikkoKuvaOtteetLisää oteVie osioKopioi osioKopioi koodiValitse teksti tai sijoita kursori kappaleeseen, taulukoriviin tai koodirunkoon.Valitse ensin teksti tai yksittäinen datarivi.KopioituJärjestelmässä jo esiotteissaSisällytä otsikotTarkista MarkdownKopioiSiirrä ylöspäinSiirrä alaspäinPoistaMene lähteenLisää huomautus…Pidä hetkellinenkuvaaKäytä nykyistä valintaaLähde on muuttunut. Tarkista tämä esiotte.Käytetään tallennettua esiotettaAlkuperäinen luonnos ei enää ole auki.Tallenna erikoiskappaleet sulkeuduttuaan?Tarkista otteetErikoiskappaleet ovat väliaikaisia. Oven avaaminen poistaa ne.Otteet.mdErikoiskappaleet tallennettuTarkista linkkien ja kuvien kohdeosoite jakamisen edessä.Avaa leikepöydästäMene takaisinLadattu diskistäTiedosto muuttunut diskissäVertaaDiskissäNykyinen luonnosLataa versio diskistäSuljeLähde muuttunut uudelleen. Tarkista kopioimisen edessä.Kirjoita muistiinpanojaKarkota ideoita ja tarkenna niitä kun luet. Valitse teksti ja kokeile **rasitus**, *kursiivi* tai `linjakoode`.Aloita riviäKirjoita `#` ja tila riviä alussa otsikon saamiseksi. Käytä ylistystä siirtymään osioon.Taulurivissä, paina ⌘⇧E erottaaksesa riviä sarakkeidenpään kanssa.Kokeile sitäLue läpi luonnosErota hyödyllinen kappaleEsikatselu PDF:stäLyhyetähtäToimiJimo · Markdown-editoriSuorita ilman argumentteja avataksesi editorin. Käytä - standardin sisään (stdin) open, export, outline tai stats komendoilla.Open käyttää nykyistä ikkunaa. --source, --focus, --line (1:stä), --wait tai stdin avaa erillisen ikkunan ja odottaa.new avaa tyhjän dokumentin tai luo tiedoston annetulla polulla. --stdin lukee alkuperäistä tekstiä. append lisää stdin ilman ylimääräistä riviä.export olettaa stdout:n. --force korvaa olemassa olevan tulosteen. Käytä --pdf tai .pdf polkua PDF:lle paikallisen Chrome:n tai Chromiumin kautta.Käytä jimo open -- FILE tiedostopoluille, jotka alkavat viivamerkillä tai jotka vastaavat komentoa.Suorita jimo --help käytön saamiseksi.Määritä tiedoston polkuMääritä tulostepolkuRivi on oltava suurempi kuin nollaVoit korvata vain säännöllisiä tiedostojaEi voida korvata syöte-tiedostoaSovita leveyttäSovita sivuaEdellinen versioVie tämä rivi",
+	[]uint16{
+		4, 5, 21, 5, 13, 26, 8, 22, 68, 40, 8, 14, 7, 11, 41, 48,
+		15, 20, 8, 20, 6, 11, 11, 20, 22, 15, 23, 13, 38, 9, 21, 12,
+		10, 15, 19, 17, 10, 4, 7, 4, 9, 9, 9, 8, 11, 15, 16, 18,
+		15, 14, 7, 9, 16, 15, 17, 23, 23, 11, 13, 15, 13, 13, 9, 9,
+		19, 15, 7, 24, 21, 20, 13, 6, 13, 10, 20, 8, 6, 42, 64, 25,
+		9, 7, 8, 14, 13, 15, 17, 61, 41, 52, 63, 24, 19, 21, 52, 112,
+		25, 57, 28, 82, 23, 32, 63, 16, 4, 6, 11, 8, 11, 12, 80, 47,
+		8, 32, 19, 17, 6, 18, 17, 6, 13, 20, 22, 26, 45, 35, 41, 41,
+		15, 63, 9, 28, 58, 21, 13, 17, 28, 6, 9, 16, 22, 5, 57, 23,
+		112, 13, 94, 74, 13, 17, 26, 19, 12, 5, 24, 130, 122, 155, 148, 102,
+		40, 26, 23, 34, 45, 33, 16, 12, 16, 15,
+	})
+
+// textsFil are the messages without arguments in fil.
+var textsFil = i18n.NewTexts("JimoWikaDefault ng systemFilipinoHindi pa nai-saveMga tala sa pagsulat.mdWalang pamagatHindi makumpleto ang aksyonMaglagay ng web address, link sa heading, o relatibong path ng Markdown file.Mawawala ang mga pagbabagong hindi na-save.I-saveHuwag i-saveKanselahinNa-save naPumili ng ibang pangalan o gamitin ang I-save.Hindi maaaring patungan ang kasalukuyang dokumentoNa-export na ang HTMLOutline ng dokumentoFileI-save bilang…PapelMga marginNumero ng pahinaIhambing sa file…Ihambing sa clipboardTanggapin ang pagbabagoMga kamakailang fileIbalik ang kopyaKopyahin ang larawan sa folder ng dokumento?Nalutas naPag-scroll na parang makinilyaMode ng pagbasaI-export bilang PDF…I-export bilang HTML…Kopyahin bilang MarkdownNakopya na ang MarkdownFocus modeBagoBuksan…HanapinHeading 1Heading 2BoldItalicStrikethroughInline codeI-edit ang linkListahang may bulletListahang may numeroListahan ng mga gawainSipiBloke ng codeMaglagay ng talahanayanMaglagay ng larawan…I-edit ang talahanayanMagdagdag ng hilera sa ibabaMagdagdag ng column sa kananTanggalin ang hileraTanggalin ang columnTanggalin ang talahanayanAddress ng linkAlisin ang linkIlapatOutlineWala pang headingSource ng MarkdownPangunahing tekstoSimulan ang pagsusulat…Nakaraang matchSusunod na matchPalitan ngPalitanPalitan lahatIsara ang paghahanapLumabas sa focus modeEditorSourceNagbago ang nilalaman. I-preview muli.Nagbago ang teksto o mga larawan. I-preview muli bago mag-export.Piliin ang ibang .pdf fileNa-export na ang PDFI-export bilang PDFPahina ng PDFNakaraang pahinaSusunod na pahinaI-save ang PDF…Inihahanda ang PDF…Sinusuportahan ng PDF ang mga PNG, JPEG at GIF na nasa folder ng dokumento.Hindi mabasa ang larawan o higit sa 16 MBHindi wasto ang larawan o higit sa 40 megapikselPalitan ng Markdown ang raw HTML bago mag-print.Hindi maisingit ang larawanHindi wastong linkHindi makita ang headingHindi maisasama sa PDF ang link na itoKailangan ng lokal na Chrome o Chromium para mag-export ng PDF. Kung kailangan, itakda ang JIMO_CHROME sa path ng executable nito.Hindi makapag-print ang ChromeHindi kumpleto ang PDF. Suriin ang Chrome at ang pansamantalang folder.Piliin ang isang UTF-8 text fileNagbago ang file sa disk. Mag-save ng kopya para mapanatili ang parehong bersyon.Hindi wasto ang numero ng pahinaHindi available ang preview ng PDFBinuksan sa source mode para mapanatili ang format na hindi sinusuportahan.Heading na walang pamagatLarawanMga sipiMagdagdag ng sipiSipiin ang seksyonKopyahin ang seksyonKopyahin ang codePumili ng teksto o ilagay ang cursor sa talata, hilera ng talahanayan o bloke ng code.Pumili muna ng teksto o isang hilera ng data.Nakopya naNasa mga sipi naIsama ang mga headingSuriin ang MarkdownKopyahinIlipat pataasIlipat pababaAlisinPumunta sa pinagmulanMagdagdag ng tala…Panatilihin ang kopyaGamitin ang kasalukuyang piniliNagbago ang pinagmulan. Suriin ang siping ito.Ginagamit ang na-save na sipiHindi na nakabukas ang orihinal na draft.I-save ang mga sipi bago isara?Suriin ang mga sipiPansamantala ang mga sipi. Mawawala ang mga ito kapag isinara ang window.Mga sipi.mdNa-save na ang mga sipiTingnan ang mga destination ng link at larawan bago ibahagi.Buksan mula sa ClipboardBumalikNa-reload mula sa diskNagbago ang file sa diskIhambingSa diskKasalukuyang draftI-load ang bersyon sa diskIsaraNagbago muli ang pinagmulan. Suriin bago kopyahin.Mga tala sa pagsulatI-capture ang isang ideya at palalimin habang binabasa. Piliin ang ilang teksto at subukang **bold**, *italic* o `inline code`.Magsimula sa isang linyaI-type `#` at isang espasyo sa simula ng isang linya para sa heading. Gumamit ng outline upang pumunta sa isang seksyon.Ilagay ang cursor sa isang hilera ng talahanayan at pindutin ang ⌘⇧E para sipiin ito kasama ang header.Subukan itoBasahin ang draftSipiin ang isang kapaki-pakinabang na talataI-preview ang PDFMga ShortcutsAksyonJimo · Markdown editorPatakbuhin nang walang argumento para buksan ang editor. Gamitin ang - para sa stdin sa open, export, outline o stats.Ginagamit ng open ang kasalukuyang window. Kapag may --source, --focus, --line (mula 1), --wait o stdin, magbubukas ng hiwalay na window at maghihintay.Nagbubukas ang new ng blangkong dokumento o gumagawa ng file sa ibinigay na path. Binabasa ng --stdin ang panimulang teksto. Idinaragdag ng append ang stdin nang walang dagdag na bagong linya.Ang default na output ng export ay stdout. Pinapalitan ng --force ang kasalukuyang output. Gamitin ang --pdf o path na may .pdf para gumawa ng PDF gamit ang lokal na Chrome o Chromium.Gamitin ang jimo open -- FILE para sa mga filename na nagsisimula sa dash o na-match sa isang command.Patakbuhin ang jimo --help para sa gabay.Tukuyin ang path ng fileTukuyin ang path ng outputAng linya ay dapat mas malaki kaysa zeroMga regular na file lang ang maaaring patunganHindi maaaring patungan ang input filePagkasyahin sa lapadPagkasyahin sa pahinaNakaraang bersyonSipiin ang hilerang ito",
+	[]uint16{
+		4, 4, 17, 8, 17, 23, 14, 27, 77, 43, 6, 12, 10, 10, 46, 50,
+		21, 20, 4, 16, 5, 10, 16, 19, 21, 23, 20, 16, 44, 10, 30, 15,
+		22, 23, 24, 23, 10, 4, 9, 7, 9, 9, 4, 6, 13, 11, 15, 20,
+		20, 22, 4, 13, 23, 22, 22, 28, 28, 20, 20, 25, 15, 15, 6, 7,
+		17, 18, 18, 25, 15, 16, 10, 7, 13, 20, 21, 6, 6, 38, 65, 26,
+		20, 19, 13, 16, 17, 17, 21, 75, 41, 48, 48, 27, 18, 24, 38, 130,
+		30, 71, 32, 81, 32, 34, 75, 25, 7, 8, 17, 18, 20, 17, 86, 45,
+		10, 16, 21, 19, 8, 13, 13, 6, 21, 20, 21, 31, 46, 29, 41, 31,
+		19, 73, 11, 23, 60, 24, 7, 22, 24, 8, 7, 18, 26, 5, 50, 20,
+		127, 24, 120, 107, 11, 17, 44, 17, 13, 6, 23, 118, 152, 192, 184, 102,
+		41, 24, 26, 40, 46, 38, 20, 21, 17, 23,
+	})
+
+// textsFr are the messages without arguments in fr.
+var textsFr = i18n.NewTexts("JimoLangueLangue du systèmeFrançaisNon enregistréNotes de rédaction.mdSans titreImpossible de terminer l’opérationSaisissez une URL, un lien vers un titre ou un chemin relatif vers un fichier Markdown.Les modifications non enregistrées seront perdues.EnregistrerNe pas enregistrerAnnulerEnregistréChoisissez un autre nom ou utilisez Enregistrer.Impossible de remplacer le document actifExport HTML terminéPlan du documentFichierEnregistrer sous…PapierMargesNuméros de pageComparer avec un fichier…Comparer avec le presse-papiersAccepterFichiers récentsRestaurer une copieCopier l’image dans le dossier du document ?RésoluDéfilement machine à écrireMode lectureExporter en PDF…Exporter en HTML…Copier en MarkdownMarkdown copiéMode concentrationNouveauOuvrir…RechercherTitre 1Titre 2GrasItaliqueBarréCode en ligneModifier le lienListe à pucesListe numérotéeListe de tâchesCitationBloc de codeInsérer un tableauInsérer une image…Modifier le tableauInsérer une ligne en dessousInsérer une colonne à droiteSupprimer la ligneSupprimer la colonneSupprimer le tableauAdresse du lienSupprimer le lienAppliquerPlanAucun titreSource MarkdownCorps du texteCommencez à écrire…Résultat précédentRésultat suivantRemplacer parRemplacerTout remplacerFermer la rechercheQuitter le mode concentrationÉditeurSourceLe contenu a changé. Actualisez l’aperçu.Le texte ou les images ont changé. Actualisez l’aperçu avant l’export.Choisissez un autre fichier PDFExport PDF terminéExporter en PDFPage du PDFPage précédentePage suivanteEnregistrer le PDF…Préparation du PDF…Le PDF accepte les images PNG, JPEG et GIF du dossier du document.Image illisible ou de plus de 16 MoImage non valide ou de plus de 40 mégapixelsRemplacez le HTML brut par du Markdown avant l’impression.Impossible d’intégrer l’imageLien non valideTitre introuvableImpossible d’inclure ce lien dans le PDFL’export PDF nécessite Chrome ou Chromium sur cet ordinateur. JIMO_CHROME permet d’indiquer le chemin de l’exécutable.Échec de l’impression dans ChromePDF incomplet. Vérifiez Chrome et le dossier temporaire.Choisissez un fichier texte UTF-8Le fichier a changé sur le disque. Enregistrez une copie pour conserver les deux versions.Numéro de page non valideAperçu PDF indisponibleOuverture en mode source pour préserver la mise en forme non prise en charge.Titre sans nomImageExtraitsAjouter un extraitExtraire la sectionCopier la sectionCopier le codeSélectionnez du texte ou placez le curseur dans un paragraphe, une ligne de tableau ou un bloc de code.Sélectionnez d’abord du texte ou une seule ligne de données.CopiéExtrait déjà ajoutéInclure les titresVérifier le MarkdownCopierMonterDescendreRetirerVoir la sourceAjouter une note…Garder cet extraitUtiliser la sélectionLa source a changé. Vérifiez l’extrait.Extrait d’origine conservéLe brouillon d’origine est fermé.Enregistrer les extraits avant de fermer\u00a0?Vérifier les extraitsLes extraits sont temporaires. Ils seront effacés à la fermeture de cette fenêtre.Extraits.mdExtraits enregistrésVérifiez les liens et les images avant le partage.Ouvrir depuis le presse-papiersRetourFichier rechargé depuis le disqueFichier modifié sur le disqueComparerSur le disqueBrouillon actuelCharger la version du disqueFermerLa source a de nouveau changé. Vérifiez-la avant de copier.Notes de rédactionNotez une idée et affinez-la à la relecture. Sélectionnez du texte et essayez le **gras**, l’*italique* ou le `code en ligne`.Commencez par une ligneTapez `#` puis une espace en début de ligne pour créer un titre. Utilisez le plan pour accéder à une section.Placez le curseur dans une ligne de tableau et appuyez sur ⌘⇧E pour l’extraire avec son en-tête.À vous de jouerRelire le brouillonExtraire un paragraphe utileAfficher l’aperçu du PDFRaccourcisActionJimo · Éditeur MarkdownLancez sans argument pour ouvrir l’éditeur. Utilisez - pour lire stdin avec open, export, outline ou stats.open réutilise la fenêtre active. Avec --source, --focus, --line (à partir de 1), --wait ou stdin, il ouvre une autre fenêtre et attend.new ouvre un document vide ou crée un fichier au chemin indiqué. --stdin lit le texte initial. append ajoute stdin sans saut de ligne supplémentaire.export écrit par défaut sur stdout. --force écrase la sortie existante. Utilisez --pdf ou un chemin en .pdf pour créer un PDF avec Chrome ou Chromium en local.Utilisez jimo open -- FILE pour les noms commençant par un tiret ou identiques à une commande.Exécutez jimo --help pour afficher l’aide.Indiquez le chemin du fichierIndiquez un chemin de sortieLe numéro de ligne doit être supérieur à zéroSeuls les fichiers ordinaires peuvent être écrasésImpossible d’écraser le fichier d’entréeAjuster à la largeurAjuster à la pageVersion précédenteExtraire cette ligne",
+	[]uint16{
+		4, 6, 18, 9, 15, 22, 10, 37, 87, 51, 11, 18, 7, 11, 48, 41,
+		20, 16, 7, 19, 6, 6, 16, 27, 31, 8, 17, 19, 46, 7, 30, 12,
+		18, 19, 18, 15, 18, 7, 9, 10, 7, 7, 4, 8, 6, 13, 16, 14,
+		17, 16, 8, 12, 19, 21, 19, 29, 30, 18, 20, 20, 15, 17, 9, 4,
+		11, 15, 14, 23, 21, 17, 13, 9, 14, 19, 29, 8, 6, 45, 76, 31,
+		19, 15, 11, 17, 13, 21, 22, 66, 35, 45, 60, 34, 15, 17, 42, 126,
+		36, 57, 33, 91, 26, 24, 78, 14, 5, 8, 18, 19, 17, 14, 104, 64,
+		6, 22, 18, 21, 6, 6, 9, 7, 14, 19, 18, 22, 43, 29, 36, 43,
+		22, 85, 11, 21, 51, 31, 6, 34, 30, 8, 13, 16, 28, 6, 61, 19,
+		131, 23, 113, 103, 16, 19, 28, 27, 10, 6, 25, 110, 140, 152, 163, 96,
+		45, 29, 28, 50, 53, 46, 21, 18, 20, 20,
+	})
+
+// textsGu are the messages without arguments in gu.
+var textsGu = i18n.NewTexts("Jimoભાષાસિસ્ટમની ભાષાગુજરાતીસેવ કરેલું નથીનોંધ લખવામાં.mdશીર્ષક વગરનુંક્રિયા પૂર્ણ કરી શકી નહીંએક વેબ એડ્રેસ, હેડિંગ લિંક અથવા સંદર્ભ Markdown માર્ગ દાખલ કરો.સેવ ન કરેલા ફેરફારો ગુમ થઈ જશે.સેવ કરોસેવ કરશો નહીંરદ કરોસેવ થયુંકોઈ અન્ય નામ પસંદ કરો અથવા Save વાપરો.વર્તમાન દસ્તાવેજ પર લખાણ કરી શકાતું નથીHTML નીકળી ગયુંદસ્તાવેજની રૂપરેખાફાઈલઆ નામે સેવ કરો…કાગળહાંસિયાપાના નંબરફાઇલ સાથે સરખાવો…ક્લિપબોર્ડ સાથે સરખાવોફેરફાર સ્વીકારોતાજેતરની ફાઇલોનકલ પુનઃસ્થાપિત કરોચિત્ર દસ્તાવેજના ફોલ્ડરમાં કૉપિ કરવું છે?ઉકેલાયુંટાઇપરાઇટર સ્ક્રોલિંગવાંચન મોડPDF એક્સપોર્ટ કરો…HTML નીકળવો…Markdown તરીકે કોપી કરોMarkdown કોપી થયુંફોકસ મોડનવુંખોલો…શોધોહેડિંગ 1હેડિંગ 2બોલ્ડઇટાલિકસ્ટ્રાઈકથ્રુગ્રાઉથઇનલાઈન કોડલિંક સંપાદિત કરોબુલેટેડ લિસ્ટનંબરેડ લિસ્ટટાસ્ક લિસ્ટક્વોટેશનકોડ બ્લોકટેબલ નીકળવોપ્રતિમા નીકળવો…ટેબલ સંપાદિત કરોનીચે રોડ નીકળવોજમણ તરફ કોલમ નીકળવોરોડ દૂર કરોકોલમ દૂર કરોટેબલ દૂર કરોલિંક એડ્રેસલિંક દૂર કરોપ્રયોગ કરોરૂપરેખાહજી હેડિંગ નથીMarkdown સ્ત્રોતશરીરલખાણ શરૂ કરો…પૂર્વ મિલઅગ્ર મિલઆપેલ સાથે બદલોબદલોસૌને બદલોશોધને બંધ કરોફોકસ મોડ બંધ કરોસંપાદકસ્રોતકંટાળો. ફરીથી પ્રિવ્યુઅ કરો.લેખ અથવા છબિ બદલાયેલી. એક્સપોર્ટ કરતા પહેલા ફરીથી પ્રિવ્યુઅ કરો.એક અલગ .pdf ફાઈલ પસંદ કરોPDF એક્સપોર્ટ થયોPDF એક્સપોર્ટ કરોPDF પાનુંપાછલું પાનુંઆગલું પાનુંPDF સેવ કરો…PDF તૈયાર થાય છે…PDF દસ્તાવેજના ફોલ્ડરમાં PNG, JPEG અને GIF ફાઈલો સપોર્ટ કરે છે.અવલોકિત છબિ અથવા 16 MB કરતા મોટીઅવલોકિત છબિ અથવા 40 મેગાપિક્સેલ કરતા વધુપ્રિન્ટ કરતા પહેલા રો-એચટએમલને માર્કડાનમાં બદલો.છબિ એમ્બેડ કરી શકાતી નથીઅવલોકિત લિંકહેડિંગ મળી શકતો નથીઆ લિંક PDF માં સમાવિષ્ટ કરી શકાતો નથીPDF એક્સપોર્ટ માટે લોકલ ક્રોમ અથવા ક્રોમિયમ જરૂરી છે. જો જરૂરી હોય તો JIMO_CHROME ને તેના એક્સેક્યુટેબલ સેટ કરો.ક્રોમ પ્રિન્ટ કરી શકતો નથીઅપૂર્ણ PDF. ક્રોમ અને ટેમ્પોરેરી ડાયરેક્ટરી ચેક કરો.એક UTF-8 ટેક્સ્ટ ફાઈલ પસંદ કરોફાઈલ ડિસ્ક પર બદલાયેલી. બંને વર્ઝન રાખવા માટે એક કોપી સેવ કરો.પાનાંનો નંબર અમાન્ય છેPDF પ્રિવ્યુઅ ઉપલબ્ધ નથીઅસપોર્ટેલ ફોર્મેટિંગ સરેવર કરવા માટે સોર્સ મોડમાં ખુલ્લું.નિર્ણાયક હેડિંગછબિઅવતરણોઅવતરણ ઉમેરોસેક્શન એક્સ્ટ્રેક્ટ કરોસેક્શન કોપી કરોકોડ કોપી કરોટેક્સ્ટ પસંદ કરો અથવા પારાગ્રાફ, ટેબલ રો અથવા કોડ બ્લોકમાં કોર્સર રાખો.પહેલા ટેક્સ્ટ પસંદ કરો અથવા એક ડેટા રો.કોપી કરી લેલુંપહેલા એક્સપર્ટમાં જહેડિંગ સમાવિષ્ટ કરોMarkdown રિવ્યુ કરોકોપી કરોઉપર લઈ જોનીચે લઈ જોહટાવોસોર્સ પર જાઓએક નોટ ઉમેરો…સેન્શોટ રાખોવર્તમાન સેલેક્શન વાપરોસોર્સ બદલાયેલું. આ એક્સપર્ટ ચેક કરો.સેવ થયેલ એક્સપર્ટ વાપરતોમૂળ ડ્રાફ્ટ હવે ખુલ્લું નથી.બંધાર કરતા પહેલા અંદાજિત લેખો સેવ કરવા?અવતરણો તપાસોઅંદાજિત લેખો તાત્કાલિક છે. આ વિન્ડો બંધ કરવાથી તેમને ક્લિયર થાય છે.અવતરણો.mdઅંદાજિત લેખો સેવ થયાશેર કરતા પહેલા લિંક અને ઇમેજ ટાર્ગેટ ચેક કરો.ક્લિપબોર્ડમાંથી ખોલોપાછળ જાઓડિસ્ક પર રિલોડ થયેલોડિસ્ક પર ફાઈલ બદલાઈ ગઈતુલના કરોડિસ્ક પરવર્તમાન ડ્રાફ્ટડિસ્ક વર્ઝન લોડ કરોબંધ કરોસોર્સ ફરીથી બદલાયેલો. કોપી કરતા પહેલા સમીક્ષા કરો.નોંધ લખવામાંઆપણે વિચારને પકડીશું અને વાંચતી વખતે તેને સુધારીશું. કેટલાક લેખનું પસંદગી કરો અને **બોલ્ડ**, *ઇટાલિક* અથવા `ઇનલાઇન કોડ` પ્રયોગ કરો.એક લાઇનથી શરૂ કરોએક લાઇનની શરૂઆતમાં `#` અને એક સ્પેસ ટાઈપ કરો હેડિંગ માટે. આઉટલાઇનનો ઉપયોગ કરીને સેક્શનમાં જાઓ.એક ટેબલ રોમાં, ⌘⇧E દબાઈને રો અને તેના કોલમ હેડર્સ સાથે એક્સ્ટ્રેક્ટ કરો.તેને પ્રયોગ કરોડ્રાફ્ટ પૂર્ણ કરોએક ઉપયોગી પરાગ્રાફ એક્સ્ટ્રેક્ટ કરોPDF ની પ્રીવ્યુ જુઓશોર્ટકટ્સક્રિયાJimo · Markdown એડિટરએડિટર ખોલવા માટે કોઈ એર્ગ્યુમેન્ટ વિના ચાલુ કરો. open, export, outline અથવા stats માટે stdin સાથે - નો ઉપયોગ કરો.Open વર્તમાન વિન્ડો પુનઃપ્રયોગ કરે છે. --source, --focus, --line (1 થી), --wait અથવા stdin એક અલગ વિન્ડો ખોલે અને રાહ રાખે છે.new એક ખાલી ડોક્યુમેન્ટ ખોલે અથવા આપેલ પેથ પર ફાઈલ બનાવે છે. --stdin પ્રારંભિક લેખન વાંચે છે. append stdin ને વધુ ન્યુલિન વિના ઉમેરે છે.export ડિફોલ્ટલી stdout પર જાય છે. --force અસ્તિત્વમાં રહેલ આઉટપુટ બદલે છે. --pdf અથવા .pdf પેથ વાપરીને સ્થાનિક Chrome અથવા Chromium દ્વારા PDF બનાવો.જેમણે ડેશ અથવા કોમા સાથે શરૂ થયેલ ફાઈલના નામો માટે jimo open -- FILE વાપરો.ઉપયોગ માટે jimo --help ચલાવો.એક ફાઈલ પેથ નિર્દેશ કરોએક આઉટપુટ પેથ નિર્દેશ કરોલાઇન શૂન્ય કરતા વધુ હોવી જોઈએતે ફક્ત નોર્મલ ફાઈલો પર લખી શકાય છેઇનપુટ ફાઈલ પર લખી શકાતું નથીવિસ્તાર ફિટ કરોપેજ ફિટ કરોપૂર્વ વર્ઝનઆ રોડ અપાવો",
+	[]uint16{
+		4, 12, 37, 21, 38, 37, 37, 67, 149, 79, 19, 35, 16, 22, 90, 105,
+		33, 52, 12, 39, 12, 21, 25, 47, 62, 43, 40, 53, 111, 24, 58, 25,
+		44, 26, 47, 34, 22, 12, 15, 12, 20, 20, 15, 18, 54, 28, 44, 37,
+		34, 31, 24, 25, 31, 43, 44, 41, 51, 29, 32, 32, 31, 32, 28, 21,
+		38, 30, 12, 35, 25, 22, 38, 12, 25, 35, 42, 18, 15, 74, 170, 57,
+		41, 41, 19, 34, 31, 26, 39, 139, 76, 104, 130, 64, 34, 51, 91, 268,
+		70, 132, 70, 160, 60, 60, 158, 43, 9, 18, 31, 65, 41, 32, 187, 101,
+		38, 53, 53, 37, 22, 23, 26, 15, 32, 35, 34, 62, 94, 66, 74, 103,
+		34, 175, 21, 54, 117, 58, 22, 54, 58, 25, 22, 43, 51, 19, 132, 34,
+		333, 45, 242, 186, 41, 47, 97, 45, 27, 18, 32, 237, 248, 312, 308, 167,
+		57, 61, 67, 77, 91, 74, 41, 29, 31, 29,
+	})
+
+// textsHe are the messages without arguments in he.
+var textsHe = i18n.NewTexts("Jimoשפהברירת המחדל של המערכתעבריתלא נשמרכתיבת הערות.mdללא כותרתלא ניתן להשלים את הפעולהיש להזין כתובת אינטרנט, קישור לכותרת או נתיב יחסי לקובץ Markdown.שינויים שלא נשמרו יאבדו.שמוראל תשמורביטולנשמרבחר שם אחר או השתמש בשמור.לא ניתן להחליף את המסמך הנוכחיקובץ HTML יוצאמבנה המסמךקובץשמור כ…ניירשולייםמספרי עמודיםהשוואה לקובץ…השוואה ללוחקבלת השינויקבצים אחרוניםשחזור עותקלהעתיק את התמונה לתיקיית המסמך?נפתרגלילת מכונת כתיבהמצב קריאהייצוא PDF…יצוא HTML…העתק כ-MarkdownMarkdown הועתקמצב ריכוזחדשפתיחה…חיפושכותרת 1כותרת 2מודגשנטויקו חוצהקוד בתוך שורהעריכת קישוררשימת נקודותרשימה מסודרתרשימת משימותציטוטבלוק קודהוסף טבלההוסף תמונה…עריכת טבלההוסד שורה למטההוסד עמודה לימיןמחיקת שורהמחיקת עמודהמחיקת טבלהכתובת קישורהסרת קישוריישוםמבנהאין כותרות עדייןמקור Markdownגוףהתחל לכתוב…התאמה קודמתהתאמה הבאההחלף עםהחלףהחלף כולסגירת חיפושפריסת מצב התמקדותעורךמקורהתוכן השתנה. צפה שוב.טקסט או תמונה השתנו. צפה שוב לפני ייצוא.בחר קובץ .pdf אחרPDF יוצאייצוא PDFדף PDFדף קודםדף הבאשמור PDF…מכין PDF…PDF תומך קבצי PNG, JPEG ו-GIF בתוך תיקיית המסמכים.תמונה שאינה ניתנת לקריאה או גדולה מ-16 מ\"בתמונה לא חוקית או מעל 40 מיליון פיקסליםהחלף HTML גולמי ב-Markdown לפני הדפסה.לא ניתן להכניס תמונהקישור לא חוקיכותרת לא נמצאהקישור זה אינו יכול להיכלל ב-PDFייצוא PDF דורש Chrome או Chromium מקומי. הגדר JIMO_CHROME למבצעה שלו אם נדרש.Chrome לא יכול להדפיסPDF לא מלא. בדוק את Chrome ואת התיקיית הזמנית.בחר קובץ טקסט UTF-8הקובץ השתנה על הדיסק. שמור עותק כדי לשמור את שני הגרסאות.מספר דף לא חוקיצפייה ב-PDF לא זמינהנפתח במצב מקור כדי לשמור על פורמט לא תומך.כותרת ללא שםתמונהקטעיםהוספת קטעשמירת קטע מהסעיףהעתק אזורהעתק קודיש לבחור טקסט או למקם את הסמן בפסקה, בשורת טבלה או בבלוק קוד.בחר טקסט או שורה נתונה בודדת תחילה.הועתקכבר נמצא בקטעיםכלול כותרותבדוק Markdownהעתקהזז למעלההזז למטההסרלך למקורהוסף הערה…שמירת הגרסה הקודמתהשתמש בבחירה הנוכחיתמקור השתנה. בדוק את המסגרת הזו.השתמש במסגרת שמורההגרסה המקורית לא נפתחה עוד.לשמור את הקטעים לפני הסגירה?סקירת קטעיםהקטעים זמניים ויימחקו עם סגירת החלון.קטעים.mdהקטעים נשמרובדוק את יעדי הקישורים והתמונות לפני שיתוף.פתיחה מהלוחחזרהטעינה מחדש מהדיסקקובץ שונה בדיסקהשוואהבדיסקעריכה נוכחיתטעינת גרסת הדיסקסגירהמקור שונה שוב. בדוק לפני העתקה.כתיבת הערותלכבד רעיון ולשפר אותו בעת הקריאה. בחר טקסט ונסה **דגש**, *מיושן* או `קוד בתוך שורה`.התחל עם שורהסמן `#` ורווח בתחילת שורה כדי ליצור כותרת. השתמש במסגרת כדי ללחוץ על אזור.בשורת טבלה, לחץ ⌘⇧E כדי להוציא את השורה יחד עם כותרות העמודות.נסה זאתקרא את העריכההוצאה של פסקה שימושיתמבט מקדים על ה-PDFקיצורי דרךפעולהJimo · עורך Markdownלפתיחת העורך יש להפעיל ללא ארגומנטים. השתמשו ב־- לקריאה מ־stdin עם open, export, outline או stats.Open משיג את החלון הנוכחי. --source, --focus, --line (מ-1), --wait או stdin פותחים חלון נפרד וממתין.new פותח מסמך ריק או יוצר קובץ בנתיב הנתון. --stdin קורא טקסט ראשוני. append מוסיף stdin ללא שורה נוספת.export מוגדר ל-stdout. --force מחליף יציאה קיימת. השתמש ב--pdf או נתיב .pdf עבור PDF דרך Chrome או Chromium מקומי.השתמש ב-jimo open -- FILE עבור שמות קובץ החל מסימן דש או המתאימים לקו.הפעל jimo --help לשימוש.ציון נתיב קובץציון נתיפ יציאההשורה חייבת להיות גדולה מ-0יכול רק להחליף קבצים רגיליםלא ניתן להחליף קובץ כניסההתאם רוחבהתאם דףגרסה קודמתהוספת שורה זו לקטעים",
+	[]uint16{
+		4, 6, 39, 10, 13, 24, 17, 44, 110, 44, 8, 15, 10, 8, 46, 55,
+		22, 19, 8, 14, 8, 12, 23, 26, 21, 21, 25, 19, 57, 8, 32, 17,
+		17, 16, 20, 19, 17, 6, 13, 10, 12, 12, 10, 8, 13, 24, 21, 23,
+		23, 23, 10, 15, 17, 22, 19, 26, 30, 19, 21, 19, 21, 19, 10, 8,
+		30, 17, 6, 22, 21, 19, 13, 8, 15, 21, 32, 8, 8, 37, 71, 27,
+		12, 14, 8, 13, 11, 15, 15, 76, 73, 69, 57, 37, 24, 26, 53, 112,
+		33, 73, 30, 102, 27, 33, 75, 22, 10, 10, 17, 30, 17, 15, 108, 63,
+		10, 28, 21, 17, 8, 17, 15, 6, 15, 20, 34, 38, 55, 34, 49, 51,
+		21, 68, 13, 23, 77, 21, 8, 32, 28, 12, 10, 23, 30, 10, 55, 21,
+		143, 22, 130, 112, 13, 24, 39, 29, 19, 10, 25, 149, 140, 166, 161, 111,
+		34, 26, 28, 48, 50, 46, 17, 13, 19, 37,
+	})
+
+// textsHi are the messages without arguments in hi.
+var textsHi = i18n.NewTexts("Jimoभाषासिस्टम की भाषाहिन्दीसहेजा नहीं गयानोट लिखें.mdशीर्षकहीनकार्य पूर्ण नहीं हो सकाएक वेब पता, हेडिंग लिंक या सापेक्ष मार्कडाउन पथ दर्ज करें।जो बदलाव सहेजे नहीं गए हैं, वे खो जाएँगे।सहेजेंन सहेजेंरद्द करेंसहेजा गयादूसरा नाम चुनें या बचाएं।वर्तमान दस्तावेज़ पर लिख नहीं सकतेHTML निर्यात किया गयादस्तावेज़ की रूपरेखाफ़ाइलइस रूप में सहेजें…कागज़मार्जिनपृष्ठ संख्याफ़ाइल से तुलना करें…क्लिपबोर्ड से तुलना करेंबदलाव स्वीकारेंहाल की फ़ाइलेंप्रति बहाल करेंचित्र को दस्तावेज़ के फ़ोल्डर में कॉपी करें?हल हुआटाइपराइटर स्क्रॉलिंगपठन मोडPDF एक्सपोर्ट करें…HTML निर्यात करें…Markdown के रूप में कॉपी करेंMarkdown कॉपी किया गयाफोकस मोडनयाखोलें…खोजेंहेडिंग 1हेडिंग 2मजबूतइटैलिकखारिजरेखांकित कोडलिंक संपादित करेंबुलेट सूचीसंख्यांकित सूचीकार्य सूचीअनुच्छेदकोड ब्लॉकसूची जोड़ेंछवि जोड़ें…सूची संपादित करेंनीचे पंक्ति जोड़ेंदाईं ओर स्तंभ जोड़ेंपंक्ति हटाएंस्तंभ हटाएंसूची हटाएंलिंक पतालिंक हटाएंप्रयोग करेंरूपरेखाअभी तक कोई हेडिंग नहींमार्कडाउन स्रोतशरीरलिखना शुरू करें…पिछला मिलानअगला मिलानइसके साथ प्रतिस्थापित करेंप्रतिस्थापित करेंसभी प्रतिस्थापित करेंखोज खत्म करेंफोकस मोड से बाहर निकलेंसंपादकस्रोतपरिवर्तन हुआ। पुनः प्रीव्यू करें।टेक्स्ट या छवि बदली गई हैं। एक्सपोर्ट करने से पहले पुनः प्रीव्यू करें।एक अलग .pdf फ़ाइल चुनेंPDF एक्सपोर्ट हो गयाPDF एक्सपोर्ट करेंPDF पृष्ठपिछला पृष्ठअगला पृष्ठPDF सहेजें…PDF तैयार हो रहा है…PDF दस्तावेज़ फोल्डर के अंदर PNG, JPEG और GIF फ़ाइलों का समर्थन करता है।अपेक्षित छवि या 16 MB से अधिकअमान्य छवि या 40 मेगापिक्सल से अधिकप्रिंट करने से पहले रॉ HTML को Markdown से बदलें।छवि एम्बेड नहीं हो सकीअमान्य लिंकहेडिंग नहीं मिलायह लिंक PDF में शामिल नहीं किया जा सकताPDF एक्सपोर्ट के लिए स्थानीय Chrome या Chromium की आवश्यकता है। यदि आवश्यक हो तो JIMO_CHROME को उसकी एक्जीक्यूटेबल सेट करें।Chrome प्रिंट नहीं कर पायाअपूर्ण PDF। Chrome और टैम्पोररी डायरेक्टरी की जाँच करें।एक UTF-8 टेक्स्ट फ़ाइल चुनेंडिस्क पर फ़ाइल बदल गई है। दोनों संस्करण रखने के लिए एक कॉपी सेव करें।अमान्य पृष्ठ संख्याPDF प्रीव्यू उपलब्ध नहींअसमर्थित फॉर्मेटिंग को संरक्षित रखने के लिए स्रोत मोड में खोला गया।नाम निर्दिष्ट हेडिंगछविउद्धरणउद्धरण जोड़ेंखंड निकालेंखंड कॉपी करेंकोड कॉपी करेंटेक्स्ट चुनें या कोर्सर एक पैराग्राफ, टेबल पंक्ति या कोड ब्लॉक में रखें।पहले टेक्स्ट या एक डेटा पंक्ति चुनें।कॉपी किया गयापहले ही उद्धरणों मेंहेडिंग शामिल करेंMarkdown समीक्षा करेंकॉपी करेंऊपर ले जाएंनीचे ले जाएंहटाएंस्रोत पर जाएंएक नोट जोड़ें…संक्षिप्त छवि रखेंवर्तमान चयन का उपयोग करेंस्रोत बदला। इस उद्धरण की जाँच करें।सेव किया गया उद्धरण का उपयोग कर रहा हैमूल ड्राफ्ट अब अधिक नहीं खुला है।बंद करने से पहले उछुलाने को देखें?उछुलाने को देखेंउछुलाने अस्थायी हैं। इस खिड़की को बंद करने से वे साफ़ हो जाएंगे।उद्धरण.mdउछुलाने बचाए गएशेयर करने से पहले लिंक और छवि के उद्देश्यों की जाँच करें।क्लिपबोर्ड से खोलेंपीछे जाएंडिस्क से पुनः लोड किया गयाडिस्क पर फ़ाइल बदल गईतुलना करेंडिस्क परवर्तमान ड्राफ़्टडिस्क संस्करण लोड करेंबंद करेंफ़ाइल फिर से बदल गई। कॉपी करने से पहले देखें।नोट लिखेंएक विचार पकड़ें और पढ़ते हुए उसे सुधारें। कुछ टेक्स्ट चुनें और **बॉल्ड**, *इटालिक* या `लाइनर कोड` का प्रयोग करें।एक लाइन से शुरू करेंएक हेडिंग के लिए लाइन की शुरुआत में `#` और एक स्पेस टाइप करें। आउटलाइन का उपयोग करके एक सेक्शन में छलांगें।एक टेबल रॉय में, ⌘⇧E दबाकर उस रॉय के साथ अपने कॉलम हेडर निकालें।इसे प्रयोग करेंड्राफ़्ट पढ़ेंएक उपयोगी पैराग्राफ निकालेंPDF का नज़रिया देखेंशॉर्टकटकार्यJimo · Markdown संपादकसंपादक खोलने के लिए बिना आर्ग्युमेंट के चलाएँ। open, export, outline या stats के साथ stdin से पढ़ने के लिए - का उपयोग करें।open मौजूदा विंडो का उपयोग करता है। --source, --focus, --line (1 से), --wait या stdin के साथ यह अलग विंडो खोलकर प्रतीक्षा करता है।new एक खाली दस्तावेज़ खोलता है या दिए गए पथ पर एक फ़ाइल बनाता है। --stdin प्रारंभिक टेक्स्ट पढ़ता है। append इनपुट स्ट्रीम को अतिरिक्त नई लाइन के बिना जोड़ता है।export डिफ़ॉल्ट रूप से stdout पर जाता है। --force मौजूदा आउटपुट को प्रतिस्थापित करता है। स्थानीय Chrome या Chromium के माध्यम से PDF के लिए --pdf या एक .pdf पथ का उपयोग करें।जिन फ़ाइलनामों में डैश या कमांड के साथ मेल खाते हैं, उनके लिए jimo open -- FILE का उपयोग करें।उपयोग के लिए jimo --help चलाएं।एक फ़ाइल पथ निर्दिष्ट करेंएक आउटपुट पथ निर्दिष्ट करेंलाइन शून्य से अधिक होनी चाहिएकेवल नियमित फ़ाइलों को ओवरराइट किया जा सकता हैइनपुट फ़ाइल ओवरराइट नहीं किया जा सकताचौड़ाई फिट करेंपेज फिट करेंपिछला संस्करणइस पंक्ति को निकालें",
+	[]uint16{
+		4, 12, 38, 18, 38, 28, 27, 61, 152, 105, 18, 22, 25, 25, 67, 92,
+		49, 56, 15, 48, 15, 21, 34, 54, 66, 43, 38, 41, 116, 16, 58, 19,
+		47, 42, 61, 44, 22, 9, 18, 15, 20, 20, 15, 18, 15, 34, 47, 28,
+		43, 28, 24, 25, 31, 31, 47, 50, 54, 34, 31, 28, 22, 28, 31, 21,
+		58, 43, 12, 44, 31, 28, 72, 49, 59, 35, 61, 18, 15, 91, 186, 53,
+		48, 44, 19, 31, 28, 25, 46, 162, 67, 89, 105, 58, 31, 44, 95, 276,
+		58, 134, 66, 179, 53, 60, 179, 56, 9, 18, 37, 31, 35, 35, 190, 99,
+		35, 54, 47, 43, 25, 29, 32, 15, 35, 38, 50, 67, 93, 98, 87, 88,
+		44, 168, 21, 41, 149, 53, 25, 68, 55, 28, 22, 46, 60, 22, 117, 25,
+		283, 52, 273, 162, 41, 40, 75, 48, 21, 15, 35, 263, 260, 391, 368, 214,
+		63, 70, 73, 77, 122, 99, 41, 32, 37, 54,
+	})
+
+// textsHr are the messages without arguments in hr.
+var textsHr = i18n.NewTexts("JimoJezikJezik sustavaHrvatskiNespremljenoPisanje bilješki.mdBez naslovaRadnja nije uspješno izvršenaUnesite web adresu, vezu naslova ili relativni put do Markdowna.Nespremljene promjene bit će izgubljene.SpremiNemoj spremitiOdustaniSpremljenoOdaberi drugo ime ili koristi Sačuvaj.Nije moguće prepisati trenutni dokumentHTML izvezenStruktura dokumentaDatotekaSpremi kao…PapirMargineBrojevi stranicaUsporedi s datotekom…Usporedi s međuspremnikomPrihvati promjenuNedavne datotekeObnovi kopijuKopirati sliku u mapu dokumenta?RiješenoPomicanje pisaćeg strojaNačin čitanjaIzvezi PDF…Izvezi HTML…Kopiraj kao MarkdownMarkdown kopiranModus fokusaNovoOtvori…NađiNaslov 1Naslov 2PodebljanoKursivnoPrekriženoUređeni kodUredi vezuBodirana listaBrojirana listaPopis zadatakaCitatBlok kodaUmetni tablicuUmetni sliku…Uredi tablicuUmetni red ispodUmetni stupac desnoObriši redObriši stupacObriši tablicuAdresa vezeUkloni vezuPrimijeniStrukturaJoš nema naslovaIzvor MarkdownaTijeloPočni pisanje…Prethodno ukladnoSljedeće ukladnoZamijeni sZamijeniZamijeni sveZatvori pretraguIzazmi iz modusa fokusaUrednikIzvorSadržaj se promijenio. Ponovno pregledaj.Tekst ili slike su se promijenili. Ponovno pregledaj prije izvoza.Odaberi drugačiji .pdf datotekuPDF je izvezenIzvezi PDFStranica PDF-aPrethodna stranicaSljedeća stranicaSpremi PDF…Priprema PDF-a…PDF podržava PNG, JPEG i GIF datoteke unutar mape dokumenta.Nepročitna slika ili veća od 16 MBNevaljana slika ili više od 40 megapikselaZamijeni sirovi HTML s Markdownom prije tiskanja.Nije moguće ugraditi slikuNevaljan linkNaslov nije pronađenOvaj link ne može biti uključen u PDFIzvoz PDF-a zahtijeva lokalni Chrome ili Chromium. Postavi JIMO_CHROME na njegov izvršni ako je potrebno.Chrome nije mogao tiskatiNezavršeni PDF. Provjeri Chrome i privremenu mapu.Odaberi tekstualnu datoteku UTF-8Datoteka se promijenila na disku. Sačuvaj kopiju kako bi se zadržale obje verzije.Nevaljan broj stranicePregled PDF-a nedostupanOtvoren u načinu izvora kako bi se očuvali nekompatibilni formati.Naslov bez nazivaSlikaIsječciDodaj isječakIzvuci sekcijuKopiraj sekcijuKopiraj kodOdaberi tekst ili postavi kursor u pasus, red tablice ili blok koda.Prvo odaberi tekst ili jedan red podataka.KopiranoVeć u izjecatcimaUključi naslovePregled MarkdownaKopirajPomakni gorePomakni doljeUkloniIdi na izvorDodaj napomenu…Zadrži snimakKoristi trenutni odabrani tekstIzvor se promijenio. Provjeri ovaj izjecetak.Koristi sačuvani izjecetakOriginalni nacrt više nije otvoren.Sačuvati izvadke prije zatvaranja?Pregledaj isječkeIzvadci su privremeni. Zatvaranje ovog prozora ih briše.Isječci.mdIzvadci sačuvaniProvjerite linkove i destinacije slika prije dijeljenja.Otvoriti iz OdbijanjaIdi nazadPonovno učitano s diskaDatoteka je promijenjena na diskuUsporediNa diskuTrenutni nacrtUčitaj verziju s diskaZatvoriIzvori su se ponovno promijenili. Pregledajte prije kopiranja.Pisanje bilješkiZaplijeni ideju i poboljšaj ju dok čitaš. Odaberi neki tekst i pokušaj **podebljano**, *kurziv* ili `inline code`.Započni s redomUkucaj `#` i razmak na početku reda za naslov. Korišći izlazak, skoči do sekcije.U redu tablice, pritisni ⌘⇧E da izvučeš red s njegovim zaglavljima stupaca.Pokušaj toPročitaj nacrtIzvuči korisni pasusPregled PDF-aPrečaciRadnjaJimo · Editor MarkdownaPokrenite bez argumenata za otvaranje uređivača. Uz open, export, outline ili stats upotrijebite - za čitanje sa stdin.open koristi trenutačni prozor. Uz --source, --focus, --line (od 1), --wait ili stdin otvara zaseban prozor i čeka.new otvara praznu dokumentaciju ili stvara datoteku na zadatim putu. --stdin čita početni tekst. append dodaje ulazni tok bez dodatnog novog retka.export po defaultu koristi stdout. --force zamjenjuje postojeći izlaz. Korišći --pdf ili put do .pdf za PDF putem lokalnog Chromea ili Chromium-a.Koristi jimo open -- FILE za imena datoteka koja počinju s pomakom ili odgovaraju komandi.Pokreni jimo --help za upotrebu.Zadefiniraj put do datotekeZadefiniraj put do izlazaRed mora biti veći od nuleMože se prepisati samo redovnim datotekamaNe može se prepisati ulazna datotekaPridrži širinuPridrži stranicuPrethodna verzijaIzvuči ovu red",
+	[]uint16{
+		4, 5, 13, 8, 12, 20, 11, 31, 64, 41, 6, 14, 8, 10, 39, 40,
+		12, 19, 8, 13, 5, 7, 16, 23, 26, 17, 16, 13, 32, 9, 25, 15,
+		13, 14, 20, 16, 12, 4, 9, 5, 8, 8, 10, 8, 11, 12, 10, 14,
+		15, 14, 5, 9, 14, 15, 13, 16, 19, 11, 14, 15, 11, 11, 9, 9,
+		17, 15, 6, 17, 17, 17, 10, 8, 12, 16, 23, 7, 5, 42, 66, 32,
+		14, 10, 14, 18, 18, 13, 17, 61, 36, 43, 49, 27, 13, 21, 39, 106,
+		25, 51, 33, 84, 22, 24, 68, 17, 5, 8, 14, 14, 15, 11, 68, 42,
+		8, 18, 16, 17, 7, 12, 13, 6, 12, 17, 14, 31, 45, 27, 36, 35,
+		18, 57, 11, 17, 56, 21, 9, 24, 33, 8, 8, 14, 23, 7, 62, 17,
+		118, 16, 85, 81, 11, 15, 21, 13, 8, 6, 24, 122, 117, 149, 149, 91,
+		32, 27, 25, 27, 43, 37, 16, 17, 17, 15,
+	})
+
+// textsHu are the messages without arguments in hu.
+var textsHu = i18n.NewTexts("JimoNyelvRendszer nyelveMagyarNincs mentveJegyzetek írása.mdNévtelenA művelet végrehajtása nem sikerültÍrjon be egy webcímet, egy fejléc-hivatkozást vagy egy relatív Markdown-páthoz.A nem mentett módosítások elvesznek.MentésNe mentseMégsemMentveVálasszon más névet, vagy Mentsen.Nem lehet felülírni a jelenlegi dokumentumotHTML-be exportálvaDokumentumvázlatFájlMentés másként…PapírMargókOldalszámokÖsszehasonlítás fájllal…Összehasonlítás a vágólappalMódosítás elfogadásaLegutóbbi fájlokMásolat helyreállításaMásolja a képet a dokumentum mappájába?MegoldvaÍrógépes görgetésOlvasási nézetPDF exportálása…HTML-be exportálás…Másolás Markdown formátumbanMarkdown másolvaFókusz módÚjMegnyitás…KeresésFejléc 1Fejléc 2FélkövérDőltÁthúzottBelső kódHivatkozás szerkesztésePontozott listaSzámozott listaFeladatlistaIdézetKódblokkTábla beszúrásaKép beszúrása…Tábla szerkesztéseSor beszúrása alulraOszlop beszúrása jobbraSor törléseOszlop törléseTábla törléseHivatkozás címeHivatkozás eltávolításaAlkalmazásVázlatMég nincsenek címsorokMarkdown forrásTestKezdje írni…Előző egyezésKövetkező egyezésCseréljen erreCseréljenCseréljen mindKeresés bezárásaFókusz mód kiSzerkesztőForrásA tartalom megváltozott. Frissítse előnézetet.A szöveg vagy képek megváltoztak. Exportálás előtt frissítse előnézetet.Válasszon egy másik .pdf fájltPDF exportálvaPDF exportálásaPDF oldalElőző oldalKövetkező oldalPDF mentése…PDF előkészítése…A PDF támogatja a PNG, JPEG és GIF fájlokat a dokumentum mappa belsejében.Olvashatatlan kép vagy nagyobb, mint 16 MBÉrvénytelen kép vagy több, mint 40 megapikselCsere a nyers HTML Markdown-ra nyomtatás előtt.Nem sikerült beágyazni a képetÉrvénytelen hivatkozásFejléc nem találhatóEz a hivatkozás nem szerehet be PDF-beA PDF export lokális Chrome vagy Chromium elkötelező. Állítsa be a JIMO_CHROME változót a végrehajtható fájlra, ha szükséges.A Chrome nem tudtán nyomtatniNem teljes PDF. Ellenőrizze a Chrome-t és a ideiglenes mappát.Válasszon egy UTF-8 szöveges fájltA fájl megváltozott a lemezen. Ments egy másolatot, hogy mindkét verzió megmaradjon.Érvénytelen oldalszámPDF előnézet nem elérhetőMegnyitva forrás módban a nem támogatott formázás megőrzése érdekében.Névtelen fejlécKépRészletekRészlet hozzáadásaKivonjon szekciótMásoljon szekciótMásoljon kódotVálasszon szöveget vagy helyezze a kurzort egy bekezdés, táblázat sor vagy kódblokkba.Válasszon először szöveget vagy egy adat sor.MásolvaMár a kivágatok közöttInkldálja a fejlécetNézelet MarkdownMásolásFeléLefeléEltávolításMenjen a forráshozAdjon jegyzetet…Tartsa snapshototHasználja a jelenlegi kiválasztástA forrás megváltozott. Ellenőrizze ezt a kivágatot.Mentett kivágat használataAz eredeti vázlat már nem nyitva.Mentszementek elmentése bezáráskor?Részletek áttekintéseMentszementek ideiglenesek. Az ablak bezárása törli őket.Részletek.mdMentszementek elmentveKeresse meg a hivatkozások és képek célpontjait megosztás előtt.Megnyitás VágólapbólVisszaUjraterölt a lemezbőlFájl megváltozott a lemezenÖsszehasonlításLemezenJelenlegi vázlatLemezverzió betöltéseBezárásForrás újra megváltozott. Áttekessen másolás előtt.Jegyzetek írásaRögzítse az ötletét és finomítsa olvasása közben. Válasszon ki szöveget és próbálja **főszöveget**, *dőzött szöveget* vagy `beágyazott kódot`.Kezdés sorralÍrjon `#` és egy szóközöt egy sor elején a címekhez. Használja a vázlatot a szekciók közötti ugráláshoz.Egy táblázat sorában nyomja a ⌘⇧E gombot a sor és oszlopcímekkel együtt kinyerésére.Próbálja kiÁttekessen a vázlatotKeresse ki a hasznos bekezdéstElőnézet a PDF-bőlGyorsbillentyűkCselekvésJimo · Markdown szerkesztőFuttasson argumentumok nélkül a szerkesztő megnyitásához. Használjon - a stdin-bel olvasáshoz open, export, outline vagy stats parancsoknál.Open újrahasznosítja a jelenlegi ablakot. --source, --focus, --line (1-ből), --wait vagy stdin egy külön ablakot nyit és vár.new egy üres dokumentumot nyit vagy létrehoz egy fájlt a megadott útvonalon. --stdin kezdeti szöveg olvasása. append stdin hozzáadását anélkül, hogy extra új sor lenne.export alapértelmezett stdout. --force létező kimenet helyettesítése. Használjon --pdf vagy egy .pdf útvonalat a helyi Chrome vagy Chromium via PDF-ért.Használjon jimo open -- FILE olyan fájlnévvel, amely csillaggal kezdődik vagy egy parancsot illeszkedik.Futtassa a jimo --help parancsot a használati útmutatóért.Adjon meg egy fájlútvonalatAdjon meg egy kimenetútvonalatA sorok szála nagyobb kell legyen nullánálCsak szabványos fájlokat lehet felülírniNem lehet felülírni a bemeneti fájltSzélesség illesztéseOldal illesztéseElőző verzióSor kiemelése",
+	[]uint16{
+		4, 5, 15, 6, 12, 20, 9, 39, 85, 39, 7, 9, 7, 6, 37, 46,
+		19, 17, 5, 20, 6, 7, 12, 30, 33, 24, 18, 26, 43, 8, 22, 16,
+		20, 23, 31, 17, 12, 3, 13, 8, 9, 9, 11, 5, 10, 11, 25, 15,
+		16, 12, 7, 9, 18, 19, 20, 22, 25, 13, 16, 16, 17, 27, 11, 7,
+		24, 16, 4, 15, 16, 20, 15, 10, 15, 19, 15, 11, 7, 50, 81, 33,
+		15, 17, 9, 13, 17, 15, 23, 78, 43, 49, 49, 33, 25, 23, 39, 137,
+		30, 65, 37, 89, 24, 29, 79, 17, 4, 10, 21, 18, 19, 16, 92, 49,
+		8, 26, 22, 17, 9, 5, 7, 14, 19, 18, 17, 37, 55, 28, 35, 38,
+		24, 61, 13, 22, 70, 24, 6, 23, 29, 18, 7, 17, 24, 9, 58, 17,
+		162, 14, 118, 96, 13, 23, 31, 21, 16, 10, 28, 148, 132, 180, 160, 108,
+		62, 29, 31, 45, 44, 39, 23, 17, 15, 14,
+	})
+
+// textsId are the messages without arguments in id.
+var textsId = i18n.NewTexts("JimoBahasaDefault sistemBahasa IndonesiaBelum disimpanMenulis catatan.mdTanpa judulTidak dapat menyelesaikan aksiMasukkan alamat web, tautan judul, atau jalur Markdown relatif.Perubahan yang belum disimpan akan hilang.SimpanJangan simpanBatalTelah disimpanPilih nama lain atau gunakan Simpan.Tidak dapat menimpa dokumen saat iniHTML telah dieksporKerangka dokumenFileSimpan sebagai…KertasMarginNomor halamanBandingkan dengan file…Bandingkan dengan papan klipTerima perubahanFile terbaruPulihkan salinanSalin gambar ke folder dokumen?SelesaiGulir mesin tikMode bacaEkspor PDF…Ekspor HTML…Salin sebagai MarkdownMarkdown disalinMode fokusBaruBuka…CariJudul 1Judul 2TebalMiringCoretKode barisEdit tautanDaftar berpoinDaftar bernomorDaftar tugasKutipanBlok kodeSisipkan tabelSisipkan gambar…Edit tabelSisipkan baris di bawahSisipkan kolom di sebelah kananHapus barisHapus kolomHapus tabelAlamat tautanHapus tautanTerapkanKerangkaBelum ada judulSumber MarkdownIsiMulai menulis…Korespondensi sebelumnyaKorespondensi berikutnyaGanti denganGantiGanti semuaTutup pencarianKeluar dari mode fokusEditorSumberKonten berubah. Pratinjau ulang.Teks atau gambar berubah. Pratinjau ulang sebelum mengekspor.Pilih file .pdf yang berbedaPDF dieksporEkspor PDFHalaman PDFHalaman sebelumnyaHalaman berikutnyaSimpan PDF…Sedang menyiapkan PDF…PDF mendukung file PNG, JPEG, dan GIF di dalam folder dokumen.Gambar tidak dapat dibaca atau lebih besar dari 16 MBGambar tidak valid atau lebih dari 40 megapikselGanti HTML mentah dengan Markdown sebelum mencetak.Tidak dapat menyematkan gambarTautan tidak validJudul tidak ditemukanTautan ini tidak dapat disertakan dalam PDFEkspor PDF memerlukan Chrome atau Chromium lokal. Set JIMO_CHROME ke eksekutifnya jika diperlukan.Chrome tidak dapat mencetakPDF tidak lengkap. Periksa Chrome dan direktori sementara.Pilih file teks UTF-8File berubah di disk. Simpan salinan untuk mempertahankan kedua versi.Nomor halaman tidak validPratinjau PDF tidak tersediaDibuka dalam mode sumber untuk mempertahankan format yang tidak didukung.Judul tanpa judulGambarKutipanTambah kutipanKutip bagianSalin bagianSalin kodePilih teks atau letakkan kursor pada paragraf, baris tabel, atau blok kode.Pilih teks atau baris data tunggal terlebih dahulu.DiksalinSudah dalam ekskripSertakan judulUji MarkdownSalinGeser ke atasGeser ke bawahHapusPergi ke sumberTambah catatan…Tetap ambil tangkapanGunakan seleksi saat iniSumber berubah. Periksa ekskrip ini.Menggunakan ekskrip tersimpanDraf asli tidak lagi terbuka.Simpan fragmen sebelum menutup?Tinjau kutipanFragmen bersifat sementara. Menutup jendela ini akan menghapusnya.Kutipan.mdFragmen tersimpanPeriksa tujuan link dan gambar sebelum membagikan.Buka dari ClipboardKembaliDiload ulang dari diskFile berubah di diskBandingkanDi diskDraf saat iniMuat versi diskTutupSumber berubah lagi. Lihat sebelum menyalin.Menulis catatanTangkap sebuah ide dan tingkatkan saat Anda membaca. Pilih beberapa teks dan coba **tebal**, *miring* atau `kode baris`.Mulai dengan barisKetik `#` dan spasi di awal baris untuk judul. Gunakan kerangka untuk melompat ke bagian.Dalam baris tabel, tekan ⌘⇧E untuk mengekstrak baris beserta header kolomnya.Coba sekarangBaca drafEkstrak paragraf yang bergunaPratinjau PDFPintasanAksiJimo · Editor MarkdownJalankan tanpa argumen untuk membuka editor. Gunakan - untuk stdin dengan open, export, outline atau stats.Open menggunakan jendela saat ini. --source, --focus, --line (dari 1), --wait atau stdin membuka jendela terpisah dan menunggu.new membuka dokumen kosong atau membuat file di jalur yang diberikan. --stdin membaca teks awal. append menambahkan stdin tanpa baris baru tambahan.export default ke stdout. --force mengganti output yang ada. Gunakan --pdf atau jalur .pdf untuk PDF melalui Chrome atau Chromium lokal.Gunakan jimo open -- FILE untuk nama file yang dimulai dengan tanda dash atau cocok dengan perintah.Jalankan jimo --help untuk penggunaan.Spesifikkan jalur fileSpesifikkan jalur outputBaris harus lebih dari nolHanya bisa menimpa file regulerTidak bisa menimpa file inputSesuaikan lebarSesuaikan halamanVersi sebelumnyaKutip baris ini",
+	[]uint16{
+		4, 6, 14, 16, 14, 18, 11, 30, 63, 42, 6, 13, 5, 14, 36, 36,
+		19, 16, 4, 17, 6, 6, 13, 25, 28, 16, 12, 16, 31, 7, 15, 9,
+		13, 14, 22, 16, 10, 4, 7, 4, 7, 7, 5, 6, 5, 10, 11, 14,
+		15, 12, 7, 9, 14, 18, 10, 23, 31, 11, 11, 11, 13, 12, 8, 8,
+		15, 15, 3, 16, 24, 24, 12, 5, 11, 15, 22, 6, 6, 32, 61, 28,
+		12, 10, 11, 18, 18, 13, 24, 62, 53, 48, 51, 30, 18, 21, 43, 98,
+		27, 58, 21, 70, 25, 28, 73, 17, 6, 7, 14, 12, 12, 10, 75, 51,
+		8, 19, 14, 12, 5, 13, 14, 5, 15, 17, 21, 24, 36, 29, 29, 31,
+		14, 66, 10, 17, 50, 19, 7, 22, 20, 10, 7, 13, 15, 5, 44, 15,
+		120, 18, 89, 81, 13, 9, 29, 13, 8, 4, 23, 107, 127, 148, 136, 100,
+		38, 22, 24, 26, 31, 29, 15, 17, 16, 15,
+	})
+
+// textsIt are the messages without arguments in it.
+var textsIt = i18n.NewTexts("JimoLinguaPredefinito del sistemaItalianoNon salvatoScrittura di note.mdSenza titoloAzione non completataInserisci un indirizzo web, un link all'intestazione o un percorso Markdown relativo.Le modifiche non salvate verranno perse.SalvaNon salvareAnnullaSalvatoScegli un altro nome o usa Salva.Impossibile sovrascrivere il documento correnteEsportato in HTMLStruttura del documentoFileSalva come…CartaMarginiNumeri di paginaConfronta con file…Confronta con gli appuntiAccetta modificaFile recentiRipristina una copiaCopiare l’immagine nella cartella del documento?RisoltoScorrimento macchina da scrivereModalità letturaEsporta PDF…Esporta in HTML…Copia come MarkdownMarkdown copiatoModalità focalizzataNuovoApri…TrovaIntestazione 1Intestazione 2GrassettoCorsivoBarratoCodice inlineModifica linkElenco puntatoElenco numeratoElenco di attivitàCitazioneBlocco di codiceInserisci tabellaInserisci immagine…Modifica tabellaInserisci riga sottoInserisci colonna a destraElimina rigaElimina colonnaElimina tabellaIndirizzo del linkRimuovi linkApplicaStrutturaNessun titolo presenteSorgente MarkdownCorpoInizia a scrivere…Corrispondenza precedenteCorrispondenza successivaSostituisci conSostituisciSostituisci tuttoChiudi ricercaEsci dalla modalità di focusEditorSorgenteContenuto modificato. Riprevedi.Testo o immagini modificati. Riprevedi prima dell'esportazione.Scegli un file .pdf diversoPDF esportatoEsporta PDFPagina PDFPagina precedentePagina successivaSalva PDF…Preparazione PDF…PDF supporta file PNG, JPEG e GIF all'interno della cartella del documento.Immagine illeggibile o superiore a 16 MBImmagine non valida o superiore a 40 megapixelSostituisci l'HTML grezzo con Markdown prima della stampa.Impossibile incorporare l'immagineLink non validoIntestazione non trovataQuesto link non può essere incluso in un PDFL'esportazione PDF richiede Chrome o Chromium locali. Imposta JIMO_CHROME al suo eseguibile se necessario.Chrome non può stamparePDF incompleto. Controlla Chrome e la cartella temporanea.Scegli un file di testo UTF-8Il file è stato modificato sul disco. Salva una copia per conservare entrambe le versioni.Numero di pagina non validoAnteprima PDF non disponibileAperto in modalità sorgente per preservare il formato non supportato.Titolo senza nomeImmagineEstrattiAggiungi estrattoEstrai sezioneCopia sezioneCopia codiceSeleziona testo o posiziona il cursore in un paragrafo, una riga di tabella o un blocco di codice.Seleziona prima il testo o una singola riga di dati.CopiatoGià negli estrattiIncludi intestazioniRivedi MarkdownCopiaSposta verso l'altoSposta verso il bassoRimuoviVai alla sorgenteAggiungi una nota…Mantieni snapshotUsa la selezione correnteLa sorgente è stata modificata. Controlla questo estratto.Uso estratto salvatoLa bozza originale non è più aperta.Salva gli estratti prima di chiudere?Rivedi gli estrattiGli estratti sono temporanei. Chiudendo questa finestra vengono cancellati.Estratti.mdEstratti salvatiControlla destinazioni link e immagine prima di condividere.Apri dal ClipboardIndietroRicaricato dal discoFile modificato sul discoConfrontaSul discoBozza correnteCarica versione dal discoChiudiLa sorgente è cambiata di nuovo. Rivedi prima di copiare.Scrittura di noteCattura un'idea e raffinala mentre leggi. Seleziona del testo e prova **grassetto**, *corsivo* o `codice inline`.Inizia con una rigaDigita `#` e uno spazio all'inizio di una riga per un titolo. Usa l'indice per saltare a una sezione.In una riga di tabella, premi ⌘⇧E per estrarre la riga con le sue intestazioni di colonna.ProvaloLeggi la bozzaEstrai un paragrafo utileAnteprima del PDFScorciatoieAzioneJimo · Editor MarkdownEsegui senza argomenti per aprire l'editor. Usa - per stdin con open, export, outline o stats.Open riutilizza la finestra corrente. --source, --focus, --line (da 1), --wait o stdin aprono una finestra separata e attendono.new apre un documento vuoto o crea un file al percorso specificato. --stdin legge il testo iniziale. append aggiunge stdin senza un nuovo riga.export predefinito su stdout. --force sovrascrive l'esistente. Usa --pdf o un percorso .pdf per PDF via Chrome locale o Chromium.Usa jimo open -- FILE per nomi file che iniziano con un trattino o corrispondono a un comando.Esegui jimo --help per l'uso.Specifica un percorso fileSpecifica un percorso outputLa riga deve essere maggiore di zeroPuò sovrascrivere solo file regolariNon può sovrascrivere il file di inputAdatta larghezzaAdatta paginaVersione precedenteEstrai questa riga",
+	[]uint16{
+		4, 6, 23, 8, 11, 20, 12, 21, 85, 40, 5, 11, 7, 7, 33, 47,
+		17, 23, 4, 13, 5, 7, 16, 21, 25, 16, 12, 20, 50, 7, 32, 17,
+		14, 18, 19, 16, 21, 5, 7, 5, 14, 14, 9, 7, 7, 13, 13, 14,
+		15, 19, 9, 16, 17, 21, 16, 20, 26, 12, 15, 15, 18, 12, 7, 9,
+		22, 17, 5, 20, 25, 25, 15, 11, 17, 14, 29, 6, 8, 32, 63, 27,
+		13, 11, 10, 17, 17, 12, 19, 75, 40, 46, 58, 34, 15, 24, 45, 106,
+		24, 58, 29, 91, 27, 29, 70, 17, 8, 8, 17, 14, 13, 12, 98, 52,
+		7, 19, 20, 15, 5, 19, 21, 7, 17, 20, 17, 25, 59, 20, 38, 37,
+		19, 75, 11, 16, 60, 18, 8, 20, 25, 9, 9, 14, 25, 6, 58, 17,
+		113, 19, 101, 94, 7, 14, 25, 17, 11, 6, 23, 94, 128, 143, 129, 94,
+		29, 26, 28, 36, 37, 39, 16, 13, 19, 18,
+	})
+
+// textsJa are the messages without arguments in ja.
+var textsJa = i18n.NewTexts("Jimo言語システム設定に従う日本語未保存執筆ノート.md無題操作を完了できませんでしたURL、見出しへのリンク、または Markdown の相対パスを入力してください保存していない変更は失われます。保存保存しないキャンセル保存しました別のファイル名を選ぶか、保存を使ってください。現在の書類は上書きできませんHTML を書き出しましたアウトラインファイル別名で保存…用紙余白ページ番号別のファイルと比較…クリップボードと比較変更を採用最近のファイルコピーを復元画像を文書のフォルダにコピーしますか？解決済みタイプライタースクロール閲覧モードPDF に書き出す…HTML に書き出す…Markdown としてコピーMarkdown をコピーしました集中モード新規開く…検索見出し 1見出し 2太字斜体取り消し線インラインコードリンクを編集箇条書き番号付きリストタスクリスト引用コードブロック表を挿入画像を挿入…表を編集下に行を挿入右に列を挿入行を削除列を削除表を削除リンク先リンクを削除適用目次見出しがありませんMarkdown ソース本文書き始めましょう…前の一致次の一致置換後の文字列置換すべて置換検索を閉じる集中モードを終了編集に戻るソース内容が変わりました。もう一度プレビューしてください。本文または画像が変わりました。書き出す前に再度プレビューしてください。別の PDF ファイルを選択してくださいPDF を書き出しましたPDF に書き出すPDF ページ前のページ次のページPDF を保存…PDF を作成中…PDF では書類のフォルダ内の PNG、JPEG、GIF 画像のみ使用できます。画像を読み込めないか、16 MB を超えています画像が無効か 4000 万画素を超えています印刷する前に生の HTML を Markdown に置き換えてください。画像を埋め込めません無効なリンク見出しが見つかりませんこのリンクを PDF に含めることはできませんPDF の書き出しには Chrome または Chromium が必要です。JIMO_CHROME で実行ファイルを指定できます。Chrome で印刷できませんでしたPDF が不完全です。Chrome と一時フォルダを確認してください。UTF-8 テキストファイルを選択してくださいディスク上のファイルが変更されました。両方を残すには別名で保存してください。無効なページ番号PDF をプレビューできません未対応の書式を保持するためソースモードで開きました。無題の見出し画像抜粋抜粋に追加この節を抜粋この節をコピーコードをコピーテキストを選択するか、段落・表の行・コード内にカーソルを置きます。テキストを選択するか、データ行をクリックしてください。コピーしましたすでに追加済みです見出しを含める内容を確認コピー上に移動下に移動削除原文へメモを追加…元の抜粋を使う選択内容で置き換える原文が変わりました。抜粋を確認してください。元の抜粋を保持未保存の原稿は閉じられました。閉じる前に抜粋を保存しますか？抜粋を確認このウィンドウを閉じると抜粋が消えます。抜粋.md抜粋を保存しました共有前にリンク先と画像を確認してください。クリップボードから開く戻るディスクから再読み込みしました外部で変更されました比較ディスク上現在の下書きディスクから読み込む閉じる原文が再び変更されました。もう一度確認してください。執筆ノート思いついたことを書き留め、読み返しながら整えましょう。文字を選んで **太字**、*斜体*、`インラインコード` を試してください。一行から始める行頭に `#` とスペースを入力すると見出しになります。目次をクリックして移動できます。表の行にカーソルを置き、⌘⇧E で見出し行と一緒に抜粋できます。試してみましょう下書きを読み返す必要な段落を抜粋するPDF をプレビューするショートカット操作Jimo · Markdown エディタ引数なしでエディタを開きます。open、export、outline、stats は - で標準入力を読み込みます。通常は既存のウィンドウを使用。--source、--focus、--line（1 から）、--wait または標準入力では別ウィンドウを開き、閉じるまで待ちます。new は空の書類を開き、パス指定時はファイルを作成します。--stdin は初期テキストを読み込みます。append は改行を追加せずに標準入力を追記します。export は標準出力に書き出します。--force は既存ファイルを上書きします。--pdf または .pdf の出力先でローカルの Chrome または Chromium を使用します。ファイル名がコマンドと同じ場合やハイフンから始まる場合は jimo open -- FILE を使用してください。jimo --help を参照してくださいファイルパスを指定してください出力先を指定してください行番号は 1 以上にしてください通常ファイルのみ上書きできます入力ファイルは上書きできません幅に合わせるページ全体更新前この行を抜粋",
+	[]uint16{
+		4, 6, 27, 9, 9, 18, 6, 39, 94, 48, 6, 15, 15, 18, 69, 42,
+		29, 18, 12, 18, 6, 6, 15, 30, 30, 15, 21, 18, 57, 12, 36, 15,
+		22, 23, 27, 33, 15, 6, 9, 6, 11, 11, 6, 6, 15, 24, 18, 12,
+		21, 18, 6, 21, 12, 18, 12, 18, 18, 12, 12, 12, 12, 18, 6, 6,
+		27, 18, 6, 27, 12, 12, 21, 6, 15, 18, 24, 15, 9, 78, 105, 50,
+		28, 19, 13, 15, 15, 16, 19, 88, 60, 54, 76, 30, 18, 33, 59, 127,
+		40, 83, 57, 114, 24, 37, 78, 18, 6, 6, 15, 18, 21, 21, 99, 81,
+		21, 27, 21, 15, 9, 12, 12, 6, 9, 18, 21, 30, 66, 21, 45, 45,
+		15, 60, 9, 27, 63, 33, 6, 45, 30, 6, 15, 18, 30, 9, 78, 15,
+		178, 21, 122, 92, 24, 24, 30, 28, 21, 6, 29, 122, 183, 202, 198, 133,
+		39, 45, 36, 42, 45, 45, 18, 15, 9, 18,
+	})
+
+// textsKo are the messages without arguments in ko.
+var textsKo = i18n.NewTexts("Jimo언어시스템 언어한국어저장 안 됨글쓰기 노트.md제목 없음작업을 완료할 수 없습니다웹 주소, 제목 링크 또는 Markdown 파일의 상대 경로를 입력하세요.저장하지 않은 변경 사항은 사라집니다.저장저장 안 함취소저장됨다른 이름을 선택하거나 저장을 사용하세요.현재 문서를 덮어쓸 수 없습니다HTML 내보내기 완료문서 개요파일다른 이름으로 저장…용지여백페이지 번호파일과 비교…클립보드와 비교변경 사항 적용최근 파일사본 복구이미지를 문서 폴더에 복사할까요?해결됨타자기 스크롤읽기 모드PDF로 내보내기…HTML로 내보내기…Markdown으로 복사Markdown 복사 완료집중 모드새 문서열기…찾기제목 1제목 2굵게기울임꼴취소선인라인 코드링크 편집글머리 기호 목록번호 매기기 목록할 일 목록인용문코드 블록표 삽입이미지 삽입…표 편집아래에 행 삽입오른쪽에 열 삽입행 삭제열 삭제표 삭제링크 주소링크 제거적용개요아직 제목이 없습니다Markdown 소스본문글쓰기를 시작하세요…이전 일치 항목다음 일치 항목바꿀 내용바꾸기모두 바꾸기찾기 닫기집중 모드 종료편집기소스내용이 바뀌었습니다. 다시 미리 보세요.본문이나 이미지가 바뀌었습니다. 내보내기 전에 다시 미리 보세요.다른 PDF 파일을 선택하세요PDF 내보내기 완료PDF로 내보내기PDF 페이지이전 페이지다음 페이지PDF 저장…PDF 생성 중…PDF에는 문서 폴더 안의 PNG, JPEG, GIF 이미지만 포함할 수 있습니다.이미지를 읽을 수 없거나 크기가 16MB를 초과합니다이미지가 잘못되었거나 4천만 화소를 초과합니다인쇄하기 전에 HTML 태그를 Markdown으로 바꾸세요.이미지를 삽입할 수 없습니다잘못된 링크제목을 찾을 수 없습니다PDF에 이 링크를 포함할 수 없습니다PDF를 내보내려면 Chrome 또는 Chromium이 설치되어 있어야 합니다. 필요한 경우 JIMO_CHROME에 실행 파일 경로를 지정하세요.Chrome에서 인쇄하지 못했습니다PDF가 불완전합니다. Chrome과 임시 폴더를 확인하세요.UTF-8 텍스트 파일을 선택하세요디스크의 파일이 변경되었습니다. 두 버전을 모두 유지하려면 복사본을 저장하세요.잘못된 페이지 번호PDF 미리 보기를 사용할 수 없습니다지원되지 않는 서식을 유지하도록 소스 모드로 열었습니다.이름 없는 제목이미지발췌발췌 추가이 절 발췌이 절 복사코드 복사텍스트를 선택하거나 단락, 표의 행 또는 코드 블록에 커서를 놓으세요.먼저 텍스트나 데이터 행 하나를 선택하세요.복사됨이미 추가한 발췌입니다제목 포함Markdown 확인복사위로 이동아래로 이동제거원문으로 이동메모 추가…기존 발췌 유지현재 선택 영역으로 교체원문이 바뀌었습니다. 발췌를 확인하세요.기존 발췌를 유지합니다원본 초안이 닫혔습니다.닫기 전에 발췌를 저장할까요?발췌 확인발췌는 임시로 보관되며 이 창을 닫으면 사라집니다.발췌.md발췌 저장 완료공유하기 전에 링크와 이미지 경로를 확인하세요.클립보드에서 열기뒤로디스크에서 다시 불러옴디스크의 파일이 변경되었습니다비교디스크 버전현재 초안디스크 버전 불러오기닫기원문이 다시 바뀌었습니다. 복사하기 전에 확인하세요.글쓰기 노트아이디어를 적고 읽으면서 다듬어 보세요. 텍스트를 선택하고 **굵게**, *기울임꼴* 또는 `인라인 코드`를 적용해 보세요.한 줄부터 시작하기줄 시작 부분에 `#`과 공백을 입력하면 제목이 됩니다. 개요에서 원하는 섹션으로 이동하세요.표의 행에 커서를 놓고 ⌘⇧E를 누르면 머리글과 함께 해당 행을 발췌합니다.직접 해 보기초안 읽기유용한 단락 발췌하기PDF 미리 보기단축키동작Jimo · Markdown 편집기인수 없이 실행하면 편집기가 열립니다. open, export, outline, stats에서 -를 사용하면 stdin을 읽습니다.open은 현재 창을 사용합니다. --source, --focus, --line(1부터), --wait 또는 stdin을 사용하면 별도 창을 열고 기다립니다.new는 빈 문서를 열거나 지정한 경로에 파일을 만듭니다. --stdin은 초기 내용을 읽습니다. append는 추가 줄 바꿈 없이 stdin을 덧붙입니다.export는 기본적으로 stdout에 출력합니다. --force는 기존 출력을 덮어씁니다. --pdf 또는 .pdf 경로를 지정하면 로컬 Chrome 또는 Chromium으로 PDF를 만듭니다.파일 이름이 하이픈으로 시작하거나 명령어와 같으면 jimo open -- FILE을 사용하세요.사용법은 jimo --help를 실행해 확인하세요.파일 경로를 지정하세요출력 경로를 지정하세요줄 번호는 0보다 커야 합니다일반 파일만 덮어쓸 수 있습니다입력 파일을 덮어쓸 수 없습니다너비에 맞추기페이지에 맞추기이전 버전이 행 발췌",
+	[]uint16{
+		4, 6, 16, 9, 14, 19, 13, 36, 85, 53, 6, 14, 6, 9, 59, 43,
+		24, 13, 6, 29, 6, 6, 16, 19, 22, 20, 13, 13, 46, 9, 19, 13,
+		22, 23, 21, 22, 13, 10, 9, 6, 8, 8, 6, 12, 9, 16, 13, 23,
+		23, 14, 9, 13, 10, 19, 10, 20, 23, 10, 10, 10, 13, 13, 6, 6,
+		29, 15, 6, 31, 20, 20, 13, 9, 16, 13, 20, 9, 6, 54, 90, 36,
+		23, 19, 13, 16, 16, 13, 17, 86, 67, 65, 63, 39, 16, 33, 47, 155,
+		41, 70, 41, 112, 26, 47, 79, 20, 9, 6, 13, 14, 14, 13, 95, 60,
+		9, 32, 13, 15, 6, 13, 16, 6, 19, 16, 20, 33, 56, 32, 33, 40,
+		13, 70, 9, 20, 66, 25, 6, 32, 44, 6, 16, 13, 29, 6, 73, 16,
+		159, 26, 124, 102, 17, 13, 29, 17, 9, 6, 26, 129, 148, 177, 195, 109,
+		54, 32, 32, 38, 43, 43, 19, 22, 13, 14,
+	})
+
+// textsLt are the messages without arguments in lt.
+var textsLt = i18n.NewTexts("JimoKalbaSistemos kalbaLietuviųNeišsaugotaRašant pastabas.mdBe pavadinimoVeikimas negalėjo būti baigtasĮveskite interneto adresą, antraštinį nuorodą arba absoliutų Markdown kelią.Neišsaugoti pakeitimai bus prarasti.IšsaugotiNeišsaugotiAtšauktiIšsaugotaPasirinkite kitą pavadinimą arba naudokite „Išsaugoti\".Nepavyko perrašyti dabartinio dokumentoHTML eksportuotasDokumento struktūraFailasIšsaugoti kaip…PopieriusParaštėsPuslapių numeriaiPalyginti su failu…Palyginti su iškarpinePriimti pakeitimąNaujausi failaiAtkurti kopijąKopijuoti paveikslą į dokumento aplanką?IšspręstaRašomosios mašinėlės slinkimasSkaitymo rodinysEksportuoti PDF…Eksportuoti HTML…Kopijuoti kaip MarkdownMarkdown nukopijuotasKoncentracijos režimasNaujasAtidaryti…IeškotiAntraštė 1Antraštė 2ParyškintiKursyvasPerbrauktaĮdėtinis kodasRedaguoti nuorodąTaškinis sąrašasSkaitmeninis sąrašasUžduočių sąrašasCitataKodo blokasĮterpti lentelęĮterpti paveikslėlį…Redaguoti lentelęĮterpti eilutę žemiauĮterpti stulpelį dešinėnIštrinti eilutęIštrinti stulpelįIštrinti lentelęNuorodos adresasPašalinti nuorodąTaikytiStruktūraDar nėra antraščiųMarkdown šaltinisKūnasPradėkite rašyti…Priešpaskutinė atitikmenisPaskutinė atitikmenisPakeisti suPakeistiPakeisti viskąUždaryti paieškos langelįIšjungti fokusavimo režimąRedaktoriusŠaltinisTurinys pasikeitė. Peržiūrėti dar kartą.Tekstas ar vaizdai pasikeitė. Peržiūrėti dar kartą prieš eksportavimą.Pasirinkiti kitą .pdf failąPDF eksportuotasEksportuoti PDFPDF puslapisAnkstesnis puslapisKitas puslapisIšsaugoti PDF…Paruošiamas PDF…PDF palaiko PNG, JPEG ir GIF failus dokumento aplankoje.Nesuprantamas vaizdas arba didesnis nei 16 MBNetinkamas vaizdas arba daugiau nei 40 megapikseliųPakeisti švarų HTML į Markdown prieš spausdinimą.Nepavyko įkelti vaizdoNetinkamas nuorodaAntraštė nerastaŠi nuoroda negali būti įtraukta į PDFPDF eksportavimui reikia vietinio Chrome arba Chromium. Jei reikia, nustatykite JIMO_CHROME į jo įvykdomąjį failą.Chrome negali spausdintiNepilnas PDF. Patikrinkite Chrome ir laikinąjį aplanką.Pasirinkti UTF-8 tekstą failąFailas pasikeitė diske. Išsaugoti kopiją, kad būtų išlaikyti abu versijos.Netinkamas puslapio numerisPDF peržiūra neprieinamaAtidaryta šaltinio režimu, kad būtų išlaikytos nepalaikomos formatavimo savybės.Pavadintas antraštėVaizdasIštraukosPridėti ištraukąIštraukti skyrelįKopijuoti skyrelįKopijuoti kodąPasirinkite tekstą arba įdėkite kursorį į pastraipą, lentelės eilutę arba kodų bloką.Pirmiausia pasirinkite tekstą arba vieną duomenų eilutę.NukopijuotaJau pasirinkiniuoseĮtraukti antraštesPeržiūrėti MarkdownKopijuotiPerkelti aukščiauPerkelti žemiauPašalintiEiti į šaltinįPridėti pastabą…Išlaikyti nuotraukąNaudoti dabartinį pasirinkimąŠaltinis pasikeitė. Patikrinkite šį pasirinkinį.Naudomas išsaugotas pasirinkinysOriginalas projektas daugiau nėra atidarytas.Įsaugoti ištraukas uždarydami?Peržiūrėti ištraukasIštraukos laikinai. Uždarant šį langą jos bus ištrintos.Ištraukos.mdIštraukos įsaugotosPeržiūrėkite nuorodų ir vaizdų tikslus prieš dalinimąsi.Atidaryti iš KlepstinėsEiti atgalĮkeltas iš diskoFaišas pakeistas diskePalygintiDiskeDabartinis projektasĮkelti disko versijąUždarytiŠaltinis pakeistas dar kartą. Peržiūrėkite prieš kopijavę.Rašant pastabasĮtraukite idėją ir ją tobulinkite, kai skaitote. Pasirinkite tekstą ir bandykite **paryškinti**, *kursyvuoti* ar `įvestinį kodą`.Pradėti eiluteĮveskite `#` ir tarpą eilutės pradžioje, kad sukurtumete antraštę. Naudokite lentelę, kad skubėte į skyrių.Eilutės raskoje, paspauskite ⌘⇧E, kad ištrauktumėte eilutę su jos stulpelio antraštėmis.BandykitePeržiūrėti projektąIštraukę naudingą paragrafąPerežvalgyti PDFGretelėsVeiksmasJimo · Markdown redaktoriusPaleiskite be argumentų, kad atidarytumėte redaktorių. Su komandomis open, export, outline arba stats naudokite - norėdami skaityti iš stdin.open naudoja dabartinį langą. Nurodžius --source, --focus, --line (nuo 1), --wait arba stdin atidaromas atskiras langas ir laukiama.`new` atveria tuštą dokumentą arba kūrė failą nurodytu keliu. `--stdin` skaito pradinį tekstą. `append` prideda įvesties srautą be papildomo naujos eilutės.export pagal numatytąsias nuostatas rašo į stdout. --force perrašo esamą failą. PDF kurkite naudodami --pdf arba .pdf kelią ir vietinę Chrome arba Chromium naršyklę.Naudokite `jimo open -- FILE` failų keliams prasidedantiems myguo arba atitinkantiems komandą.Paleiskite `jimo --help` naudoti.Nurodykite failo keliąNurodykite išvesties keliąEilutės turi būti didesnės nei nulisGali pakeisti tik reguliarius failusNepastebėta įvesties failoPritaikyti plotįPritaikyti puslapįPriešėjusi versijaIštraukite šią eilutę",
+	[]uint16{
+		4, 5, 14, 9, 12, 19, 13, 32, 83, 37, 10, 12, 9, 10, 60, 40,
+		17, 20, 6, 18, 9, 10, 18, 21, 23, 18, 15, 15, 43, 11, 34, 16,
+		18, 19, 23, 21, 23, 6, 12, 8, 12, 12, 11, 8, 10, 16, 18, 19,
+		22, 21, 6, 11, 17, 25, 18, 24, 28, 17, 19, 18, 16, 19, 7, 10,
+		22, 18, 6, 21, 28, 22, 11, 8, 15, 28, 29, 11, 9, 45, 77, 29,
+		16, 15, 12, 19, 14, 17, 19, 56, 45, 52, 54, 23, 18, 18, 41, 119,
+		24, 58, 31, 80, 27, 26, 86, 21, 7, 10, 19, 19, 18, 15, 95, 60,
+		11, 19, 20, 22, 9, 19, 16, 10, 17, 20, 21, 31, 53, 33, 46, 33,
+		24, 62, 13, 21, 63, 25, 10, 18, 23, 9, 5, 20, 22, 9, 65, 16,
+		138, 15, 117, 98, 9, 23, 31, 17, 9, 8, 28, 146, 135, 167, 175, 96,
+		33, 23, 28, 39, 36, 28, 17, 19, 20, 25,
+	})
+
+// textsLv are the messages without arguments in lv.
+var textsLv = i18n.NewTexts("JimoValodaSistēmas valodaLatviešuNesaglabātsRakstot apzīmējumus.mdBez nosaukumaNespēja veikt darbībuIevadiet vebadresu, virsraksta saiti vai relatīvu Markdown ceļu.Nesaglabātās izmaiņas tiks zaudētas.SaglabātNesaglabātAtceltSaglabātsIzvēlieties citu nosaukumu vai izmantojiet Izglabāt.Nevaram pārveidot esošo dokumentuHTML eksportētsDokumenta struktūraFailsSaglabāt kā…PapīrsPiemalesLappušu numuriSalīdzināt ar failu…Salīdzināt ar starpliktuviPieņemt izmaiņuNesenie failiAtjaunot kopijuKopēt attēlu dokumenta mapē?AtrisinātsRakstāmmašīnas ritināšanaLasīšanas skatsEksportēt PDF…Eksportēt HTML…Kopēt kā MarkdownMarkdown kopētsKoncentrācijas režīmsJaunsAtvērt…MeklētVirsraksts 1Virsraksts 2PiekārtKursīvsNoķeršanaIekļaujamais kodsRediģēt saitiPunktu sarakstsNumurēts sarakstsUzdevumu sarakstsCitsKoda bloksIevietot tabuluIevietot attēlu…Rediģēt tabuluIevietot rindu zemIevietot kolonu labajā pusēIzdzēst rinduIzdzēst kolonuIzdzēst tabuluSaistes adreseNoņemt saitiPielietotStruktūraJoprojām nav virsrakstuMarkdown avotsKorpussSākt rakstīt…Iepriekšējā atbilstībaNākamā atbilstībaNomainīt arNomainītNomainīt visuAizvērt meklēšanuIziet no fokusa režīmaRedaktorsAvotsIeviesta izmaiņas. Atkārtoti pārskatīt priekšskatu.Ieviesta izmaiņas teksta vai attēla. Pirms eksportēšanas atkārtoti pārskatīt priekšskatu.Izvēlēties citu .pdf failiPDF eksportētsEksportēt PDFPDF lapaIepriekšējā lapaNākamā lapaSaglabāt PDF…Ieparejas PDF…PDF atbalsta PNG, JPEG un GIF failus dokumenta mapietē.Nesaprotams attēls vai lielāks par 16 MBNederīgs attēls vai vairāk nekā 40 megapikseļiAizstāt neapstrādātu HTML ar Markdown pirms drukāšanas.Neizdevās iekļaut attēluNederīgs saiteVadotne netika atrastaŠī saite nevar tikt iekļauta PDFPDF eksports prasa vietējo Chrome vai Chromium. Iestatiet JIMO_CHROME uz tā izpildāmo, ja nepieciešams.Chrome nevarēja drukātNepilnīgs PDF. Pārbaudiet Chrome un laicīgo mapi.Izvēlēties UTF-8 teksta failuFaila izmaiņas uz diska. Saglabāt kopiju, lai saglabātu abas versijas.Nederīgs lapas numursPDF priekšskats nepieejamsAtvērts avota režīmā, lai saglabātu nesaprotamu formātējumu.Nevadota vadotneAttēlsFragmentiPievienot fragmentuIzvilkt nodaļuKopēt nodaļuKopēt koda blokuIzvēlēties tekstu vai ievietot kursoru paragrāfā, tabulas rindā vai koda blokā.Vispirms izvēlēties tekstu vai vienu datus rindu.KopētsVēl ir izrēgumosIekļaut vadotnesPārskatīt MarkdownKopētPārvietot uz augšuPārvietot uz lejuNoņemtPāriet uz avotuPievienot piezīmi…Uzturēt uzņēmumuIzmantot pašreizējo izvēliAvots mainījās. Pārbaudīt šo izrēgumu.Izmantojams saglabāts izrēgumsOrijinālais drafts vairs nav atvērts.Ievietot izcirtņus pirms slēgšanas?Pārskatīt fragmentusIzcirtņi ir laicīgi. Slēdzot šo logu, tie tiek dzēsti.Fragmenti.mdIzcirtņi saglabātiPārbaudiet saites un attēlu mērķus pirms dalīšanās.Atvērt no ApgabalaAtpakaļPielādēts no diskaFails mainīts uz diskaSalīdzinātUz diskāKursais grozījumsIelādēt versiju no diskaAizvērtAvots mainījās vēlreiz. Pārskatīt, pirms kopjot.Rakstot apzīmējumusIelieciet ideju un uzlabojiet to, kamēr lasāt. Izvēlieties tekstā un mēģiniet **pārsveikt**, *slīpā* vai `iekšējā koda`.Sākt ar rinduIevadiet `#` un telpu rindas sākumā, lai izveidotu virsni. Izmantojiet kārtojumu, lai pārvietotos uz nodaļu.Tabulas rindā, spiediet ⌘⇧E, lai izveidotu rindu kopā ar kolonnas virsotnēm.Mēģināt toPārlasīt grozījumuIzveidot noderīgu paragrāfuPārskatīt PDFSaīsinājumiDarbībaJimo · Markdown redaktorsPalaidiet bez argumentiem, lai atvērtu redaktoru. Komandām open, export, outline un stats izmantojiet -, lai lasītu no stdin.open izmanto pašreizējo logu. Ar --source, --focus, --line (no 1), --wait vai stdin tiek atvērts atsevišķs logs, un komanda gaida.new atver tukšu dokumentu vai izveido failu norādītajā ceļā. --stdin lasa sākotnējo tekstu. append pievieno ievadi bez papildu jaucītes.export pēc noklusējuma raksta uz stdout. --force pārraksta esošo failu. Izmantojiet --pdf vai .pdf ceļu, lai izveidotu PDF vietējā Chrome vai Chromium pārlūkā.Izmantojiet jimo open -- FILE failu nosaukumiem, kas sākas ar garoziņu vai atbilst komandai.Ievadiet jimo --help lietojumprogrammas izmantošanai.Norādiet faila ceļuNorādiet izejas ceļuRinda ir jābūt lielākai par nulliVar pārveidot tikai regulārus failusNevaram pārveidot ievades failuIeliet platumuIeliet lapuPārējā versijaIzveņot šo rindu",
+	[]uint16{
+		4, 6, 16, 9, 12, 24, 13, 23, 66, 40, 9, 11, 6, 10, 54, 35,
+		16, 20, 5, 16, 7, 8, 15, 24, 28, 17, 13, 15, 31, 11, 30, 17,
+		17, 18, 19, 16, 24, 5, 10, 7, 12, 12, 8, 8, 11, 18, 15, 15,
+		18, 17, 4, 10, 15, 19, 16, 18, 29, 14, 15, 15, 14, 13, 9, 10,
+		24, 14, 7, 17, 26, 20, 12, 9, 14, 20, 24, 9, 5, 56, 97, 28,
+		15, 14, 8, 19, 13, 16, 16, 56, 42, 51, 60, 27, 15, 22, 35, 107,
+		24, 52, 31, 73, 22, 27, 67, 16, 7, 9, 19, 15, 14, 17, 85, 51,
+		7, 18, 17, 20, 6, 20, 18, 7, 16, 21, 19, 29, 44, 32, 39, 38,
+		22, 59, 12, 20, 58, 19, 8, 20, 23, 12, 9, 18, 26, 8, 53, 21,
+		132, 14, 113, 83, 13, 21, 29, 15, 13, 8, 26, 128, 135, 145, 169, 94,
+		54, 21, 22, 36, 38, 32, 14, 11, 17, 18,
+	})
+
+// textsMl are the messages without arguments in ml.
+var textsMl = i18n.NewTexts("Jimoഭാഷസിസ്റ്റം ഭാഷമലയാളംസംരക്ഷിച്ചിട്ടില്ലനോട്ടുകൾ എഴുതുക.mdശീർഷകമില്ലാത്തത്പ്രവർത്തനം പൂർത്തിയാക്കിയില്ലഒരു വെബ് അഡ്രസ്, ഒരു തലക്കെട്ട് ലിങ്കോ അല്ലെങ്കിൽ ഒരു ആപേക്ഷിക മാർക്ക്\u200cഡൺ പാത്ത് നൽകുക.സംരക്ഷിക്കാത്ത മാറ്റങ്ങൾ നഷ്ടപ്പെടും.സംരക്ഷിക്കുകസംരക്ഷിക്കേണ്ടറദ്ദാക്കുകസംരക്ഷിച്ചുമറ്റൊരു നാമം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ സേവനം ചെയ്യുക.നിലവിലെ രേഖയെ ഓവർ\u200cവ്രൈറ്റ് ചെയ്യാൻ കഴിയില്ലഎച്ച്\u200cടിഎം\u200cഎൽ എക്\u200cസ്പോർട്ട് ചെയ്തുരേഖയുടെ രൂപരേഖഫയൽമറ്റൊരു പേരിൽ സംരക്ഷിക്കുക…കടലാസ്മാർജിനുകൾപേജ് നമ്പറുകൾഫയലുമായി താരതമ്യം…ക്ലിപ്പ്ബോർഡുമായി താരതമ്യംമാറ്റം സ്വീകരിക്കുകസമീപകാല ഫയലുകൾപകർപ്പ് വീണ്ടെടുക്കുകചിത്രം രേഖയുടെ ഫോൾഡറിൽ പകർത്തണോ?പരിഹരിച്ചുടൈപ്പ്\u200cറൈറ്റർ സ്ക്രോളിംഗ്വായനാ മോഡ്PDF എക്സ്പോർട്ട് ചെയ്യുക…HTML ആയി എക്സ്പോർട്ട് ചെയ്യുക…Markdown ആയി പകർത്തുകMarkdown പകർത്തിതാൽപ്പര്യം മാഡ്പുതിയത്തുറക്കുക…തിരയുകതലക്കെട്ട് 1തലക്കെട്ട് 2ബോൾഡ്ഐറ്റാലിക്സ്റ്റ്രൈക്ക്\u200cത്ത്\u200cരൂലൈനീയ കോഡ്ലിങ്ക് എഡിറ്റ് ചെയ്യുകബുൾറ്റഡ് ലിസ്റ്റ്നമ്പറുള്ള ലിസ്റ്റ്ടാസ്ക് ലിസ്റ്റ്കുട്ടികോഡ് ബ്ലോക്ക്താളം ഇടുകചിത്രം ഇടുക…താളം എഡിറ്റ് ചെയ്യുകതാളത്തിന് താഴെ ഒരു റോവ് ഇടുകവലതുവശത്തേക്കുള്ള കോളം ഇടുകറോവ് മറയ്ക്കുകകോളം മറയ്ക്കുകതാളം മറയ്ക്കുകലിങ്ക് അഡ്രസ്ലിങ്ക് നീക്കം ചെയ്യുകപ്രയോഗിക്കുകരൂപരേഖഇപ്പോഴും തലക്കെട്ടുകൾ ഇല്ലമാർക്ക്\u200cഡൺ സ്രോതസ്സ്ശരീരംലിഖിതം തുടങ്ങുക…മുമ്പത്തെ സുസംഗതംഅടുത്ത സുസംഗതംഇടയ്ക്കുവെച്ച് മാറ്റുകമാറ്റുകഎല്ലാം മാറ്റുകതിരച്ചിൽ അടയ്ക്കുകഫോക്കസ് മോഡിൽ നിന്ന് പുറത്തുവരുകഎഡിറ്റർഉറവിടംഉള്ളടക്കം മാറിയതായി. തുടർച്ചയായി കാണുക.ടെക്സ്റ്റ് അല്ലെങ്കിൽ ചിത്രങ്ങൾ മാറിയതായി. എക്സ്പോർട്ട് ചെയ്യുന്നതിന് മുൻപ് തുടർച്ചയായി കാണുക.മറ്റൊരു .pdf ഫയൽ തിരഞ്ഞെടുക്കുകPDF എക്സ്പോർട്ട് ചെയ്തുPDF എക്സ്പോർട്ട് ചെയ്യുകPDF പേജ്മുമ്പത്തെ പേജ്അടുത്ത പേജ്PDF സംരക്ഷിക്കുക…PDF തയ്യാറാക്കുന്നു…ഡോക്യുമെന്റ് ഫോൾഡറിനുള്ളിൽ PNG, JPEG, GIF ഫയലുകൾ PDF സപ്പോർട്ട് ചെയ്യുന്നു.അവലോകനം ചെയ്യാൻ കഴിയാത്ത ചിത്രം അല്ലെങ്കിൽ 16 MB-ൽ കൂടുതൽ വലുപ്പമുള്ളത്ചിത്രം അസാധുവാണ് അല്ലെങ്കിൽ 40 മെഗാപിക്സലിൽ കൂടുതലാണ്പ്രിന്റ് ചെയ്യുന്നതിന് മുൻപ് RAW HTML-നെ Markdown-ലേക്ക് മാറ്റുക.ചിത്രം എംബെഡ് ചെയ്യാൻ കഴിയില്ലഅവലോകനം ചെയ്യാത്ത ലിങ്ക്തലക്കെട്ട് കണ്ടെത്താൻ കഴിയില്ലPDF-ൽ ഇടാൻ കഴിയാത്ത ലിങ്ക്PDF എക്സ്പോർട്ട് ചെയ്യുന്നതിന് ലോകാൽ Chrome അല്ലെങ്കിൽ Chromium ആവശ്യമാണ്. ആവശ്യമെങ്കിൽ JIMO_CHROME-നെ അതിന്റെ എക്സക്യുട്ടബിളായി സെറ്റ് ചെയ്യുക.Chrome പ്രിന്റ് ചെയ്യാൻ കഴിയില്ലഅപൂർണ്ണമായ PDF. Chrome-നെയും താൽക്കാലിക ഡയറക്ടറി-നെയും പരിശോധിക്കുക.UTF-8 ടെക്സ്റ്റ് ഫയൽ തിരഞ്ഞെടുക്കുകഡിസ്ക്\u200cയിൽ ഫയൽ മാറിയതായി. രണ്ട് വേർഷനുകളും സൂക്ഷിക്കുന്നതിന് ഒരു കോപ്പി സേവ് ചെയ്യുക.അപൂർണ്ണമായ പേജ് നമ്പർPDF പ്രിവ്യൂ ലഭ്യമല്ലഅസപ്പോർട്ട് ചെയ്യപ്പെട്ട ഫോർമാറ്റിംഗ് സംരക്ഷിക്കുന്നതിന് സോഴ്സ് മോഡിൽ തുറന്നു.തലക്കെട്ട് ഇല്ലാത്തത്ചിത്രംഉദ്ധരണികൾഉദ്ധരണി ചേർക്കുകസെക്ഷൻ എക്സ്ട്രാക്റ്റ് ചെയ്യുകസെക്ഷൻ കോപ്പി ചെയ്യുകകോഡ് കോപ്പി ചെയ്യുകടെക്സ്റ്റ് തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ പരാർത്ഥത്തിൽ, ടേബിൾ റോയിലോ കോഡ് ബ്ലോക്കിലോ ക്യൂറസർ സ്ഥാനം നൽകുക.ടെക്സ്റ്റ് തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ആദ്യം ഒരു ഡാറ്റ റോവ് തിരഞ്ഞെടുക്കുക.കോപ്പി ചെയ്തുഎക്സെർപ്റ്റുകളിൽ ഇതിനകം തന്നെതലക്കെട്ടുകൾ ഉൾപ്പെടുത്തുകMarkdown പരിശോധിക്കുകകോപ്പി ചെയ്യുകമുകളിലേക്ക് മാറ്റുകതാഴേക്ക് മാറ്റുകനീക്കം ചെയ്യുകസോഴ്സിലേക്ക് പോകുകഒരു കുറിപ്പ് ചേർക്കുക…സനാപ്ഷോട്ട് സംരക്ഷിക്കുകവർത്തമാന തിരഞ്ഞെടുപ്പ് ഉപയോഗിക്കുകസോഴ്സ് മാറിയതായി. ഈ എക്സെർപ്റ്റ് പരിശോധിക്കുക.സേവ് ചെയ്ത എക്സെർപ്റ്റ് ഉപയോഗിക്കുന്നുമൂലമായ ഡ്രാഫ്റ് തുറന്നഅടയ്ക്കുന്നതിനുമുമ്പ് ഉദ്ധരണികൾ സംരക്ഷിക്കണോ?ഉദ്ധരണികൾ പരിശോധിക്കുകവിൻഡോ അടച്ചാൽ താൽക്കാലിക ഉദ്ധരണികൾ മായും.ഉദ്ധരണികൾ.mdഉദ്ധരണികൾ സംരക്ഷിച്ചുകൂട്ടിക്കൊടുക്കുന്നതിന് മുൻപ് ലിങ്കുകളും ചിത്രങ്ങളുടെ ലക്ഷ്യസ്ഥാനങ്ങളും പരിശോധിക്കുക.ക്ലിപ്പ്ബോർഡിൽ നിന്ന് തുറക്കുകപിന്നോട്ട് പോകുകഡിസ്കിൽ നിന്ന് പുനഃസ്ഥാപിക്കപ്പെട്ടുഡിസ്കിൽ ഫയൽ മാറ്റംപോകെഡിസ്കിൽനിലവിലെ ഡ്രാഫ്റ്ഡിസ്ക് വേർഷൻ ലോഡ് ചെയ്യുകഅടയ്ക്കുകപുനഃസ്ഥാപിക്കപ്പെട്ടു. കോപ്പി ചെയ്യുന്നതിന് മുൻപ് പരിശോധിക്കുക.നോട്ടുകൾ എഴുതുകഒരു ആശയം കൈവശം വെച്ച് വായിക്കുന്നതിനിടയിൽ അത് കൃത്യമായി ചെയ്യുക. ചില വാക്കുകൾ തിരഞ്ഞെടുക്കുകയും **bold**, *italic* അല്ലെങ്കിൽ `inline code` എന്നിവ ഉപയോഗിക്കുകയും ചെയ്യുക.ഒരു ലൈനിൽ തുടങ്ങുകഒരു ഹെഡിംഗ് ലഭിക്കാൻ ഒരു ലൈനിന്റെ തുടക്കത്തിൽ `#` എഴുതി ഒരു സ്പേസ് തിരഞ്ഞെടുക്കുക. ഓട്ട്\u200cലൈൻ ഉപയോഗിച്ച് ഒരു ഭാഗത്തിലേക്ക് ചാടുക.ഒരു ടേബിൾ റോയിൽ, ⌘⇧E അടിച്ചു, അതിന്റെ കോളം ഹെഡറുകൾ ഉൾപ്പെടെ റോ അതിൽ നിന്ന് എടുക്കുക.ഇത് പരീക്ഷുകഡ്രാഫ്റ് വഴി വായിക്കുകഒരു ഉപയോഗപ്രദമായ പരാഗ്രാഫ് എടുക്കുകPDF പ്രിവ്യൂകുറഞ്ഞത്പ്രവർത്തനംJimo · Markdown എഡിറ്റർഎഡിറ്റർ തുറക്കാൻ അർഗുമെന്റ് ഇല്ലാതെ റൺ ചെയ്യുക. open, export, outline അല്ലെങ്കിൽ stats ഉപയോഗിച്ച് - ഉപയോഗിച്ച് stdin ഉപയോഗിക്കുക.open നിലവിലെ ഫലകം പുനഃപ്രയോഗിക്കുന്നു. --source, --focus, --line (1 മുതൽ), --wait അല്ലെങ്കിൽ stdin ഉപയോഗിച്ച് ഒരു വ്യത്യസ്ത ഫലകം തുറക്കുകയും കാത്തിരിക്കുകയും ചെയ്യുന്നു.new ഒരു ശൂന് ഡോക്യുമെന്റ് തുറക്കുക അല്ലെങ്കിൽ നൽകിയിട്ടുള്ള പാത്ത്\u200cയിൽ ഒരു ഫയൽ സൃഷ്ടിക്കുക. --stdin ആദ്യത്തെ ടെക്സ്റ്റ് വായിക്കുക. append stdin-നെ കൂടുതൽ നോൺ-ലൈൻ ഇല്ലാതെ കൂട്ടുക.export stdout-ലേക്ക് ഡിഫോൾട്ട് ആണ്. --force ഉപയോഗിച്ച് നിലവിലെ ഓട്ട്\u200cപുട്ട് മാറ്റുക. --pdf അല്ലെങ്കിൽ ഒരു .pdf പാത്ത് ഉപയോഗിച്ച് Chrome അല്ലെങ്കിൽ Chromium വഴി PDF ഉപയോഗിക്കുക.ഒരു ഡാഷോട് തുടങ്ങുന്ന അല്ലെങ്കിൽ ഒരു കമാൻഡുമായി യോജിക്കുന്ന ഫയൽ പേരുകൾക്ക് jimo open -- FILE ഉപയോഗിക്കുക.ഉപയോഗം അറിയാൻ jimo --help പ്രവർത്തിപ്പിക്കുക.ഒരു ഫയൽ പാത്ത് നിർദ്ദേശിക്കുകഒരു ഓട്ട്\u200cപുട്ട് പാത്ത് നിർദ്ദേശിക്കുകലൈൻ പൂജ്യത്തേക്കാൾ കൂടുതൽ ആയിരിക്കണംശുദ്ധമായ ഫയലുകൾ മാത്രം ഓവർ\u200cവ്രൈറ്റ് ചെയ്യാംഇൻപുട്ട് ഫയൽ ഓവർ\u200cവ്രൈറ്റ് ചെയ്യാൻ കഴിയില്ലവീതിക്ക് ചേരുകപേജിന് ചേരുകമുൻപത്തെ പതിപ്പ്ഈ റോയ് എടുക്കുക",
+	[]uint16{
+		4, 9, 34, 18, 54, 46, 48, 85, 235, 105, 36, 42, 30, 33, 147, 121,
+		98, 40, 9, 77, 18, 27, 37, 52, 76, 55, 40, 61, 88, 30, 73, 28,
+		65, 76, 43, 30, 43, 21, 27, 18, 32, 32, 15, 27, 60, 28, 62, 49,
+		52, 43, 18, 37, 25, 34, 56, 76, 77, 40, 40, 40, 37, 59, 36, 18,
+		74, 58, 15, 46, 49, 40, 64, 21, 40, 52, 90, 21, 18, 107, 262, 79,
+		59, 62, 16, 40, 31, 43, 52, 177, 187, 145, 147, 84, 68, 86, 64, 344,
+		78, 168, 89, 233, 59, 53, 220, 61, 18, 27, 46, 86, 59, 53, 279, 203,
+		37, 83, 76, 45, 40, 55, 46, 40, 52, 62, 70, 98, 126, 108, 62, 129,
+		64, 113, 30, 61, 243, 86, 46, 104, 50, 12, 21, 46, 69, 27, 177, 43,
+		412, 50, 344, 220, 34, 62, 99, 28, 24, 30, 38, 293, 383, 442, 390, 259,
+		105, 81, 108, 102, 121, 118, 40, 34, 46, 41,
+	})
+
+// textsMr are the messages without arguments in mr.
+var textsMr = i18n.NewTexts("Jimoभाषासिस्टमची भाषामराठीजतन केलेले नाहीनोट लिहिले जात आहेत.mdशीर्षक नसलेलेकार्य पूर्ण करू शकले नाहीएक वेब पत्ता, हेडिंग लिंक किंवा सापेक्ष मार्कडाउन मार्ग टाका.जतन न केलेले बदल गमावले जातील.जतन कराजतन करू नकारद्द कराजतन केलेइतर नाव निवडा किंवा वाचवा.वर्तमान दस्तऐवज ओव्हरराईट करू शकत नाहीHTML निर्यात केलेदस्तऐवजाची रूपरेषाफाइलया नावाने जतन करा…कागदसमासपृष्ठ क्रमांकफाइलशी तुलना करा…क्लिपबोर्डशी तुलना कराबदल स्वीकाराअलीकडील फाइल्सप्रत पुनर्संचयित कराचित्र दस्तऐवजाच्या फोल्डरमध्ये कॉपी करायचे?निराकरण झालेटाइपरायटर स्क्रोलिंगवाचन मोडPDF निर्यात करा…HTML निर्यात करा…Markdown म्हणून कॉपी कराMarkdown कॉपी केलेफोकस मोडनवीनउघडा…शोधहेडिंग १हेडिंग २मजबूतइटॅलिकस्ट्राईकथ्रुइन्लाइन कोडलिंक संपादित कराबुलेटेड लिस्टनंबरलेड लिस्टकार्यकारी लिस्टक्वोटेकोड ब्लॉकसारणी टाकातस्वीर टाका…सारणी संपादित कराखालील रेषा टाकाडावीकडे स्तंभ टाकारेषा काढास्तंभ काढासारणी काढालिंक पत्तालिंक काढाप्रयोग करारूपरेषाआतापर्यंत कोणतेही हेडिंग नाहीमार्कडाउन स्रोतशरीरलिखात सुरू करा…मागील सहअगलेय सहयात बदलाबदलासर्व बदलाशोध बंद कराफोकस मोड निष्क्रिय करासंपादकस्रोतमाहिती बदलली. पुन्हा अंतिम रूप पाहा.मजकूर किंवा प्रतिमा बदलल्या आहेत. निर्यात करण्यापूर्वी पुन्हा पूर्वावलोकन करा.एक वेगळा .pdf फाइल निवडाPDF निर्यात केलाPDF निर्यात कराPDF पानमागील पानपुढील पानPDF जतन करा…PDF तयार होत आहे…PDF मध्ये दस्तऐवज फोल्डरमध्ये PNG, JPEG आणि GIF फाइल सपोर्ट करते.प्रतिमा वाचता येत नाही किंवा 16 MB पेक्षा मोठी आहेप्रतिमा अवैध आहे किंवा 40 मेगापिक्सेलपेक्षा मोठी आहेप्रिंटासाठी मूळ HTML ला Markdown मध्ये रूपांतरित करा.प्रतिमा जोडता आली नाहीअमान्य लिंकशीर्षक शोधता आले नाहीया लिंकला PDF मध्ये समाविष्ट करता येत नाहीPDF निर्यातासाठी स्थानिक Chrome किंवा Chromium आवश्यक आहे. आवश्यक असल्यास JIMO_CHROME त्याच्या एक्जिक्युटेबल मध्ये सेट करा.Chrome प्रिंट करू शकले नाहीअपूर्ण PDF. Chrome आणि तांत्रिक फोल्डर तपासा.एक UTF-8 टेक्स्ट फाइल निवडाडिस्कवर फाइल बदलली. दोन्ही संस्करण राखण्यासाठी एक कॉपी सेव करा.अमान्य पान क्रमांकPDF अंतिम रूप उपलब्ध नाहीसपोर्ट केलेल्या फॉर्मेटिंग टाळण्यासाठी स्रोत मोडमध्ये उघडले.नाम नसलेले शीर्षकप्रतिमाउतारेउतारा जोडाखंड निघवाखंड कॉपी कराकोड कॉपी करामजकूर निवडा किंवा परिच्छेदात, तक्त्याच्या ओळीत किंवा कोड ब्लॉकमध्ये कर्सर ठेवा.प्रथम मजकूर किंवा एक ओळ निवडा.कॉपी केलेपिछे उपखंडात आहेशीर्षक समाविष्ट कराMarkdown तपासाकॉपी करावर जाखाली जाहटवास्रोतात जाएक नोट जोडा…संक्षिप्त तस्वीर राखण्यासाठी वापरावर्तमान निवड वापरास्रोत बदलले. या उपखंडाची तपासणी करा.सेव केलेल्या उपखंडाचा वापर करत आहेमूळ मसुदा आता उघडा नाही.बंद करण्यापूर्ती उरकावलेले उरकावलेले भाग साठवणे?उतारे तपासाउरकावलेले भाग कायमस्वरूपी नाहीत. या खिडक्याला बंद केल्यास ते काढून घेले जातात.उतारे.mdउरकावलेले भाग साठवलेशेअर करण्यापूर्ती लिंक आणि चित्रांचे निवासस्थान तपासा.क्लिपबोर्डपासून उघडामागे जाडिस्कपासून पुनरुद्दीकृतडिस्कवर फाइल बदललीतुलना कराडिस्कवरवर्तमान ड्राफ्टडिस्क वर्जन लोड कराबंद करास्रोत पुन्हा बदलले. कॉपी करण्यापूर्ती तपासा.नोट लिहिले जात आहेतवाचताना एक विचार अटकवा आणि ते सुधारण्यासाठी तयार करा. काही पाठ्यभागा निवडा आणि **मजबूत**, *खाली* किंवा `रेषीय कोड` प्रयोग करा.एका रेषापासून सुरुवात कराएका रेषेच्या सुरुवातीला `#` आणि एक जागा टाकून हेडिंग तयार करा. आउटलाइन वापरून सेक्शनला छेदवा.एका टेबलच्या रेषेत, ⌘⇧E दाबा आणि त्या रेषा सहित त्याच्या स्तंभशीर्षकांसह ती काढा.ते प्रयत्न कराड्राफ्टद्वारे वाचन कराएक उपयुक्त पैराग्राफ काढाPDF चे आधीचे दृश्यशॉर्टकटक्रियाJimo · Markdown संपादकएकाचने कमांडा नसून उघडा. open, export, outline किंवा stats साठी - वापरून stdinpasून वापरा.Open वर्तमान खिडकी वापरते. --source, --focus, --line (१ पासून), --wait किंवा stdinpasून वेगळी खिडकी उघडा आणि वाट पाहा.new खाली कागदपत्र किंवा दिलेल्या मार्गावर फाइल तयार करते. --stdin मूळ पाठ्यभागा वाचते. append stdinpasून अतिरिक्त नवीन रेषाशिवाय जोडते.export साधारणपणे stdout वर लिहिते. --force विद्यमान आउटपुट बदलते. स्थानिक Chrome किंवा Chromium द्वारे PDF तयार करण्यासाठी --pdf किंवा .pdf पथ वापरा.`jimo open -- FILE` वापरा ज्या फाइलचे नाव डॅशने सुरू होत आहे किंवा एखाद्या कमांडशी जुळते.वापरासाठी `jimo --help` चालवा.एखादी फाइल मार्ग निश्चित कराएखादे निर्गमन मार्ग निश्चित करारेषा शून्यपेक्षा जास्त असणे आवश्यक आहेफक्त सामान्य फाइल ओव्हरराईट करू शकताइनपुट फाइल ओव्हरराईट करू शकत नाहीरुंदी फिट करापृष्ठ फिट करामागील आवृत्तीया रेषाचे निष्पन्न करा",
+	[]uint16{
+		4, 12, 37, 15, 41, 54, 37, 67, 161, 78, 19, 29, 22, 22, 68, 104,
+		39, 52, 12, 48, 12, 12, 37, 47, 62, 34, 40, 56, 119, 34, 58, 22,
+		38, 39, 50, 34, 22, 12, 15, 9, 22, 22, 15, 18, 36, 31, 44, 37,
+		37, 43, 18, 25, 28, 34, 47, 41, 50, 25, 28, 28, 28, 25, 28, 21,
+		81, 43, 12, 41, 22, 22, 22, 12, 25, 29, 60, 18, 15, 94, 212, 56,
+		38, 35, 13, 25, 25, 26, 39, 145, 124, 138, 119, 60, 31, 57, 106, 279,
+		61, 101, 63, 167, 50, 61, 166, 47, 21, 15, 28, 25, 32, 32, 213, 78,
+		25, 44, 53, 24, 22, 13, 19, 12, 28, 32, 96, 50, 94, 92, 62, 132,
+		31, 208, 18, 56, 148, 58, 19, 67, 50, 25, 21, 43, 51, 19, 118, 51,
+		318, 69, 241, 213, 38, 62, 69, 42, 21, 18, 35, 174, 228, 315, 309, 203,
+		58, 76, 85, 104, 98, 89, 35, 35, 37, 60,
+	})
+
+// textsMs are the messages without arguments in ms.
+var textsMs = i18n.NewTexts("JimoBahasaLalai sistemBahasa MelayuBelum disimpanMenulis nota.mdTanpa tajukTindakan tidak berjayaMasukkan alamat web, pautan tajuk atau laluan Markdown relatif.Perubahan yang belum disimpan akan hilang.SimpanJangan simpanBatalDisimpanPilih nama lain atau guna Simpan.Tidak boleh menimpa dokumen semasaHTML telah dieksportRangka dokumenFailSimpan sebagai…KertasJidarNombor halamanBandingkan dengan fail…Bandingkan dengan papan klipTerima perubahanFail terkiniPulihkan salinanSalin imej ke folder dokumen?SelesaiTatal mesin taipMod bacaanEksport PDF…Eksport HTML…Salin sebagai MarkdownMarkdown disalinMod fokusBaruBuka…CariTajuk 1Tajuk 2TebalKeratanTertarikKod dalam barisKaedah pautanSenarai bertanda bulatSenarai bernomborSenarai tugasKutipanBlok kodSisipkan jadualSisipkan imej…Kaedah jadualSisipkan baris di bawahSisipkan lajur ke kananPadam barisPadam lajurPadam jadualAlamat pautanBuang pautanTetapkanRangkaBelum ada tajukSumber MarkdownIsiMulakan menulis…Padanan sebelumnyaPadanan seterusnyaGanti denganGantiGanti semuaTutup carianKeluar mod fokusPenukarSumberIsi telah berubah. Semak semula.Teks atau imej telah berubah. Semak semula sebelum eksport.Pilih fail .pdf yang berbezaPDF telah dieksportEksport PDFHalaman PDFHalaman sebelumnyaHalaman seterusnyaSimpan PDF…Sedang menyediakan PDF…PDF menyokong fail PNG, JPEG dan GIF dalam folder dokumen.Imej tidak boleh dibaca atau lebih besar daripada 16 MBImej tidak sah atau melebihi 40 megapikselGanti HTML mentah dengan Markdown sebelum cetakan.Tidak boleh menyematkan imejPautan tidak sahTajuk tidak dijumpaiPautan ini tidak boleh dimasukkan ke dalam PDFEksport PDF memerlukan Chrome atau Chromium tempatan. Tetapkan JIMO_CHROME kepada eksekutifnya jika perlu.Chrome tidak boleh cetakPDF tidak lengkap. Semak Chrome dan folder sementara.Pilih fail teks UTF-8Fail telah berubah di piring. Simpan salinan untuk mengekalkan kedua-dua versi.Nombor halaman tidak sahPratinau PDF tidak tersediaDibuka dalam mod sumber untuk mengekalkan format yang tidak disokong.Tajuk tanpa tajukImejPetikanTambah petikanEksport seksyenSalin seksyenSalin kodPilih teks atau letakkan kursor dalam paragraf, bar data atau blok kod.Pilih teks atau bar data tunggal dahulu.DiseduhSudah dalam excerptSertakan tajukSemak semula MarkdownSalinPindahkan ke atasPindahkan ke bawahBuangPergi ke sumberTambah nota…Simpan snapshotGuna pilihan semasaSumber telah berubah. Semak excerpt ini.Menggunakan excerpt yang disimpanDraf asal tidak lagi dibuka.Simpan cerunan sebelum menutup?Semak petikanCerunan adalah sementara. Menutup tetingkap ini akan mengosongkannya.Petikan.mdCerunan disimpanSemak destinasi pautan dan imej sebelum berkongsi.Buka dari Papan KlipKembaliDiluat semula dari diskFail diubah pada diskBandingkanPada diskDraf semasaMuat versi diskTutupSumber berubah sekali lagi. Semak sebelum salin.Menulis notaTangkap satu idea dan sempurnakannya semasa anda membaca. Pilih beberapa teks dan cuba **tekanan**, *miring* atau `kod dalam baris`.Mula dengan satu barisKetik `#` dan ruang pada permulaan satu baris untuk tajuk. Gunakan senarai kandungan untuk melompat ke bahagian.Dalam baris jadual, tekan ⌘⇧E untuk mengeluarkan baris dengan tajuk lajur.Cuba iaBaca drafEkstrak satu paragraf yang bergunaLihat pratinjau PDFPintasanTindakanJimo · Editor MarkdownJalankan tanpa argumen untuk membuka editor. Gunakan - untuk stdin dengan open, export, outline atau stats.Buka menggunakan tetingkap semasa. --source, --focus, --line (dari 1), --wait atau stdin membuka tetingkap berasingan dan menunggu.new membuka dokumen kosong atau mencipta fail pada laluan yang diberikan. --stdin membaca teks awal. append menambah stdin tanpa baris baru tambahan.export secara lalai ke stdout. --force menggantikan output yang wujud. Gunakan --pdf atau laluan .pdf untuk PDF melalui Chrome atau Chromium tempatan.Gunakan jimo open -- FILE untuk nama fail yang bermula dengan tanda tolak atau sepadan dengan arahan.Jalankan jimo --help untuk penggunaan.Nyatakan laluan failNyatakan laluan outputBaris mesti lebih besar daripada sifarHanya boleh menimpa fail biasaTidak boleh menimpa fail inputSesuaikan lebarSesuaikan halamanVersi sebelumnyaEkstrak baris ini",
+	[]uint16{
+		4, 6, 12, 13, 14, 15, 11, 22, 63, 42, 6, 13, 5, 8, 33, 34,
+		20, 14, 4, 17, 6, 5, 14, 25, 28, 16, 12, 16, 29, 7, 16, 10,
+		14, 15, 22, 16, 9, 4, 7, 4, 7, 7, 5, 7, 8, 15, 13, 22,
+		17, 13, 7, 8, 15, 16, 13, 23, 23, 11, 11, 12, 13, 12, 8, 6,
+		15, 15, 3, 18, 18, 18, 12, 5, 11, 12, 16, 7, 6, 32, 59, 28,
+		19, 11, 11, 18, 18, 13, 25, 58, 55, 42, 50, 28, 16, 20, 46, 106,
+		24, 53, 21, 79, 24, 27, 69, 17, 4, 7, 14, 15, 13, 9, 71, 40,
+		7, 19, 14, 21, 5, 17, 18, 5, 15, 14, 15, 19, 40, 33, 28, 31,
+		13, 69, 10, 16, 50, 20, 7, 23, 21, 10, 9, 11, 15, 5, 48, 12,
+		132, 22, 112, 78, 7, 9, 34, 19, 8, 8, 23, 107, 131, 149, 150, 101,
+		38, 20, 22, 38, 30, 30, 15, 17, 16, 17,
+	})
+
+// textsNb are the messages without arguments in nb.
+var textsNb = i18n.NewTexts("JimoSpråkSystemstandardNorsk bokmålIkke lagretSkriv noter.mdUten tittelKunne ikke fullføre handlingSkriv inn en nettadresse, en overskriftslenke eller en relativ Markdown-plass.Endringer som ikke er lagret, går tapt.LagreIkke lagreAvbrytLagretVelg en annen navn eller bruk Lagre.Kan ikke overskrive det nåværende dokumentetHTML eksportertDokumentoversiktFilLagre som…PapirMargerSidetallSammenlign med fil…Sammenlign med utklippstavlenGodta endringNylige filerGjenopprett en kopiKopiere bildet til dokumentmappen?LøstSkrivemaskinrullingLesevisningEksporter PDF…Eksporter HTML…Kopier som MarkdownMarkdown kopiertFokusmodusNyÅpne…FinnOverskrift 1Overskrift 2FetKursivGjennomstreketInnlinjekodeRediger lenkePunktlisteNummerert listeOppgavelisteSitatKodeblokkSett inn tabellSett inn bilde…Rediger tabellSett inn rad underSett inn kolonne til høyreSlett radSlett kolonneSlett tabellLenkeadresseFjern lenkeAnvendOversiktIngen overskrifter ennåMarkdown-kildeKroppStart å skrive…Forrige treffNeste treffErstatt medErstattErstatt alleLukk søkAvslutt fokusmodusRedaktørKildeInnhold endret. Se forside igjen.Tekst eller bilder endret. Se forside igjen før eksport.Velg en annen .pdf-filPDF eksportertEksporter PDFPDF-sideForrige sideNeste sideLagre PDF…Forbereder PDF…PDF støtter PNG, JPEG og GIF-filer inne i dokumentmappen.Ulesbar bilde eller større enn 16 MBUgyldig bilde eller mer enn 40 megapikselErstatt rå HTML med Markdown før utskrift.Kunne ikke legge inn bildeUgyldig lenkeOverskrift funnet ikkeDenne lenken kan ikke inkluderes i en PDFPDF-eksport krever lokal Chrome eller Chromium. Sett JIMO_CHROME til eksekverbar hvis nødvendig.Chrome kunne ikke utskriveUfullstendig PDF. Sjekk Chrome og den midlertidige mappe.Velg en UTF-8 tekstfilFilen endret på skive. Lagre en kopi for å beholde begge versjonene.Ugyldig sideantallPDF-foreside tilgjengelig ikkeÅpnet i kildemodus for å bevare u støttede formatering.Utitlet overskriftBildeUtdragLegg til utdragHent ut seksjonKopier seksjonKopier kodeVelg tekst eller legg markøren i et avsnitt, tabeller rad eller kodeblokk.Velg tekst eller en enkelt data rad først.KopiertBli allerede i ekstrakterInkluder overskrifterSe gjennom MarkdownKopierFlytt oppFlytt nedFjernGå til kildeLegg til en notat…Behold bildeBruk gjeldende utvalgKilde endret. Sjekk denne ekstrakten.Bruker lagret ekstraktDen originale utkastet er lenger ikke åpent.Sjekk ut utdrag før du lukker?Gjennomgå utdragUtdrag er midlertidige. Lukker du dette vinduet, slettes de.Utdrag.mdUtdrag lagretSjekk lenker og bildeveier før deling.Åpne fra utklippstavleGå tilbakeLastet inn fra diskFilt endret på diskJørnPå diskNåværende utkastLast inn versjon fra diskLukkKilde endret igjen. Sjekk ut før kopiering.Skriv noterFang opp en idé og finplass den mens du leser. Velg tekst og prøv **fet**, *kursiv* eller `innfelt kode`.Start med en linjeSkriv `#` og et rom i starten av en linje for en overskrift. Bruk oversiktslisten for å hoppe til en seksjon.I en tabellrad, trykk ⌘⇧E for å ekstrahere raden med sine kolonnehoder.Prøv detGå gjennom utkastetEkstraher et nyttig avsnittForhåndsvisning av PDFHurtignøklerHandlingJimo · Markdown-redaktørKjør uten argumenter for å åpne redigeringsprogrammet. Bruk - for å lese fra stdin med open, export, outline eller stats.open bruker gjeldende vindu på nytt. Med --source, --focus, --line (fra 1), --wait eller stdin åpnes et eget vindu og kommandoen venter.new åpner et tomt dokument eller oppretter en fil på den oppgitte veien. --stdin leser opprinnelig tekst. append legger til standardinnputt uten ekstra nylinje.export skriver til stdout som standard. --force overskriver eksisterende filer. Bruk --pdf eller en .pdf-fil for å lage en PDF med lokal Chrome eller Chromium.Bruk jimo open -- FILE for filnavn som starter med et bindestrek eller som matcher en kommando.Kjør jimo --help for bruk.Angi en filveiAngi en utputtsveiLinjen må være større enn nullKan bare overskrive vanlige filerKan ikke overskrive inngangsfilPass til breddePass til sideTidligere versjonHent ut denne raden",
+	[]uint16{
+		4, 6, 14, 13, 11, 14, 11, 29, 78, 40, 5, 10, 6, 6, 36, 46,
+		15, 16, 3, 12, 5, 6, 8, 21, 29, 13, 12, 19, 34, 5, 19, 11,
+		16, 17, 19, 16, 10, 2, 8, 4, 12, 12, 3, 6, 14, 12, 13, 10,
+		15, 12, 5, 9, 15, 17, 14, 18, 27, 9, 13, 12, 12, 11, 6, 8,
+		24, 14, 5, 18, 13, 11, 11, 7, 12, 9, 18, 9, 5, 33, 57, 22,
+		14, 13, 8, 12, 10, 12, 17, 58, 37, 41, 44, 26, 13, 22, 41, 97,
+		26, 57, 22, 70, 18, 30, 58, 18, 5, 6, 15, 15, 14, 11, 75, 43,
+		7, 25, 21, 19, 6, 9, 9, 5, 13, 20, 12, 21, 37, 22, 45, 31,
+		17, 60, 9, 13, 39, 23, 11, 19, 20, 5, 8, 18, 25, 4, 44, 11,
+		107, 18, 110, 76, 9, 20, 27, 23, 13, 8, 26, 125, 138, 162, 160, 95,
+		27, 14, 18, 33, 33, 31, 15, 13, 17, 19,
+	})
+
+// textsNe are the messages without arguments in ne.
+var textsNe = i18n.NewTexts("Jimoभाषाप्रणालीको भाषानेपालीसुरक्षित गरिएको छैननोटहरू लेखिरहेको छ.mdशीर्षकविहीनकार्य पूर्ण गर्न सकिन्योएउटा वेब पत्ता, हेडिंग लिंक वा सापेक्ष Markdown मार्ग प्रविष्ट गर्नुहोस्।सुरक्षित नगरिएका परिवर्तनहरू हराउनेछन्।सुरक्षित गर्नुहोस्सुरक्षित नगर्नुहोस्रद्द गर्नुहोस्सुरक्षित गरियोअन्य नाम छानौँ वा बचाउ प्रयोग गर्नुहोस्।वर्तमान दस्तावेजमा लिख्न सकिँदैनHTML निर्यात गरियोकागजातको रूपरेखाफाइलयस नाममा सुरक्षित गर्नुहोस्…कागजमार्जिनपृष्ठ नम्बरफाइलसँग तुलना…क्लिपबोर्डसँग तुलनापरिवर्तन स्वीकार्नुहोस्हालका फाइलहरूप्रतिलिपि पुनःस्थापनातस्बिर कागजातको फोल्डरमा प्रतिलिपि गर्ने?समाधान भयोटाइपराइटर स्क्रोलिङपठन मोडPDF निर्यात गर्नुहोस्…HTML निर्यात गर्नुहोस्…Markdown को रूपमा प्रतिलिपि गर्नुहोस्Markdown प्रतिलिपि गरियोकेंद्रित मोडनयाँखोल्नुहोस्…खोज्नुहोस्हेडिंग १हेडिंग २मोठोइटालिकखण्डनरेखीय कोडलिंक संपादित गर्नुहोस्बुलेट सूचीसंख्या गरिएको सूचीकार्यकारी सूचीअनुच्छेदकोड ब्लकसारणी प्रविष्ट गर्नुहोस्छवि प्रविष्ट गर्नुहोस्…सारणी संपादित गर्नुहोस्खालीमा पंक्ति प्रविष्ट गर्नुहोस्दायाँमा स्तम्भ प्रविष्ट गर्नुहोस्पंक्ति हटाउनुहोस्स्तम्भ हटाउनुहोस्सारणी हटाउनुहोस्लिंक पत्तालिंक हटाउनुहोस्प्रयोग गर्नुहोस्रूपरेखाअहिले कुनै हेडिंग छैनMarkdown स्रोतशरीरलिखन सुरु गर्नुहोस्…अघिल्लो सुसंगतअर्को सुसंगतसुसंगतमा परिवर्तन गर्नुहोस्सुसंगत गर्नुहोस्सबै सुसंगत गर्नुहोस्खोज खण्डन बन्द गर्नुहोस्फोकस मोड बाहिर निकाल्नुहोस्सम्पादनकर्तास्रोततथ्याङ्क परिवर्तन भयो। पुनः अग्रिम हेर्नुहोस्।तथ्याङ्क वा छवि परिवर्तन भयो। निर्यात गर्नुभन्दा पहिले पुनः अग्रिम हेर्नुहोस्।अन्य .pdf फाइल छान्नुहोस्PDF निर्यात भयोPDF निर्यात गर्नुहोस्PDF पृष्ठअघिल्लो पृष्ठअर्को पृष्ठPDF सुरक्षित गर्नुहोस्…PDF तयार पारिन्छ…PDF दस्तावेज फोल्डर भित्र PNG, JPEG र GIF फाइलहरू समर्थन गर्छ।अपठ्यो छवि वा १६ MB भन्दा ठूलोअमान्य छवि वा ४० मेगापिक्सल भन्दा बढीप्रिन्ट गर्नुभन्दा पहिले मूल HTML लाई Markdown को रूपमा परिवर्तन गर्नुहोस्।छवि एम्बेड गर्न सकिँदैनअमान्य लिङ्कहेडिङ फाइन्ड नभयोयो लिङ्क PDF मा समावेश गर्न सकिँदैनPDF निर्यात गर्न स्थानीय Chrome वा Chromium आवश्यक छ। आवश्यकता भए JIMO_CHROME लाई यसको एक्जिक्युटेबलमा सेट गर्नुहोस्।Chrome प्रिन्ट गर्न सकेको छैनअपूर्ण PDF। Chrome र अस्थायी फोल्डर जाँच गर्नुहोस्।एउटा UTF-8 टेक्स्ट फाइल छान्नुहोस्फाइल डिस्कमा परिवर्तन भयो। दुवै संस्करण राख्ने लागि एक नकल जम्प गर्नुहोस्।अमान्य पृष्ठ नम्बरPDF अग्रिम उपलब्ध छैनअसमर्थन फर्मेटिङ जोगाउन स्रोत मोडमा खोल्नुभयो।नाम नभएको हेडिङछविउद्धरणहरूउद्धरण थप्नुहोस्खण्ड निकाल्नुहोस्खण्ड प्रतिलिपि गर्नुहोस्कोड प्रतिलिपि गर्नुहोस्तथ्याङ्क छान्नुहोस् वा कुर्सर एउटा प्याराग्राफ, तालिका पंक्ति वा कोड ब्लकमा राख्नुहोस्।तथ्याङ्क वा एउटा डेटा पंक्ति पहिले छान्नुहोस्।प्रतिलिपि गरियोअलगाउट उत्कर्षमा छहेडिङहरू समावेश गर्नुहोस्Markdown पुनः हेर्नुहोस्प्रतिलिपि गर्नुहोस्ऊपर सर्नुहोस्तल सर्नुहोस्हटाउनुहोस्स्रोतमा जानुहोस्एउटा नोट थप्नुहोस्…सन्धिमा राख्नुहोस्वर्तमान छान्न प्रयोग गर्नुहोस्स्रोत परिवर्तन भयो। यो उत्कर्ष जाँच गर्नुहोस्।जम्प गरिएको उत्कर्ष प्रयोग गरिन्छमूल ड्राफ्ट अब अलिखित छैन।बन्द गर्दा निस्सर्गहरू जम्मा गर्नुहोस्?उद्धरणहरू जाँच्नुहोस्निस्सर्गहरू अस्थायी हुन्छन्। यस खिड्किल बन्द गर्दा तिनीहरू सफा हुन्छन्।उद्धरणहरू.mdनिस्सर्गहरू जम्मा भएकाशेयर गर्नु अघि लिंक र छवि उद्देश्यहरू जाँच गर्नुहोस्।क्लिपबोर्डबाट खोल्नुहोस्पछाडि जानुहोस्डिस्कबाट पुनः लोड भयोडिस्कमा फाइल परिवर्तन भयोतुलना गर्नुहोस्डिस्कमावर्तमान ड्राफ्टडिस्क संस्करण लोड गर्नुहोस्बन्द गर्नुहोस्स्रोत फेरि परिवर्तन भयो। प्रतिलिपि गर्नु अघि समीक्षा गर्नुहोस्।नोटहरू लेखिरहेको छआफ्नो पढ्ने क्रममा एक विचार पकड्नुहोस् र यसलाई सुधार गर्नुहोस्। केही पाठ छनोट गर्नुहोस् र **bold**, *italic* वा `inline code` प्रयास गर्नुहोस्।एउटा लाइनबाट सुरु गर्नुहोस्एउटा हेडिङको लागि लाइनको सुरुमा `#` र एउटा स्पेस टाइप गर्नुहोस्। आउटलाइन प्रयोग गरेर एउटा खण्डमा छुट्टाछुट्टै जानुहोस्।एउटा टेबल रेयामा, ⌘⇧E माट्रिक्स प्रेस गरेर उसको स्तम्भ हेडरसँगै रेया निकाल्नुहोस्।यो प्रयोग गर्नुहोस्ड्राफ्ट पढ्नुहोस्एउटा उपयोगी पार्ग्राफ निकाल्नुहोस्PDF को प्रीब्युअ भन्नुहोस्शॉर्टकटहरूक्रियाJimo · Markdown एडिटरएडिटर खोल्नको लागि कुनै अर्ग्युमेन्ट बिना चलाउनुहोस्। open, export, outline वा stats को लागि - प्रयोग गरेर stdin सँग प्रयोग गर्नुहोस्।Open वर्तमान खिड्किला पुनः प्रयोग गर्छ। --source, --focus, --line (१ बाट), --wait वा stdin अलग खिड्किला खोल्छ र ताल्मिल गर्छ।new खाली दस्तावेज खोल्छ वा दिइएको मार्गमा एउटा फाइल बनाउँछ। --stdin प्रारम्भिक पाठ पढ्छ। append stdin लाई अतिरिक्त नयाँ लाइन बिना थपिन्छ।export stdout मा डिफोल्ट हुन्छ। --force प्रयोग गरेर मौजूदा आउटपुट प्रतिस्थापन गर्नुहोस्। स्थानीय Chrome वा Chromium मार्फत PDF को लागि --pdf वा .pdf मार्ग प्रयोग गर्नुहोस्।-- FILE प्रयोग गरेर jimo open चलाउनुहोस्, जसले एउटा ड्याशसँग सुरु भएका फाइलनाम वा एउटा कमाण्डलाई मेल खान्छ।प्रयोगको लागि jimo --help चलाउनुहोस्।एउटा फाइल मार्ग निर्दिष्ट गर्नुहोस्एउटा आउटपुट मार्ग निर्दिष्ट गर्नुहोस्लाइन शून्य भन्दा ठूलै हुनुपर्छकेवल सामान्य फाइलहरू मात्र ओभरराइट गर्न सकिन्छइनपुट फाइल ओभरराइट गर्न सकिँदैनचौडाइ फिट गर्नुहोस्पेज फिट गर्नुहोस्अघिल्लो संस्करणयो पंक्ति निकाल्नुहोस्",
+	[]uint16{
+		4, 12, 40, 18, 53, 53, 33, 66, 181, 111, 52, 55, 40, 40, 108, 90,
+		42, 46, 12, 78, 12, 21, 31, 40, 55, 67, 37, 61, 113, 28, 55, 19,
+		56, 57, 87, 52, 34, 12, 33, 30, 22, 22, 12, 18, 15, 25, 62, 28,
+		50, 40, 24, 22, 68, 65, 65, 90, 93, 49, 49, 46, 28, 43, 46, 21,
+		57, 24, 12, 56, 40, 34, 77, 46, 56, 66, 75, 36, 15, 128, 214, 61,
+		35, 53, 19, 37, 31, 59, 41, 138, 74, 99, 181, 63, 34, 47, 87, 263,
+		67, 121, 84, 200, 50, 51, 128, 41, 9, 27, 46, 49, 68, 65, 237, 126,
+		43, 50, 71, 52, 55, 37, 34, 30, 46, 53, 52, 84, 126, 91, 70, 107,
+		61, 195, 30, 62, 143, 70, 40, 57, 69, 43, 21, 43, 75, 40, 173, 50,
+		329, 75, 317, 220, 53, 49, 96, 66, 30, 18, 32, 302, 255, 327, 376, 257,
+		83, 97, 103, 82, 126, 85, 53, 47, 43, 62,
+	})
+
+// textsNl are the messages without arguments in nl.
+var textsNl = i18n.NewTexts("JimoTaalSysteemstandaardNederlandsNiet opgeslagenNotities schrijven.mdNaamloosActie kon niet worden voltooidVoer een webadres, een koppenlink of een relatieve Markdown-pad in.Niet-opgeslagen wijzigingen gaan verloren.OpslaanNiet opslaanAnnulerenOpgeslagenKies een andere naam of gebruik Opslaan.Kan de huidige document niet overschrijvenHTML geëxporteerdDocumentstructuurBestandOpslaan als…PapierMargesPaginanummersVergelijk met bestand…Vergelijk met klembordWijziging overnemenRecente bestandenKopie herstellenAfbeelding naar de documentmap kopiëren?OpgelostTypemachinemodusLeesweergavePDF exporteren…HTML exporteren…Kopieeren als MarkdownMarkdown gekopieerdFocusmodusNieuwOpenen…ZoekenKop 1Kop 2VetCursiefDoorstrepenInline-codeLink bewerkenOpgeteld lijstGenummerde lijstTaaklijstCitaatCodeblokTabel invoegenAfbeelding invoegen…Tabel bewerkenRij onder invoegenKolom rechts invoegenRij verwijderenKolom verwijderenTabel verwijderenLinkadresLink verwijderenToepassenStructuurNog geen koppenMarkdown-bronLichaamBegin met schrijven…Vorige koppelingVolgende koppelingVervangen metVervangenAlles vervangenZoeksluitFocusmodus uitEditorBronInhoud gewijzigd. Voorkaart opnieuw bekijken.Tekst of afbeelding gewijzigd. Voorkaart opnieuw bekijken voor export.Kies een ander .pdf-bestandPDF geëxporteerdPDF exporterenPDF-paginaVorige paginaVolgende paginaPDF opslaan…PDF wordt voorbereid…PDF ondersteunt PNG, JPEG en GIF-bestanden in de documentmap.Onleesbare afbeelding of groter dan 16 MBOngeldige afbeelding of meer dan 40 megapixelsVervang ru HTML met Markdown voordat u print.Kon afbeelding niet embeddenOngeldige linkKop niet gevondenDeze link kan niet worden opgenomen in een PDFPDF-export vereist lokaal Chrome of Chromium. Stel JIMO_CHROME in op zijn uitvoerbaar bestand indien nodig.Chrome kon niet printenOnvolledige PDF. Controleer Chrome en de tijdelijke map.Kies een UTF-8 tekstbestandHet bestand is gewijzigd op schijf. Sla een kopie op om beide versies te behouden.Ongeldige paginanummerPDF-voorkaart niet beschikbaarOpgenomen in bronmodus om onondersteunde opmaak te behouden.Titellose kopAfbeeldingUittrekselsUittreksel toevoegenSectie extraherenSectie kopiërenCode kopiërenSelecteer tekst of plaats de cursor in een paragraaf, tabelrij of codeblok.Selecteer eerst tekst of een enkele rij gegevens.GekopieerdAl in uittrekselsKoppen opnemenMarkdown bekijkenKopiërenBoven verplaatsenOnder verplaatsenVerwijderenNaar bron gaanVoeg een opmerking toe…Snapshot behoudenHuidige selectie gebruikenBron gewijzigd. Controleer dit uittreksel.Bewaard uittreksel gebruiktDe originele schets is niet meer geopend.Sla de excerpten op voordat u sluit?Excerpten bekijkenExcerpten zijn tijdelijk. Het sluiten van dit venster verwijdert ze.Uittreksels.mdExcerpten opgeslagenControleer link- en afbeeldingsbestemmingen voordat u deelt.Openen van klembordTerugHerlaad van schijfBestand gewijzigd op schijfVergelijkenOp schijfHuidige conceptLaad versie van schijfSluitenBron is opnieuw gewijzigd. Beoordeel voordat u kopieert.Notities schrijvenVang een idee op en verfijn het terwijl u leest. Selecteer een tekstfragment en probeer **vet**, *cursief* of `inline code`.Begin met een regelTyp `#` en een spatie aan het begin van een regel voor een kop. Gebruik de lijst om naar een sectie te springen.In een tabelregel, druk op ⌘⇧E om de regel met de kolomkoppen te extraheren.Probeer hetDoor het concept lezenEen nuttig paragraaf extraherenVoorbeeld van de PDF bekijkenSnelkoppelingenActieJimo · Markdown-editorVoer zonder argumenten uit om de editor te openen. Gebruik - voor stdin met open, export, outline of stats.Open hergebruikt het huidige venster. --source, --focus, --line (van 1), --wait of stdin openen een apart venster en wachten.new opent een leeg document of creëert een bestand op de opgegeven pad. --stdin leest de initiële tekst. append voegt stdin toe zonder een extra nieuwe regel.export schrijft standaard naar stdout. --force overschrijft bestaande uitvoer. Gebruik --pdf of een .pdf-pad om een PDF te maken met de lokale versie van Chrome of Chromium.Gebruik jimo open -- FILE voor bestandsnamen die beginnen met een streepje of die overeenkomen met een commando.Voer jimo --help uit voor gebruik.Geef een bestandspad opGeef een outputpad opDe regel moet groter zijn dan nulKan alleen regelbestanden overschrijvenKan geen invoerbestand overschrijvenPas breedte aanPas pagina aanVorige versieHaal deze rij uit",
+	[]uint16{
+		4, 4, 16, 10, 15, 21, 8, 30, 67, 42, 7, 12, 9, 10, 40, 42,
+		18, 17, 7, 14, 6, 6, 13, 24, 22, 19, 17, 16, 41, 8, 16, 12,
+		17, 18, 22, 19, 10, 5, 9, 6, 5, 5, 3, 7, 11, 11, 13, 14,
+		16, 9, 6, 8, 14, 22, 14, 18, 21, 15, 17, 17, 9, 16, 9, 9,
+		15, 13, 7, 22, 16, 18, 13, 9, 15, 9, 14, 6, 4, 45, 70, 27,
+		17, 14, 10, 13, 15, 14, 23, 61, 41, 46, 45, 28, 14, 17, 46, 107,
+		23, 56, 27, 82, 22, 30, 60, 13, 10, 11, 20, 17, 16, 14, 75, 49,
+		10, 17, 14, 17, 9, 17, 17, 11, 14, 25, 17, 26, 42, 27, 41, 36,
+		18, 68, 14, 20, 60, 19, 5, 18, 27, 11, 9, 15, 22, 7, 56, 18,
+		124, 19, 112, 80, 11, 22, 31, 29, 15, 5, 23, 107, 125, 160, 173, 112,
+		34, 23, 21, 33, 39, 36, 15, 14, 13, 17,
+	})
+
+// textsPl are the messages without arguments in pl.
+var textsPl = i18n.NewTexts("JimoJęzykDomyślne systemowePolskiNiezapisanePisanie notatek.mdBez tytułuNie można ukończyć akcjiWprowadź adres sieciowy, link nagłówkowy lub względną ścieżkę Markdown.Niezapisane zmiany zostaną utracone.ZapiszNie zapisujAnulujZapisaneWybierz inną nazwę lub użyj Zapisz.Nie można nadpisać obecnego dokumentuEksport HTMLKonspekt dokumentuPlikZapisz jako…PapierMarginesyNumery stronPorównaj z plikiem…Porównaj ze schowkiemPrzyjmij zmianęOstatnie plikiOdzyskaj kopięSkopiować obraz do folderu dokumentu?RozwiązanoTryb maszyny do pisaniaWidok czytaniaEksportuj PDF…Eksportuj HTML…Kopiuj jako MarkdownMarkdown skopiowanyTryb skupieniaNowyOtwórz…ZnajdźNagłówek 1Nagłówek 2PogrubienieKursywaPrzekreślenieKod wstębnikowyEdytuj linkLista wypunktowanaLista numerowanaLista zadańCytatBlok koduWstaw tabelęWstaw obraz…Edytuj tabelęWstaw wiersz poniżejWstaw kolumnę po prawejUsuń wierszUsuń kolumnęUsuń tabelęAdres linkuUsuń linkZastosujKonspektJeszcze brak nagłówkówŹródło MarkdownCiałoZacznij pisać…Poprzednie dopasowanieNastępne dopasowanieZamień naZamieńZamień wszystkieZamknij wyszukiwanieWyjdź z trybu skupieniaEdytorŹródłoZmieniła się treść. Odśwież podgląd.Zmieniono tekst lub obraz. Odśwież podgląd przed eksportem.Wybierz inny plik .pdfWyeksportowano PDFEksportuj PDFStrona PDFPoprzednia stronaNastępna stronaZapisz PDF…Przygotowanie PDF…PDF obsługuje pliki PNG, JPEG i GIF w folderze dokumentu.Nieczytelny obraz lub większy niż 16 MBNieprawidłowy obraz lub więcej niż 40 megapikseliZamień surowy HTML na Markdown przed drukiem.Nie udało się wstawić obrazuNieprawidłowe linkiNagłówek nie znalezionyTen link nie może być uwzględniony w PDFEksport PDF wymaga lokalnej wersji Chrome lub Chromium. Ustaw JIMO_CHROME na jego wykonywalny, jeśli konieczne.Chrome nie może drukuNiezakończony PDF. Sprawdź Chrome i folder tymczasowy.Wybierz plik tekstowy UTF-8Plik został zmieniony na dysku. Zapisz kopię, aby zachować obie wersje.Nieprawidłowy numer stronyPodgląd PDF niedostępnyOtwarto w trybie źródłowym, aby zachować nieobsługiwane formatowanie.Pusty nagłówekObrazWybrane fragmentyDodaj wybrane fragmentyWyodrębnij sekcjęKopiuj sekcjęKopiuj kodWybierz tekst lub umieść kursor w akapicie, wierszu tabeli lub bloku kodu.Wybierz tekst lub pojedynczy wiersz danych najpierw.SkopiowanoJuż w wyselekcjonowanych fragmentachUwzględnij nagłówkiPrzeglądaj MarkdownKopiujPrzesuń w góręPrzesuń w dółUsuńPrzejdź do źródłaDodaj notatkę…Zachowaj ujęcieUżyj aktualnego zaznaczeniaŹródło się zmieniło. Sprawdź to wyselekcjonowane fragmenty.Użyto zapisanego wyselekcjonowanego fragmentuOryginalny szkic nie jest już otwarty.Zapisz wybrane fragmenty przed zamknięciem?Przeglądaj wybrane fragmentyWybrane fragmenty są tymczasowe. Zamknięcie tego okna je wyczyści.Wybrane fragmenty.mdWybrane fragmenty zapisaneSprawdź adresy linków i obrazów przed udostępnieniem.Otwórz z WyciętnikaWróćPrzeładowano z dyskuPlik zmienił się na dyskuPorównajNa dyskuAktualny szkicZaładuj wersję z dyskuZamknijŹródło zostało zmienione ponownie. Przeglądaj przed kopiowaniem.Pisanie notatekZapnij myśl i dopracuj ją podczas czytania. Wybierz tekst i spróbuj **pogrubienia**, *kursywu* lub `kod wierszowy`.Zacznij od liniiWpisz `#` i spację na początku linii, aby utworzyć nagłówek. Użyj spisu treści, aby przeskoczyć do sekcji.W wierszu tabeli, naciśnij ⌘⇧E, aby wyeksportować wiersz wraz z nagłówkami kolumn.SpróbujPrzeczytaj szkicWyeksportuj użyteczny akapitPodgląd PDFSkrótyAkcjaJimo · edytor MarkdownUruchom bez argumentów, aby otworzyć edytor. Użyj `-` dla stdin w poleceniach: open, export, outline lub stats.Otwórz ponownie używa bieżącego okna. --source, --focus, --line (od 1), --wait lub stdin otwierają osobne okno i czekają.new otwiera pustą dokumentację lub tworzy plik pod podanym ścieżką. --stdin czyta początkowy tekst. append dodaje stdin bez dodatkowego znaku nowej linii.export domyślnie kieruje do stdout. --force zastępuje istniejący wynik. Użyj --pdf lub ścieżki .pdf dla PDF przez lokalny Chrome lub Chromium.Użyj jimo open -- FILE dla nazw plików zaczynających się od myślnika lub pasujących do polecenia.Uruchom jimo --help, aby zobaczyć instrukcję użycia.Podaj ścieżkę do plikuPodaj ścieżkę wyjściowąLinia musi być większa od zeraMożna nadpisać tylko pliki zwykłeNie można nadpisać pliku wejściowegoDostosuj szerokośćDostosuj stronęWersja wcześniejszaWyeksportuj ten wiersz",
+	[]uint16{
+		4, 6, 19, 6, 11, 18, 11, 27, 79, 37, 6, 11, 6, 8, 38, 39,
+		12, 18, 4, 14, 6, 9, 12, 22, 22, 16, 14, 15, 38, 11, 23, 14,
+		16, 17, 20, 19, 14, 4, 10, 7, 12, 12, 11, 7, 14, 16, 11, 18,
+		16, 12, 5, 9, 13, 14, 14, 21, 24, 12, 14, 13, 11, 10, 8, 8,
+		25, 18, 6, 17, 22, 21, 10, 7, 17, 20, 24, 6, 9, 43, 62, 22,
+		18, 13, 10, 17, 16, 13, 20, 58, 41, 52, 46, 31, 20, 25, 43, 112,
+		22, 56, 27, 74, 27, 25, 74, 16, 5, 17, 23, 19, 14, 10, 76, 52,
+		10, 37, 22, 20, 6, 17, 16, 5, 21, 17, 16, 28, 65, 46, 39, 44,
+		29, 69, 20, 26, 57, 21, 6, 21, 27, 9, 8, 14, 24, 7, 69, 15,
+		118, 16, 114, 90, 8, 16, 29, 12, 7, 5, 23, 114, 127, 160, 148, 103,
+		55, 25, 28, 32, 36, 39, 20, 16, 20, 22,
+	})
+
+// textsPtBR are the messages without arguments in pt-BR.
+var textsPtBR = i18n.NewTexts("JimoIdiomaIdioma do sistemaPortuguês (Brasil)Não salvoNotas de escrita.mdSem títuloNão foi possível concluir a açãoInsira uma URL, um link para um título ou um caminho relativo para um arquivo Markdown.As alterações não salvas serão perdidas.SalvarNão salvarCancelarSalvoEscolha outro nome ou use Salvar.Não é possível substituir o documento atualHTML exportadoEstrutura do documentoArquivoSalvar como…PapelMargensNúmeros de páginaComparar com arquivo…Comparar com a área de transferênciaAceitar alteraçãoArquivos recentesRecuperar uma cópiaCopiar imagem para a pasta do documento?ResolvidoRolagem de máquina de escreverModo de leituraExportar PDF…Exportar HTML…Copiar como MarkdownMarkdown copiadoModo de focoNovoAbrir…BuscarTítulo 1Título 2NegritoItálicoTachadoCódigo em linhaEditar linkLista com marcadoresLista numeradaLista de tarefasCitaçãoBloco de códigoInserir tabelaInserir imagem…Editar tabelaInserir linha abaixoInserir coluna à direitaExcluir linhaExcluir colunaExcluir tabelaEndereço do linkRemover linkAplicarEstruturaNenhum título aindaCódigo-fonte MarkdownCorpo do textoComece a escrever…Resultado anteriorPróximo resultadoSubstituir porSubstituirSubstituir tudoFechar buscaSair do modo de focoEditorFonteO conteúdo mudou. Abra a prévia novamente.O texto ou as imagens mudaram. Confira a prévia novamente antes de exportar.Escolha outro arquivo PDFPDF exportadoExportar PDFPágina do PDFPágina anteriorPróxima páginaSalvar PDF…Preparando PDF…O PDF aceita imagens PNG, JPEG e GIF na pasta do documento.Não foi possível ler a imagem ou ela excede 16 MBImagem inválida ou com mais de 40 megapixelsSubstitua o HTML bruto por Markdown antes de imprimir.Não foi possível incorporar a imagemLink inválidoTítulo não encontradoNão é possível incluir este link no PDFA exportação de PDF requer Chrome ou Chromium instalado. Se necessário, indique o executável em JIMO_CHROME.O Chrome não conseguiu imprimirPDF incompleto. Verifique o Chrome e a pasta temporária.Escolha um arquivo de texto UTF-8O arquivo mudou no disco. Salve uma cópia para manter as duas versões.Número de página inválidoPrévia do PDF indisponívelAberto no modo de código-fonte para preservar a formatação não compatível.Título sem nomeImagemTrechosAdicionar trechoExtrair seçãoCopiar seçãoCopiar códigoSelecione o texto ou coloque o cursor em um parágrafo, linha de tabela ou bloco de código.Selecione primeiro um texto ou uma linha de dados.CopiadoTrecho já adicionadoIncluir títulosRevisar MarkdownCopiarMover para cimaMover para baixoRemoverIr à origemAdicionar nota…Manter trecho originalUsar seleção atualA origem mudou. Confira o trecho.Trecho original mantidoO rascunho original foi fechado.Salvar trechos antes de fechar?Revisar trechosOs trechos são temporários. Fechar esta janela apaga todos eles.Trechos.mdTrechos salvosConfira os links e as imagens antes de compartilhar.Abrir da área de transferênciaVoltarRecarregado do discoArquivo alterado no discoCompararNo discoRascunho atualCarregar versão do discoFecharA origem mudou novamente. Confira antes de copiar.Notas de escritaAnote uma ideia e refine-a durante a leitura. Selecione um trecho e experimente **negrito**, *itálico* ou `código em linha`.Comece com uma linhaDigite `#` e um espaço no início da linha para criar um título. Use a estrutura para ir até uma seção.Posicione o cursor em uma linha da tabela e pressione ⌘⇧E para extrair a linha com o cabeçalho.ExperimenteLer o rascunhoExtrair um parágrafo útilPré-visualizar o PDFAtalhosAçãoJimo · Editor de MarkdownExecute sem argumentos para abrir o editor. Use - para ler de stdin com open, export, outline ou stats.open reutiliza a janela atual. Com --source, --focus, --line (a partir de 1), --wait ou stdin, abre outra janela e aguarda.new abre um documento vazio ou cria um arquivo no caminho indicado. --stdin lê o texto inicial. append adiciona stdin sem quebra de linha extra.export usa stdout por padrão. --force substitui a saída existente. Use --pdf ou um caminho .pdf para gerar um PDF com o Chrome ou Chromium local.Use jimo open -- FILE para nomes que comecem com hífen ou coincidam com um comando.Execute jimo --help para ver as instruções.Informe o caminho do arquivoInforme um caminho de saídaO número da linha deve ser maior que zeroSó é possível sobrescrever arquivos comunsNão é possível sobrescrever o arquivo de entradaAjustar à larguraAjustar à páginaVersão anteriorExtrair esta linha",
+	[]uint16{
+		4, 6, 17, 19, 10, 19, 11, 36, 88, 44, 6, 11, 8, 5, 33, 46,
+		14, 22, 7, 14, 5, 7, 19, 23, 38, 19, 17, 20, 40, 9, 31, 15,
+		15, 16, 20, 16, 12, 4, 8, 6, 9, 9, 7, 8, 7, 16, 11, 20,
+		14, 16, 9, 16, 14, 17, 13, 20, 25, 13, 14, 14, 17, 12, 7, 9,
+		20, 22, 14, 20, 18, 18, 14, 10, 15, 12, 20, 6, 5, 44, 77, 25,
+		13, 12, 14, 16, 16, 13, 17, 59, 51, 45, 54, 38, 14, 23, 42, 112,
+		32, 57, 33, 72, 28, 28, 79, 16, 6, 7, 16, 15, 14, 14, 92, 50,
+		7, 21, 16, 16, 6, 15, 16, 7, 12, 17, 22, 20, 33, 23, 32, 31,
+		15, 66, 10, 14, 52, 32, 6, 20, 25, 8, 8, 14, 25, 6, 50, 16,
+		126, 20, 108, 100, 11, 14, 27, 21, 7, 6, 26, 103, 123, 145, 147, 84,
+		45, 28, 28, 42, 45, 51, 18, 18, 16, 18,
+	})
+
+// textsRo are the messages without arguments in ro.
+var textsRo = i18n.NewTexts("JimoLimbăLimba sistemuluiRomânăNesalvatSe scriu note.mdFără titluAcțiunea nu s-a putut finalizaIntroduceți o adresă web, un link de titlu sau un cale relativă Markdown.Modificările nesalvate se vor pierde.SalveazăNu salvaAnulareSalvatAlegeți alt nume sau folosiți Salvează.Nu se poate suprascrie documentul curentHTML exportatStructura documentuluiFișierSalvează ca…HârtieMarginiNumere de paginăCompară cu un fișier…Compară cu clipboardulAcceptă modificareaFișiere recenteRecuperează o copieCopiați imaginea în dosarul documentului?RezolvatDerulare ca la mașina de scrisMod de citireExportă PDF…Exportează HTML…Copiază ca MarkdownMarkdown copiatMod de concentrareNouDeschide…CautăTitlu 1Titlu 2GrasCursivTăiereCod inlineEditare linkListă punctatăListă numerotatăListă de sarciniCitatBloc de codIntroduceți tabelIntroduceți imagine…Editare tabelIntroduceți rând subIntroduceți coloană la dreaptaȘterge rândȘterge coloanăȘterge tabelAdresă linkElimină linkAplicăStructurăNu există încă titluriSursă MarkdownCorpÎncepe să scrii…Corespondență anterioarăCorespondență următoareÎnlocuiește cuÎnlocuieșteÎnlocuiește toateÎnchide căutareaIeșe din modul de focusEditorSursăConținutul s-a schimbat. Revezi din nou.Textul sau imaginile s-au schimbat. Revezi din nou înainte de export.Alege un fișier .pdf diferitPDF exportatExportă PDFPagină PDFPagină anterioarăPagină următoareSalvează PDF…Se pregătește PDF…PDF suportă fișiere PNG, JPEG și GIF în folderul documentului.Imagine nelectibilă sau mai mare de 16 MBImagine invalidă sau cu mai mult de 40 megapixeliÎnlocuiește HTML brut cu Markdown înainte de imprimare.Nu s-a putut încorpora imagineaLink invalidTitlu nu a fost găsitAcest link nu poate fi inclus într-un PDFExportul PDF necesită Chrome sau Chromium local. Setează JIMO_CHROME la executabilul său dacă este necesar.Chrome nu s-a putut imprimaPDF incomplet. Verifică Chrome și directorul temporar.Alege un fișier de text UTF-8Fișul s-a schimbat pe disc. Salvează o copie pentru a păstra ambele versiuni.Număr de pagină invalidPrevizualizarea PDF indisponibilăDeschis în modul sursă pentru a păstra formatarea ne suportată.Titlu fără titluImagineFragmenteAdaugă fragmentExtrage secțiuneCopiază secțiuneCopiază codSelectează textul sau poziționează cursorul într-un paragraf, rând de tabel sau bloc de cod.Selectează mai întâi textul sau un singur rând de date.CopiatDeja în excerpteInclude titluriRevizuiește MarkdownCopiazăMută susMută josȘtergeMergi la sursăAdaugă o notă…Păstrează snapshotFolosește selecția curentăSursa s-a schimbat. Verifică acest excerpt.Se folosește excerptul salvatProiectul original nu este mai deschis.Salveza extrasele înainte de închidere?Verifică fragmenteleExtraselele sunt temporare. Închiderea acestei ferestre le va șterge.Fragmente.mdExtrasele salvateVerifică destinațiile link-urilor și imaginilor înainte de a partaja.Deschide din ClipboardÎnapoiReîncărcat de pe discFișier modificat pe discComparăPe discProiect de lucru curentÎncarcă versiunea de pe discÎnchideSursa s-a modificat din nou. Revizuiește înainte de copiere.Se scriu noteCapturează o idee și rafină-o în timp ce citești. Selectează un text și încercă **gras**, *italic* sau `cod inline`.Începe cu o linieIntrodu `#` și un spațiu la începutul unei linii pentru un titlu. Folosește schema pentru a sări la o secțiune.Într-o rând de tabel, apasă ⌘⇧E pentru a extrage rândul cu capetele de coloană.ÎncearcăParcurge proiectul de lucruExtrage un paragraf utilPrevizualizează PDF-ulScurtăturiAcțiuneJimo · editor MarkdownRulează fără argumente pentru a deschide editorul. Folosește - pentru stdin cu open, export, outline sau stats.Open reutilizează ferestra curentă. --source, --focus, --line (din 1), --wait sau stdin deschid o ferestă separată și așteaptă.new deschide un document gol sau creează un fișier la calea dată. --stdin citește textul inițial. append adaugă stdin fără un nou linie.export default către stdout. --force înlocuiește ieșirea existentă. Folosește --pdf sau o cale .pdf pentru PDF prin Chrome sau Chromium local.Folosește jimo open -- FILE pentru numere de fișier care încep cu un semn minus sau care corespund unei comenzi.Rulează jimo --help pentru utilizare.Specifică o cale de fișierSpecifică o cale de ieșireLinia trebuie să fie mai mare decât zeroSe poate șterge doar fișiere regulateNu se poate șterge fișierul de intrareAjustează lățimeaAjustează paginaVersiunea anterioarăExtrage această rând",
+	[]uint16{
+		4, 6, 16, 8, 8, 16, 12, 31, 76, 38, 9, 8, 7, 6, 42, 40,
+		13, 22, 7, 15, 7, 7, 17, 25, 23, 20, 16, 20, 43, 8, 31, 13,
+		15, 19, 20, 15, 18, 3, 11, 6, 7, 7, 4, 6, 7, 10, 12, 16,
+		18, 17, 5, 11, 18, 23, 13, 22, 32, 13, 16, 13, 12, 13, 7, 10,
+		25, 15, 4, 20, 27, 26, 16, 13, 19, 18, 24, 6, 6, 41, 70, 29,
+		12, 12, 11, 19, 18, 16, 22, 66, 42, 50, 58, 32, 12, 22, 42, 111,
+		27, 56, 30, 80, 25, 34, 67, 18, 7, 9, 16, 17, 18, 12, 97, 59,
+		6, 17, 15, 21, 8, 9, 9, 7, 15, 18, 20, 29, 44, 30, 39, 41,
+		21, 71, 12, 17, 73, 22, 7, 23, 25, 8, 7, 23, 30, 8, 62, 13,
+		125, 18, 117, 88, 10, 27, 24, 23, 11, 8, 23, 115, 134, 144, 148, 115,
+		38, 28, 28, 42, 39, 40, 20, 17, 21, 22,
+	})
+
+// textsRu are the messages without arguments in ru.
+var textsRu = i18n.NewTexts("JimoЯзыкЯзык системыРусскийНе сохраненоНаписание заметок.mdБез названияНе удалось выполнить действиеВведите веб-адрес, ссылку на заголовок или относительный путь Markdown.Несохранённые изменения будут потеряны.СохранитьНе сохранятьОтменаСохраненоВыберите другое имя или нажмите Сохранить.Невозможно перезаписать текущий документHTML экспортированОглавление документаФайлСохранить как…БумагаПоляНомера страницСравнить с файлом…Сравнить с буфером обменаПринять изменениеНедавние файлыВосстановить копиюСкопировать изображение в папку документа?РешеноПрокрутка пишущей машинкиРежим чтенияЭкспорт в PDF…Экспортировать HTML…Копировать как MarkdownMarkdown скопированРежим фокусаНовыйОткрыть…НайтиЗаголовок 1Заголовок 2ЖирныйКурсивЗачеркнутыйВстроенный кодРедактировать ссылкуМаркированный списокНумерованный списокСписок задачЦитатаБлок кодаВставить таблицуВставить изображение…Редактировать таблицуВставить строку нижеВставить столбец справаУдалить строкуУдалить столбецУдалить таблицуАдрес ссылкиУдалить ссылкуПрименитьОглавлениеЗаголовков пока нетИсходный MarkdownТелоНачните писать…Предыдущее совпадениеСледующее совпадениеЗаменить наЗаменитьЗаменить всеЗакрыть поискВыйти из режима фокусаРедакторИсходникИзменено содержимое. Обновить превью.Текст или изображения изменены. Обновить превью перед экспортом.Выберите другой файл .pdfPDF экспортированЭкспорт в PDFСтраница PDFПредыдущая страницаСледующая страницаСохранить PDF…Подготовка PDF…PDF поддерживает файлы PNG, JPEG и GIF внутри папки документа.Нечитаемое изображение или размер больше 16 МБНевалидное изображение или больше 40 мегапикселейЗаменить исходный HTML на Markdown перед печатью.Не удалось вставить изображениеНевалидная ссылкаЗаголовок не найденЭта ссылка не может быть включена в PDFЭкспорт PDF требует локальный Chrome или Chromium. Установите JIMO_CHROME в путь к исполняемому файлу, если необходимо.Chrome не может распечататьНеполный PDF. Проверьте Chrome и временную папку.Выберите текстовый файл UTF-8Файл изменен на диске. Сохраните копию, чтобы сохранить обе версии.Невалидный номер страницыПревью PDF недоступноОткрыто в режиме источника для сохранения несоблюдённого форматирования.Без названия заголовокИзображениеФрагментыДобавить фрагментИзвлечь секциюКопировать секциюКопировать кодВыберите текст или поставьте курсор в абзаце, строке таблицы или блоке кода.Выберите текст или единственную строку данных сначала.СкопированоУже в выдержкахВключать заголовкиПересмотреть MarkdownКопироватьПереместить вверхПереместить внизУдалитьПерейти к источникуДобавить заметку…Сохранить снимокИспользовать текущий выделенный текстИсточник изменен. Проверьте эту выдержку.Используется сохранённая выдержкаИсходный черновик больше не открыт.Сохранять вырезки перед закрытием?Проверить фрагментыВырезки временны. Закрытие этого окна очистит их.Фрагменты.mdВырезки сохраненыПроверьте ссылки и пути к изображениям перед отправкой.Открыть из буфера обменаНазадПерезагружено с дискаФайл изменён на дискеСравнитьНа дискеТекущий черновикЗагрузить версию с дискаЗакрытьИсточник изменён снова. Проверьте перед копированием.Написание заметокЗафиксируйте идею и уточните её, читая. Выберите текст и попробуйте **жирный**, *курсив* или `инлайн-код`.Начните с строкиВведите `#` и пробел в начале строки для заголовка. Используйте оглавление для перехода к разделу.В строке таблицы нажмите ⌘⇧E, чтобы извлечь строку вместе с заголовками столбцов.ПопробуйтеПрочитайте черновикИзвлечь полезный абзацПредпросмотр PDFСокращенияДействиеJimo · Редактор MarkdownЗапуск без аргументов открывает редактор. Используйте - для stdin с командами open, export, outline или stats.Open повторно использует текущее окно. --source, --focus, --line (из 1), --wait или stdin открывают отдельное окно и ждут.new создаёт пустой документ или файл по указанному пути. --stdin читает начальный текст. append добавляет stdin без дополнительного переноса строки.export по умолчанию отправляет в stdout. --force заменяет существующий вывод. Используйте --pdf или путь к .pdf для PDF через локальный Chrome или Chromium.Используйте jimo open -- FILE для имен файлов, начинающихся с дефиса, или совпадающих с командой.Запустите jimo --help для получения информации о использовании.Укажите путь к файлуУкажите путь к выходуСтрока должна быть больше нуляМожно перезаписывать только обычные файлыНевозможно перезаписать входной файлПодогнуть ширинуПодогнуть страницуВерсия предыдущегоИзвлечь эту строку",
+	[]uint16{
+		4, 8, 23, 14, 23, 36, 23, 55, 123, 74, 18, 23, 12, 18, 78, 77,
+		31, 39, 8, 28, 12, 8, 27, 35, 47, 33, 27, 35, 79, 12, 48, 23,
+		24, 36, 36, 29, 23, 10, 17, 10, 20, 20, 12, 12, 22, 27, 39, 39,
+		37, 23, 12, 17, 31, 42, 41, 38, 44, 27, 29, 29, 23, 27, 18, 20,
+		36, 25, 8, 30, 41, 39, 21, 16, 23, 25, 41, 16, 16, 69, 119, 43,
+		30, 21, 20, 37, 35, 25, 27, 100, 84, 91, 79, 59, 33, 36, 68, 192,
+		45, 81, 50, 122, 48, 37, 136, 42, 22, 18, 33, 27, 33, 27, 139, 101,
+		22, 28, 35, 33, 20, 33, 31, 14, 36, 34, 31, 71, 76, 64, 65, 64,
+		37, 90, 21, 33, 102, 45, 10, 40, 39, 16, 15, 31, 45, 14, 99, 33,
+		186, 30, 177, 150, 20, 37, 42, 28, 20, 16, 33, 173, 183, 253, 242, 163,
+		108, 37, 39, 56, 78, 69, 31, 35, 35, 34,
+	})
+
+// textsSk are the messages without arguments in sk.
+var textsSk = i18n.NewTexts("JimoJazykJazyk systémuSlovenčinaNeuloženéPísanie poznámok.mdBez názvuNedokonalé vykonanie akcieZadajte webovú adresu, odkaz na nadpis alebo relatívnu Markdown cestu.Neuložené zmeny sa stratia.UložiťNeukladaťZrušiťUloženéVyberte iný názov alebo použite Uložiť.Nemožno prepísať aktuálny dokumentHTML exportovanéOsnova dokumentuSúborUložiť ako…PapierOkrajeČísla stránPorovnať so súborom…Porovnať so schránkouPrijať zmenuNedávne súboryObnoviť kópiuSkopírovať obrázok do priečinka dokumentu?VyriešenéPosúvanie písacieho strojaRežim čítaniaExportovať PDF…Exportovať HTML…Kopírovať ako MarkdownMarkdown skopírovanéRežim sústredeniaNovýOtvoriť…NájsťNadpis 1Nadpis 2TučnéKurzívPrečrkovanéInline kódUpraviť odkazOznačený zoznamPočítaný zoznamZadanie zoznamuCitatKódový blokVložiť tabuľkuVložiť obrázok…Upraviť tabuľkuVložiť riadok nižšieVložiť stĺpec vpravoVymazať riadokVymazať stĺpecVymazať tabuľkuAdresa odkazuOdstrániť odkazPoužiťOsnovaZatiaľ žiadne nadpisyMarkdown zdrojTeloZačať písať…Predchádzajúce zistenieNasledujúce zistenieNahradiť sNahradiťNahradiť všetkoZavrieť vyhľadávanieUkončiť režim zameraniaEditorZdrojObsah sa zmenil. Znovu zobrazte náhľad.Text alebo obrázok sa zmenil. Pred exportom znova zobrazte náhľad.Vyberte iný súbor .pdfPDF exportovanýExportovať PDFStrana PDFPredchádzajúca stranaNasledujúca stranaUložiť PDF…Pripravovanie PDF…PDF podporuje súbory PNG, JPEG a GIF vo vnútri priečinka dokumentu.Nečitateľný obrázok alebo väčší ako 16 MBNeplatný obrázok alebo viac ako 40 megapixelovNahraďte hrubý HTML Markdown pred tlačením.Nedalo sa vstaviť obrázokNeplatné odkazovanieNenašiel sa nadpisTento odkaz sa nedá zahrnúť do PDFExport PDF vyžaduje lokálny Chrome alebo Chromium. Pri nutnosti nastavte premennú JIMO_CHROME na jeho spustiteľný.Chrome nedokázalo vytlačiťNeúplný PDF. Skontrolujte Chrome a dočasový priečinok.Vyberte textový súbor UTF-8Súbor sa zmenil na disku. Uložte kópiu, aby sa zachovali obe verzie.Neplatné číslo stránkyNahľad PDF nedostupnýOtvorené v režime zdroja na zachovanie nepodporovaného formátovania.Nedatovaný nadpisObrázokÚryvkyPridať úryvokExtrakcia sekcieKopírovať sekciuKopírovať kódVyberte text alebo umiestnite kurzor v odstavci, riadku tabuľky alebo bloku kódu.Najprv vyberte text alebo len jeden riadok dát.SkopírovanéUž v excerptochZahrnúť nadpisySkontrolujte MarkdownKopírovaťPosunúť horePosunúť doleOdstrániťPrejsť na zdrojPridať poznámku…Udržať snímkuVyužiť aktuálne vybranéZdroj sa zmenil. Skontrolujte tento excerpt.Využitý uložený excerptPôvodný návrh už nie je otvorený.Uložiť úryvky pred zatvorením?Skontrolovať úryvkyÚryvky sú dočasné. Zatvorením tohto okna sa vymažú.Úryvky.mdÚryvky uloženéSkontrolujte odkazy a cieľové adresáre obrázkov pred zdieľaním.Otvoriť z schránkySpäťNačítané z diskuSúbor sa zmenil na diskuPorovnaťNa diskuAktuálny návrhNačítať verziu z diskuZatvoriťZdroj sa zmenil znova. Prehliadnite pred kopírovaním.Písanie poznámokChyť myšlienku a upraviť ju, kým čítate. Vyberte niektorý text a skúste **tučné**, *kurzív* alebo `inline code`.Začať s riadkomDo začiatku riadku napíšte `#` a medzera pre nadpis. Použite vyhradenie, aby sa preskočilo na sekciu.V riadku tabuľky stlačte ⌘⇧E na extrahovanie riadku spolu s hlavičkami stĺpcov.Skúste toPrečítať návrhExtrahovať užitočný odsekNáhľad PDFSkratkyAkciaJimo · Editor MarkdownSpustenie bez argumentov otvorí editor. Použite - pre stdin s príkazmi open, export, outline alebo stats.open znova použije aktuálne okno. S --source, --focus, --line (od 1), --wait alebo stdin otvorí samostatné okno a počká.new otvorí prázdny dokument alebo vytvorí súbor na zadanej ceste. --stdin načíta úvodný text. append pripojí stdin bez ďalšieho konca riadka.export predvolene zapisuje na stdout. --force prepíše existujúci výstup. Pre PDF cez lokálny Chrome alebo Chromium použite --pdf alebo cestu s príponou .pdf.Použite jimo open -- FILE pre súbory začínajúce tiahom alebo zodpovedajúce príkazom.Spustite jimo --help pre informácie o použití.Špecifikovať cestu k súboruŠpecifikovať cestu k výstupuRiadok musí byť väčší ako nulaMôže sa vymazať len bežné súboryNemožno vymazať vstupný súborPridať šírkuPridať stránkuPredchádzajúca verziaVytiahnuť túto riadok",
+	[]uint16{
+		4, 5, 14, 11, 11, 21, 10, 27, 72, 29, 8, 10, 8, 9, 44, 38,
+		17, 16, 6, 15, 6, 6, 14, 24, 23, 13, 16, 15, 46, 11, 28, 16,
+		18, 19, 24, 22, 19, 5, 11, 7, 8, 8, 7, 7, 13, 11, 14, 17,
+		18, 15, 5, 13, 17, 20, 17, 24, 23, 15, 16, 17, 13, 17, 8, 6,
+		23, 14, 4, 18, 25, 21, 11, 9, 17, 23, 26, 6, 5, 41, 69, 24,
+		16, 15, 10, 23, 19, 15, 20, 70, 49, 48, 47, 27, 21, 19, 37, 119,
+		29, 59, 29, 71, 26, 23, 72, 18, 8, 7, 15, 16, 18, 16, 83, 48,
+		13, 16, 17, 21, 11, 14, 14, 11, 16, 20, 16, 27, 44, 27, 38, 34,
+		21, 58, 10, 17, 69, 20, 6, 19, 25, 9, 8, 16, 25, 9, 55, 18,
+		123, 17, 106, 87, 10, 18, 29, 12, 7, 5, 23, 108, 126, 152, 164, 91,
+		49, 30, 31, 36, 38, 33, 15, 16, 23, 23,
+	})
+
+// textsSl are the messages without arguments in sl.
+var textsSl = i18n.NewTexts("JimoJezikJezik sistemaSlovenščinaNeshranjenoPisanje beležk.mdBrez naslovaDejavnost ni bila končanaVpišite naslovno naslovno povezavo ali relativno pot do Markdowna.Neshranjene spremembe bodo izgubljene.ShraniNe shraniPrekličiShranjenoIzberite drugo ime ali uporabite Shrani.Neprevidno prepišite trenutni dokumentHTML izvoženOris dokumentaDatotekaShrani kot…PapirRoboviŠtevilke straniPrimerjaj z datoteko…Primerjaj z odložiščemSprejmi sprememboNedavne datotekeObnovi kopijoKopiram sliko v mapo dokumenta?RešenoPomikanje pisalnega strojaBralni pogledIzvozi PDF…Izvozi HTML…Kopiraj kot MarkdownMarkdown kopiranRežim fokusiranjaNovOdpri…NajdiNaslov 1Naslov 2PoudarjenoKrepkoPrečrtanoVstavljeni kodaUredi povezavoOznačena seznamŠtevilčena seznamNalogCitatBlok kodeVstavi tabeloVstavi sliko…Uredi tabeloVstavi vrstico spodajVstavi stolpec na desnoIzbriši vrsticoIzbriši stolpecIzbriši tabeloNaslovna naslovna povezavaOdstrani povezavoUporabiOrisŠe ni naslovovIzvor MarkdownaTelesoZačnite pisati…Prejšnji ustrezaNaslednji ustrezaZamenjaj zZamenjajZamenjaj vseZapri iskanjeIzklopi način fokusaUrednikVirVsebina se je spremenila. Ponovno ogledaj.Tekst ali slike se sta spremenila. Ponovno ogledaj pred izvozemom.Izberi drugo datoteko .pdfPDF izvoženIzvozi PDFStran PDFPrejšnja stranNaslednja stranShrani PDF…Priprava PDF…PDF podpira slike PNG, JPEG in GIF v mape dokumenta.Nedoločljiva slika ali večja od 16 MBNeveljčna slika ali več kot 40 megapikselovZamenjaj surovi HTML z Markdown pred tiskom.Ni bilo mogoče vgraditi slikeNeveljčna povezavaNaslov ni najdenTa povezava ne more biti vključena v PDFIzvoz PDF zahteva lokalni Chrome ali Chromium. Priporočeno nastaviti JIMO_CHROME na izvedljivo.Chrome ni mogel tiskatiNezočrknani PDF. Preveri Chrome in začasno mapo.Izberi datoteko UTF-8 besedilaDatoteka se je spremenila na disku. Shrani kopijo, da ohraniš oba verziji.Neveljčna številka straniPredogled PDF ni na voljoOdpri v načinu vira, da se ohrani nepodpran formatiranje.Naslov brez naslovaSlikaIzsekiDodaj izsekIzloži delKopiraj delKopiraj kodoIzberi tekst ali postavi kursor v odstavku, vrstico tabele ali blok kode.Najprej izberi tekst ali eno vrstico podatkov.KopiranoVeč že v izrekihVključi naslovePreveri MarkdownKopirajPremakni navzgorPremakni navzdolOdstraniPoiči virDodaj opombo…Ohrani trenutno stanjeUporabi trenutno izbiroViri se spremenila. Preveri ta izredek.Uporaba shranjenega izrekaOrodno besedilo ni več odprto.Počakati pred zaprtjem?Preglej izsekeIzseški so začasni. Zaprtje tega okna jih izbriše.Izseki.mdIzseški shranjeniPreverite povezave in destinacije slik pred deljenjem.Odpri iz odložiščaNazajPonovno naloženo z diskaDatoteka spremenjena na diskuPrimerjavaNa diskuTrenutni narisNaloži različico z diskaZapriViri se spremenili ponovno. Preverite pred kopiranjem.Pisanje beležkZapišite idejo in jo izboljšajte med branjem. Izberite nekaj besedila in poskusite z **poudarkom**, *kurzivom* ali `kodo v vrstici`.Začnite z vrsticoVpišite `#` in presledek na začetku vrstice za naslov. Uporabite razvrstitev za skok do sekcije.V vrstici tabele pritisnite ⌘⇧E, da izločite vrstico z njeno naslovom stolpcev.Poskusite toPreberite narisIzloči uporabni odstavekPredogled PDFPokrajšaveDejavnostJimo · urejevalnik MarkdownZa odpiranje urejevalnika zaženite program brez argumentov. Pri ukazih open, export, outline ali stats za branje iz stdin uporabite -.open ponovno uporabi trenutno okno. Z možnostmi --source, --focus, --line (od 1), --wait ali stdin odpre ločeno okno in počaka.`new` odpre prazno dokument ali ustvari datoteko na dani poti. `--stdin` prebere začetno besedilo. `append` doda vhodni tok brez dodatnega presledka.`export` po defaultu izpiše v stdout. `--force` nadpiše obstoječi izhod. Uporabite `--pdf` ali pot do .pdf za PDF prek lokalnega Chrome ali Chromium.Uporabite `jimo open -- FILE` za imena datotek, ki začnejo z mnom ali ujemajo z ukazom.Za uporabo izvedite `jimo --help`.Navedite pot do datotekeNavedite pot do izhodaVrstica mora biti večja od ničMožno je nadpisati le redne datotekeNe morete nadpisati vhodne datotekePrilagodi širinoPrilagodi stranPrejšnja verzijaIzloči to vrstico",
+	[]uint16{
+		4, 5, 13, 13, 11, 18, 12, 26, 67, 38, 6, 9, 9, 9, 40, 39,
+		13, 14, 8, 13, 5, 6, 16, 23, 25, 17, 16, 13, 31, 7, 26, 13,
+		13, 14, 20, 16, 18, 3, 8, 5, 8, 8, 10, 6, 10, 15, 14, 16,
+		19, 5, 5, 9, 13, 15, 12, 21, 23, 16, 16, 15, 26, 17, 7, 4,
+		15, 15, 6, 18, 17, 17, 10, 8, 12, 13, 21, 7, 3, 42, 66, 26,
+		12, 10, 9, 15, 15, 13, 15, 52, 39, 45, 44, 30, 19, 16, 41, 96,
+		23, 50, 30, 75, 27, 25, 58, 19, 5, 6, 11, 11, 11, 12, 73, 46,
+		8, 18, 16, 16, 7, 16, 16, 8, 10, 15, 22, 23, 39, 26, 31, 24,
+		14, 53, 9, 18, 54, 21, 5, 25, 29, 10, 8, 14, 26, 5, 54, 15,
+		134, 18, 98, 84, 12, 15, 25, 13, 11, 9, 28, 135, 130, 150, 152, 88,
+		34, 24, 22, 32, 37, 35, 17, 15, 17, 18,
+	})
+
+// textsSr are the messages without arguments in sr.
+var textsSr = i18n.NewTexts("JimoЈезикЈезик системаСрпскиНесачуваноПише се чернов.mdБез насловаНеуспело завршетак акцијеУнесите веб адресу, линк за наслов или релативни пут за Markdown.Несачуване промене ће бити изгубљене.СачувајНемој сачуватиОткажиСачуваноИзбери други назив или користи Сачувај.Немогуће преписати текући документHTML извезенСтруктура документаДатотекаСачувај као…ПапирМаргинеБројеви страницаУпореди са датотеком…Упореди са оставомПрихвати изменуНедавне датотекеВрати копијуКопирати слику у фасциклу документа?РешеноПомерање писаће машинеРежим читањаИзвези PDF…Извади HTML…Копирај као MarkdownMarkdown копиранРежим фокусаНовоОтвори…НађиНаслов 1Наслов 2ПобардИталикКрстичајУнутрашњи кодУреди линкТачкована листаБројана листаТаск листаЦитатБлок кодаУметни табелуУметни слику…Уреди табелуУметни ред исподУметни колону десноОбриши редОбриши колонуОбриши табелуАдреса линкаУклони линкПримениСтруктураЈош нема насловаMarkdown изворТелоЗапочни писање…Претходни уклопакСледећи уклопакЗамени саЗамениЗамени свеЗахрати пребаривањеИскључи режим фокусаРедакторИзворСадржај је промењен. Понови преглед.Текст или слике су промењени. Понови преглед пре експорта.Изaberite другу .pdf датотекуPDF је извезенИзвези PDFPDF страницаПретходна страницаСледећа страницаСачувај PDF…Припремање PDF…PDF подржава PNG, JPEG и GIF датотеке унутар фолдера документа.Нечитаљива слика или већа од 16 MBНеважећа слика или више од 40 мегапикселаЗамени сиров HTML са Markdown пре штампања.Неуспешно уграђивање сликеНеважећа везаЗаглавље није нађеноОва веза не може бити укључена у PDFЕкспорт PDF захтева локални Chrome или Chromium. Поставите JIMO_CHROME на његов извршни ако је потребно.Chrome не може да штампаНекомплетан PDF. Проверите Chrome и привремену директоријум.Изaberите UTF-8 текстову датотекуДатотека је промењена на диску. Сачувајте копију да бисте задржали обе верзије.Неважећи број страницеPDF преглед недоступанОтворено у режиму извора да би се задржало неподржано форматирање.Неименовано заглављеСликаОдломциДодај одломакЕкстрахирај секцијуКопирај секцијуКопирај кодИзaberите текст или ставите курсор у параграф, ред табеле или блок кода.Прво изaberите текст или један ред података.КопираноВећ у изводцимаУкључи заглављаПрегледај MarkdownКопирајПомерај нагореПомерај долеУклониИди у изворДодај напомену…Зачувај снимакКористи тренутну селекцијуИзвор је промењен. Провери овај изводак.Користим зачуван изводакОригинални нацрт више није отворен.Преузети извод пре затварања?Прегледај одломкеИзводи су привремени. Затварање овог прозора их брише.Одломци.mdИзводи су зачуваниПроверите адресу линка и слике пре дељења.Отвори из клипеНазадПреузето са дискаФайл је промењен на дискуУспореНа дискуТренутни черновУчитај верзију са дискаЗатвориИзвор је промењен поново. Прегледај пре копирања.Пише се черновЗахвати идеју и саврши је док читајеш. Изабери неки текст и покушај **дебело**, *курзив* или `инлайн код`.Започни са линијомУкуцај `#` и простор на почетку линије за наслов. Користи опис да скокнеш до секције.У реду табеле, притисни ⌘⇧E да издвојиш ред са својим заглављенима колона.Покушај гаПрочитај черновИздај корисни параграфПреглед PDFКратке путањеДелаJimo · Уређивач MarkdownПокрени без аргумента да отвориш уређивач. Користи - за stdin са open, export, outline или stats.Open користи тренутни прозор. --source, --focus, --line (од 1), --wait или stdin отварају посебан прозор и чекају.new отвара празан документ или креира фајл на датој путањи. --stdin чита почетни текст. append додаје stdin без додатног нове линије.export дефолтује на stdout. --force замењуј постојећи излаз. Користи --pdf или путању .pdf за PDF преко локалног Chrome или Chromium.Користи jimo open -- FILE за називе фајлова који почињу са цриком или који се слажу са командом.Покрени jimo --help за коришћење.Назнач фајл путањуНазнач путању излазаЛинија мора бити већа од нулеМоже да пере само редовне фајловеНе може да пере улазни фајлПрилагоди ширинуПрилагоди страницуПретходна верзијаИзвади ову ред",
+	[]uint16{
+		4, 10, 25, 12, 20, 29, 21, 48, 110, 69, 14, 27, 12, 16, 72, 65,
+		19, 37, 16, 24, 10, 14, 31, 41, 34, 29, 31, 23, 67, 12, 42, 23,
+		19, 20, 30, 23, 23, 8, 15, 8, 14, 14, 12, 12, 16, 25, 19, 29,
+		25, 19, 10, 17, 25, 26, 23, 30, 36, 19, 25, 25, 23, 21, 14, 18,
+		30, 19, 8, 30, 33, 29, 17, 12, 19, 37, 38, 16, 10, 66, 106, 44,
+		23, 16, 20, 35, 31, 21, 27, 102, 58, 74, 67, 50, 25, 38, 62, 164,
+		38, 103, 54, 145, 42, 39, 122, 39, 10, 14, 25, 37, 29, 21, 127, 77,
+		16, 28, 29, 27, 14, 27, 23, 12, 20, 30, 27, 50, 73, 46, 65, 54,
+		33, 99, 17, 34, 77, 28, 10, 32, 46, 12, 15, 29, 43, 14, 90, 26,
+		185, 34, 151, 136, 19, 29, 42, 18, 25, 8, 33, 147, 168, 222, 199, 160,
+		51, 34, 38, 53, 61, 49, 31, 35, 33, 26,
+	})
+
+// textsSv are the messages without arguments in sv.
+var textsSv = i18n.NewTexts("JimoSpråkSystemstandardSvenskaOsparatSkriver anteckningar.mdNamnlösKunde inte utföra åtgärdAnge en webbadress, en rubrikslänk eller en relativ Markdown-väg.Ändringar som inte har sparats går förlorade.SparaSpara inteAvbrytSparatVälj ett annat namn eller använd Spara.Kan inte skriva över det nuvarande dokumentetHTML exporteratDokumentdispositionFilSpara som…PapperMarginalerSidnummerJämför med fil…Jämför med urklippGodkänn ändringSenaste filerÅterställ en kopiaKopiera bilden till dokumentets mapp?LöstSkrivmaskinsrullningLäslägeExportera PDF…Exportera HTML…Kopiera som MarkdownMarkdown kopieradFokuserad lägeNyÖppna…SökRubrik 1Rubrik 2FettextKursivGruvtextInlinjekodRedigera länkPunktlistaNumrerad listaUppgiftslistaCitatKodblockInfoga tabellInfoga bild…Redigera tabellInfoga rad nedanInfoga kolumn till högerRadera radRadera kolumnRadera tabellLänkadressTa bort länkAnvändDispositionInga rubriker ännuMarkdownkällaKroppBörja skriva…Föregående matchNästa matchErsätt medErsättErsätt allaStäng sökAvsluta fokuslägeRedigerareKällaInnehållet har ändrats. Visa förhandsgranskning igen.Text eller bilder har ändrats. Visa förhandsgranskning igen innan export.Välj en annan .pdf-filPDF exporteradExportera PDFPDF-sidaFöregående sidaNästa sidaSpara PDF…Förbereder PDF…PDF stöder PNG, JPEG och GIF-filer inom dokumentmappen.Oläslig bild eller större än 16 MBOgiltig bild eller fler än 40 megapikselErsätt rå HTML med Markdown innan utskrift.Kunde inte infoga bildOgiltig länkRubrik hittades inteDenna länk kan inte inkluderas i en PDFPDF-export kräver lokal Chrome eller Chromium. Ställ JIMO_CHROME in på dess körbar om nödvändigt.Chrome kunde inte skriva utOkomplet PDF. Kontrollera Chrome och den tillfälliga mappen.Välj en UTF-8-textfilFilen har ändrats på disken. Spara en kopia för att behålla båda versionerna.Ogiltig sidanummerPDF-forespelning tillgänglig ejÖppad i källläge för att bevara osupporterad formatering.Titlövad rubrikBildUtdragLägg till utdragExtrahera avsnittKopiera avsnittKopiera kodVälj text eller placera markören i ett avsnitt, rad i tabell eller kodblock.Välj text eller en enda rad med data först.KopieradAllt redan i excerptsInkludera rubrikerGranska MarkdownKopieraFlytta uppFlytta nerTa bortGå till källaLägg till anteckning…Behåll skuggbildAnvänd aktuell utvalKällan har ändrats. Kontrollera detta excerpt.Använder sparat excerptDen ursprungliga utkastet är längre inte öppet.Spara utdrag innan stängning?Granska utdragUtdrag är tillfälliga. Stängning av detta fönster raderar dem.Utdrag.mdUtdrag sparadeKontrollera länkar och bildmål innan delning.Öppna från UtsnittGå tillbakaLaddat om från diskFil ändrad på diskJämförPå diskNuvarande utkastLadda diskversionStängKälla ändrades igen. Granska innan kopiering.Skriver anteckningarFångar en idé och förfinar den när du läser. Välj text och försök **fetstil**, *kursiv* eller `inlin kod`.Börja med en radSkriv `#` och ett utrymme i början av en rad för en rubrik. Använd översikten för att hoppa till en sektion.I en rad i en tabell, tryck ⌘⇧E för att extrahera raden med dess kolumnhuvuden.Pröv utGå igenom utkastetExtrahera ett användbart avsnittFörhandsvisera PDF:nGenvägarÅtgärdJimo · Markdown-redigerareKör utan argument för att öppna redigeraren. Använd - för att läsa från stdin med open, export, outline eller stats.open återanvänder det aktuella fönstret. Med --source, --focus, --line (från 1), --wait eller stdin öppnas ett separat fönster och kommandot väntar.new öppnar ett tomt dokument eller skapar en fil på den angivna vägen. --stdin läser initial text. append lägger till standardin utan ett extra nylinje.export standard är stdout. --force ersätter befintlig utdata. Använd --pdf eller en .pdf-väg för PDF via lokal Chrome eller Chromium.Använd jimo open -- FILE för filnamn som börjar med ett bindestreck eller som matchar ett kommando.Kör jimo --help för användning.Angiv en filvägAngiv en utdatavägRad måste vara större än nollKan bara skriva över vanliga filerKan inte skriva över indatafilPassa breddPassa sidaFöregående versionExtrahera rad",
+	[]uint16{
+		4, 6, 14, 7, 7, 23, 8, 27, 67, 48, 5, 10, 6, 6, 41, 46,
+		15, 19, 3, 12, 6, 10, 9, 19, 20, 17, 13, 20, 37, 5, 20, 9,
+		16, 17, 20, 17, 15, 2, 9, 4, 8, 8, 7, 6, 8, 10, 14, 10,
+		14, 13, 5, 8, 13, 14, 15, 16, 25, 10, 13, 13, 11, 13, 7, 11,
+		19, 14, 5, 16, 18, 12, 11, 7, 12, 11, 18, 10, 6, 56, 75, 23,
+		14, 13, 8, 17, 11, 12, 18, 56, 37, 41, 45, 22, 13, 20, 40, 103,
+		27, 61, 22, 82, 18, 32, 61, 16, 4, 6, 17, 17, 15, 11, 78, 45,
+		8, 21, 18, 16, 7, 10, 10, 7, 15, 24, 17, 21, 48, 24, 50, 30,
+		14, 66, 9, 14, 47, 20, 12, 20, 20, 8, 8, 16, 17, 6, 47, 20,
+		114, 17, 113, 84, 8, 19, 33, 21, 9, 8, 27, 123, 155, 157, 138, 102,
+		34, 16, 19, 32, 35, 31, 11, 10, 20, 13,
+	})
+
+// textsSw are the messages without arguments in sw.
+var textsSw = i18n.NewTexts("JimoLughaLugha ya mfumoKiswahiliHaijahifadhiwaMadokezo ya uandishi.mdBila kichwaImeshindwa kukamilisha kitendoWeka anwani ya wavuti, kiungo cha kichwa au njia jamaa ya faili la Markdown.Mabadiliko yasiyohifadhiwa yatapotea.HifadhiUsihifadhiGhairiImehifadhiwaChagua jina lingine au tumia Hifadhi.Huwezi kuandika juu ya hati ya sasaHTML imesafirishwaMuhtasari wa hatiFailiHifadhi kama…KaratasiPambizoNambari za kurasaLinganisha na faili…Linganisha na ubao wa kunakiliKubali badilikoFaili za karibuniRejesha nakalaNakili picha kwenye folda ya hati?ImetatuliwaUsogezaji wa taipuretaHali ya kusomaHamisha kama PDF…Hamisha kama HTML…Nakili kama MarkdownMarkdown imenakiliwaHali ya umakiniMpyaFungua…TafutaKichwa 1Kichwa 2Herufi nzitoHerufi za mlaloPiga mstari katikatiMsimbo ndani ya mstariHariri kiungoOrodha yenye vitoneOrodha yenye nambariOrodha ya kaziNukuuKifungu cha msimboIngiza jedwaliIngiza picha…Hariri jedwaliIngiza safu mlalo chiniIngiza safu wima kuliaFuta safu mlaloFuta safu wimaFuta jedwaliAnwani ya kiungoOndoa kiungoTekelezaMuhtasariHakuna vichwa badoChanzo cha MarkdownMaandishiAnza kuandika…Tokeo lililotanguliaTokeo linalofuataBadilisha naBadilishaBadilisha zoteFunga utafutajiOndoka kwenye hali ya umakiniKihaririChanzoMaudhui yamebadilika. Hakiki tena.Maandishi au picha zimebadilika. Hakiki tena kabla ya kuhamisha.Chagua faili jingine la .pdfPDF imehamishwaHamisha kama PDFUkurasa wa PDFUkurasa uliotanguliaUkurasa unaofuataHifadhi PDF…Inaandaa PDF…PDF inakubali picha za PNG, JPEG na GIF ndani ya folda ya hati.Picha haisomeki au ni kubwa kuliko MB 16Picha si halali au ina zaidi ya megapikseli 40Badilisha HTML ghafi iwe Markdown kabla ya kuchapisha.Imeshindwa kupachika pichaKiungo si halaliKichwa hakijapatikanaKiungo hiki hakiwezi kujumuishwa kwenye PDFIli kuhamisha PDF, sakinisha Chrome au Chromium. Ikihitajika, weka njia ya programu katika JIMO_CHROME.Chrome imeshindwa kuchapishaPDF haijakamilika. Kagua Chrome na folda ya muda.Chagua faili la maandishi la UTF-8Faili limebadilika kwenye diski. Hifadhi nakala ili kubaki na matoleo yote mawili.Nambari ya ukurasa si halaliHakikisho la PDF halipatikaniImefunguliwa katika hali ya chanzo ili kuhifadhi uumbizaji usiotumika.Kichwa bila jinaPichaDondooOngeza dondooChukua sehemuNakili sehemuNakili msimboChagua maandishi au weka kishale kwenye aya, safu ya jedwali au kifungu cha msimbo.Chagua maandishi au safu moja ya data kwanza.ImenakiliwaTayari iko kwenye dondooJumuisha vichwaKagua MarkdownNakiliSogeza juuSogeza chiniOndoaNenda kwenye chanzoOngeza maelezo…Weka nakala ya awaliTumia uteuzi wa sasaChanzo kimebadilika. Kagua dondoo hili.Inatumia dondoo lililohifadhiwaRasimu ya awali imefungwa.Ungependa kuhifadhi dondoo kabla ya kufunga?Kagua dondooDondoo ni za muda. Ukifunga dirisha hili zitafutwa.Dondoo.mdDondoo zimehifadhiwaKagua viungo na njia za picha kabla ya kushiriki.Fungua kutoka ubao wa kunakiliRudiImepakiwa upya kutoka kwenye diskiFaili limebadilika kwenye diskiLinganishaKwenye diskiRasimu ya sasaPakia toleo la diskiFungaChanzo kimebadilika tena. Kagua kabla ya kunakili.Madokezo ya uandishiAndika wazo na uliboreshe unaposoma. Chagua maandishi na ujaribu **herufi nzito**, *herufi za mlalo* au `msimbo ndani ya mstari`.Anza na mstariAndika `#` na nafasi mwanzoni mwa mstari kuunda kichwa. Tumia muhtasari kwenda kwenye sehemu.Weka kishale katika safu ya jedwali na ubonyeze ⌘⇧E ili kuchukua safu na vichwa vyake.JaribuSoma rasimuChukua aya moja muhimuHakiki PDFNjia za mkatoKitendoJimo · Kihariri cha MarkdownEndesha bila hoja ili kufungua kihariri. Tumia - kusoma stdin na amri za open, export, outline au stats.open hutumia dirisha la sasa. Ukiweka --source, --focus, --line (kuanzia 1), --wait au stdin, hufungua dirisha jingine na kusubiri.new hufungua hati tupu au huunda faili katika njia uliyochagua. --stdin husoma maandishi ya kuanzia. append huongeza stdin bila mstari mpya wa ziada.export hutumia stdout kwa chaguo-msingi. --force hubadilisha faili lililopo. Tumia --pdf au njia ya .pdf kuunda PDF kwa Chrome au Chromium ya hapa.Tumia jimo open -- FILE kwa majina yanayoanza na kistari au yanayofanana na amri.Endesha jimo --help kwa maelekezo.Weka njia ya failiWeka njia ya kuhifadhiNambari ya mstari lazima izidi sifuriUnaweza kuandika juu ya faili za kawaida pekeeHuwezi kuandika juu ya faili la ingizoLinganisha na upanaOnyesha ukurasa mzimaToleo lililopitaChukua safu hii",
+	[]uint16{
+		4, 5, 14, 9, 14, 23, 11, 30, 76, 37, 7, 10, 6, 12, 37, 35,
+		18, 17, 5, 15, 8, 7, 17, 22, 30, 15, 17, 14, 34, 11, 22, 14,
+		19, 20, 20, 20, 15, 4, 9, 6, 8, 8, 12, 15, 20, 22, 13, 19,
+		20, 14, 5, 18, 14, 15, 14, 23, 22, 15, 14, 12, 16, 12, 8, 9,
+		18, 19, 9, 16, 20, 17, 12, 9, 14, 15, 29, 8, 6, 34, 64, 28,
+		15, 16, 14, 20, 17, 14, 15, 63, 40, 46, 54, 26, 16, 21, 43, 103,
+		28, 49, 34, 82, 28, 29, 70, 16, 5, 6, 13, 13, 13, 13, 83, 45,
+		11, 24, 15, 14, 6, 10, 12, 5, 19, 17, 20, 20, 39, 31, 26, 44,
+		12, 51, 9, 20, 49, 30, 4, 34, 31, 10, 12, 14, 20, 5, 50, 20,
+		129, 14, 93, 90, 6, 11, 22, 10, 13, 7, 29, 104, 131, 149, 147, 81,
+		34, 18, 22, 37, 46, 38, 19, 21, 16, 15,
+	})
+
+// textsTa are the messages without arguments in ta.
+var textsTa = i18n.NewTexts("Jimoமொழிகணினி மொழிதமிழ்சேமிக்கப்படவில்லைகுறிப்புகளை எழுதுக.mdதலைப்பில்லாததுசெயல்முறை முடிக்க முடியவில்லைஒரு வலை முகவரி, தலைப்பு இணைப்பு அல்லது உறவு Markdown பாதையை உள்ளிடவும்.சேமிக்காத மாற்றங்கள் இழக்கப்படும்.சேமிக்கவும்சேமிக்க வேண்டாம்ரத்து செய்யவும்சேமிக்கப்பட்டதுமற்றொரு பெயர் தேர்ந்தெடுக்கவும் அல்லது சேமிக்கவும்.இந்திய ஆவணத்தை எழுத முடியவில்லைHTML வெளியீடுஆவணக் கட்டமைப்புகோப்புவேறு பெயரில் சேமிக்கவும்…காகிதம்ஓரங்கள்பக்க எண்கள்கோப்புடன் ஒப்பிடு…கிளிப்போர்டுடன் ஒப்பிடுமாற்றத்தை ஏற்கவும்சமீபத்திய கோப்புகள்நகலை மீட்டெடுபடத்தை ஆவணக் கோப்புறையில் நகலெடுக்கவா?தீர்க்கப்பட்டதுதட்டச்சுப்பொறி உருட்டல்வாசிப்பு முறைPDF ஆக ஏற்றுமதி செய்…HTML-ஐ எதிரொலிப்பாக வெளியிடவும்…Markdown-ஐ நகலெடுக்கவும்Markdown நகலெடுக்கப்பட்டதுசுருக்கம் முறைபுதியதுதிறக்கவும்…தேடவும்தலைப்பு 1தலைப்பு 2கனிக்இட்டாலிக்கட்டுரைஉள் குறியீடுஇணைப்பைத் திருத்தவும்தட்டை பட்டியல்எண்கள் பட்டியல்பணி பட்டியல்சான்றுகுறியீட்டு பகுதிதாளைச் சேர்க்கவும்படத்தைச் சேர்க்கவும்…தாளத்தைத் திருத்தவும்தாள் கீழே சேர்க்கவும்வலது பக்கத்தில் நிரல் சேர்க்கவும்தாளை மீள்கொள்ளவும்நிரலை மீள்கொள்ளவும்தாளை மீள்கொள்ளவும்இணைப்பு முகவரிஇணைப்பை நீக்கவும்பயன்படுத்தவும்கட்டமைப்புஇன்னும் தலைப்புகள் இல்லைMarkdown மூலம்உடல்எழுதத் தொடங்கவும்…முந்தைய சந்திப்புஅடுத்த சந்திப்புஇதனால் மாற்றுமாற்றவும்அனைத்தையும் மாற்றவும்தேடலை மூடுகவனம் முறை வெளியேறுஎதிர்மறைமூலம்உள்ளடக்கம் மாறியது. மீண்டும் முன்னோட்டத்தைப் பாருங்கள்.உரையாடல் அல்லது படங்கள் மாறியது. எக்ஸ்போர்ட் செய்ய முன் முன்னோட்டத்தை மீண்டும் பாருங்கள்.பொருந்தாத ஒரு .pdf கோப்பைத் தேர்வு செய்யவும்PDF எக்ஸ்போர்ட் செய்யப்பட்டதுPDF ஆக ஏற்றுமதி செய்PDF பக்கம்முந்தைய பக்கம்அடுத்த பக்கம்PDF சேமிக்கவும்…PDF தயாராகிறது…PDF தாள், JPEG மற்றும் GIF கோப்புகளைக் குறிப்புகள் துளையில் உள்ளது.படிக்க முடியாத படம் அல்லது 16 MB-ஐ விடப் பெரியதுவழக்கமற்ற படம் அல்லது 40 மெகாபிக்சல்களை விட அதிகம்பிரித்த HTML-ஐ Markdown-ஆக மாற்றிப் பிரித்தல்.படத்தைச் சேமிக்க முடியவில்லைவழக்கமற்ற இணைப்புதலைப்பு கண்டறியப்படவில்லைஇந்த இணைப்பு PDF-ல் சேர்க்கப்பட முடியாதுPDF எக்ஸ்போர்ட் செய்ய இடையூறான Chrome அல்லது Chromium தேவை. தேவைப்பட்டால் JIMO_CHROME-ஐ அதன் செயல்பாட்டுப் பாதைக்கு அமைக்கவும்.Chrome பிரித்தல் முடியவில்லைமுழுமையான PDF. Chrome மற்றும் தற்காலிகத் துளையைச் சரிபார்க்கவும்.UTF-8 உரையாடல் கோப்பைத் தேர்வு செய்யவும்தாள் மாறியது. இருபுறக் கருத்துக்களைப் பாதுகாக்க ஒரு நகலைச் சேமிக்கவும்.வழக்கமற்ற பக்க எண்PDF முன்னோட்டம் கிடைக்கவில்லைதாள் மாற்றத்தைப் பாதுகாக்க மூல முறையில் திறக்கப்பட்டது.தலைப்பு இடம் இல்லைபடம்குறிப்புகள்குறிப்பைச் சேர்க்கவும்குறிப்பை எடுக்கவும்குறிப்பை நகலெடுக்கவும்கோடு நகலெடுக்கவும்உரையாடலைத் தேர்வு செய்யவும் அல்லது ஒரு பரப்பில், தாளின் வரிசை அல்லது கோடு துளையில் குறிப்பை வைக்கவும்.முதலில் உரையாடலை அல்லது ஒரு தனித்த தரவு வரிசையைத் தேர்வு செய்யவும்.நகலெடுக்கப்பட்டதுஇப்போது குறிப்புகளில் உள்ளதுதலைப்புகளைச் சேர்க்கவும்Markdown-ஐ மீண்டும் சரிபார்க்கவும்நகலெடுக்கவும்மேலே நகர்த்தவும்தாள் நகர்த்தவும்தெளிவுபடுத்தவும்மூலத்திற்குச் செல்லவும்குறிப்பைச் சேர்க்கவும்…நகல் புகைப்படத்தைப் பாதுகாக்கவும்தற்போதைய தேர்வு பயன்படுத்தவும்மூலம் மாறியது. இந்த குறிப்பைச் சரிபார்க்கவும்.சேமிக்கப்பட்ட குறிப்பு பயன்படுத்தப்படுகிறதுசிறப்புத் தாள் இன்றைய திறக்கப்பட்டது.முடித்துவிட முன் எடுக்கப்பட்ட பகுதிகளை சேமிக்க வேண்டுமா?எடுக்கப்பட்ட பகுதிகளை மீளாய்வுபடுத்தஎடுக்கப்பட்ட பகுதிகள் நேரடிவை. இந்த விண்டோவை மூடியால் அவை நீக்கப்படும்.குறிப்புகள்.mdஎடுக்கப்பட்ட பகுதிகள் சேமிக்கப்பட்டனபகிர்வதற்கு முன் இணைப்பு மற்றும் பட இலக்கைச் சரிபார்க்கவும்.கிளாப்\u200cபோர்டிலிருந்து திறமுன்பு செல்தளத்திலிருந்து மீள்கொள்ளப்பட்டதுதளத்தில் மாற்றம் ஏற்பட்டதுபெயர்ச்சிதளத்தில்தற்போதைய தலைப்புதளப் பதிப்பை ஏற்றமூடுமீண்டும் மாற்றம் ஏற்பட்டது. நகலெடுப்பதற்கு முன் மீளாய்வுபடுத்தவும்.குறிப்புகளை எழுதுகஉங்கள் வாசிப்பின் போது ஒரு கருத்தைப் பிடிக்கவும் மற்றும் அதை மேம்படுத்தவும். சில உரையைத் தேர்ந்தெடுக்கவும் மற்றும் **கனிகை**, *இடையீல்* அல்லது `உள்நிலை குறியீடு` பயன்படுத்தவும்.ஒரு பரிமாற்றத்துடன் தொடங்கவும்ஒரு பரிமாற்றத்தில் `#` மற்றும் ஒரு இடைவெளியைத் தொடங்கி வைக்க ஒரு தலைப்பை உருவாக்கவும். பட்டியலில் சென்று ஒரு பகுதியை அடைக்க.ஒரு பட்டியல் பரிமாற்றத்தில், ⌘⇧E அழுத்துவது, அதன் தலைப்புகளுடன் அந்தப் பரிமாற்றத்தை எடுக்க.அதை சோதிக்கவும்தலைப்பை மீளாய்வுபடுத்தவும்ஒரு பயனுள்ள பரப்பை எடுக்கவும்PDF முன்னோட்டத்தை காண்கசுருக்கங்கள்செயல்Jimo · Markdown தொகுப்பாளிதொகுப்பாளியைத் திறக்க இலக்குகள் இல்லாமல் ஓட்டவும். open, export, outline அல்லது stats பயன்படுத்த - ஸ்ட்ரீம் இன் (stdin) பயன்படுத்தவும்.open தற்போதைய சாளரத்தைப் பயன்படுத்துகிறது. --source, --focus, --line (1 முதல்), --wait அல்லது stdin உடன் தனிச் சாளரத்தைத் திறந்து காத்திருக்கும்.new ஒரு வெற்றிடக் கிரண்டத்தை உருவாக்குக அல்லது கொடுக்கப்பட்ட பாதையில் ஒரு கோப்பை உருவாக்குகிறது. --stdin முதல் உரையைப் படிக்கிறது. append ஸ்ட்ரீம் இனை இணைக்கிறது, கூடுதல் இடைவெளி இல்லாமல்.export ஸ்ட்ரீம் ஆउட் (stdout) இல் வரும். --force உள்ளொரு பதிப்பை மாற்றுகிறது. --pdf அல்லது ஒரு .pdf பாதை பயன்படுத்தவும், உள்ளூர் Chrome அல்லது Chromium மூலம் PDF-க்காக.கோப்பின் பெயர் ஒரு கோட்டுடன் தொடங்கினால் அல்லது கட்டளைப் பெயருடன் பொருந்தினால் jimo open -- FILE ஐப் பயன்படுத்தவும்.பயன்பாட்டைப் பெற jimo --help ஓட்டவும்.ஒரு கோப்புப் பாதையை குறிப்பிடவும்ஒரு ஆउட்\u200cபுட் பாதையை குறிப்பிடவும்பரிமாற்றம் பூஜ்ஜியத்தை விட அதிகமாக இருக்க வேண்டும்பொதுவான கோப்புகளை மட்டுமே மீள எழுத முடியும்உள்ளீட்டுக் கோப்பை மீள எழுத முடியாதுஅகலத்தை ஏற்படுத்தபக்கத்தை ஏற்படுத்தமுந்தைய பதிப்புஇந்த வரினை எடுக்கவும்",
+	[]uint16{
+		4, 12, 28, 15, 51, 55, 42, 83, 175, 96, 33, 46, 43, 45, 143, 87,
+		29, 46, 18, 71, 21, 21, 31, 52, 67, 52, 55, 37, 106, 45, 67, 37,
+		51, 82, 52, 60, 40, 21, 33, 21, 23, 23, 15, 27, 21, 34, 61, 40,
+		43, 34, 18, 46, 52, 61, 61, 59, 93, 52, 55, 52, 40, 49, 42, 30,
+		68, 24, 12, 52, 49, 46, 37, 27, 61, 28, 53, 24, 15, 153, 245, 114,
+		77, 48, 22, 40, 37, 40, 37, 161, 120, 134, 100, 80, 49, 73, 104, 293,
+		68, 161, 102, 195, 50, 77, 153, 50, 12, 33, 64, 55, 64, 52, 278, 183,
+		51, 80, 70, 80, 39, 46, 46, 48, 67, 67, 95, 86, 126, 125, 103, 156,
+		104, 195, 36, 104, 166, 73, 31, 94, 74, 27, 24, 46, 47, 12, 187, 52,
+		473, 86, 332, 247, 43, 76, 81, 59, 36, 15, 47, 307, 315, 482, 358, 290,
+		84, 93, 96, 140, 119, 100, 49, 52, 43, 59,
+	})
+
+// textsTe are the messages without arguments in te.
+var textsTe = i18n.NewTexts("Jimoభాషసిస్టమ్ భాషతెలుగుసేవ్ చేయలేదునోట్\u200cలను రాయుతున్నాను.mdశీర్షిక లేనిదికృత్యం పూర్తి చేయలేకపోయిందిఒక వెబ్ పత్ర పత్రాన్ని, ఒక శీర్షిక లింక్ లేదా ఒక సాపేక్ష Markdown మార్గం ప్రవేశపెట్టండి.సేవ్ చేయని మార్పులు పోతాయి.సేవ్ చేయిసేవ్ చేయవద్దురద్దు చేయండిసేవ్ చేయబడిందిఇతర ఒక నామం ఎంచుకోండి లేదా సేవ్ చేయండి.ప్రస్తుత పత్రాన్ని రాయడం సాధ్యం కాదుHTML ఎక్స్\u200cపోర్ట్ చేయబడిందిపత్రం రూపురేఖలుఫైల్ఇలా సేవ్ చేయి…కాగితంఅంచులుపేజీ సంఖ్యలుఫైల్\u200cతో పోల్చండి…క్లిప్\u200cబోర్డ్\u200cతో పోల్చండిమార్పును అంగీకరించుఇటీవలి ఫైళ్లుకాపీని పునరుద్ధరించుచిత్రాన్ని పత్రం ఫోల్డర్\u200cకు కాపీ చేయాలా?పరిష్కరించబడిందిటైప్\u200cరైటర్ స్క్రోలింగ్పఠన మోడ్PDFగా ఎగుమతి చేయి…HTML ఎక్స్\u200cపోర్ట్ చేయండి…Markdown గా కాపీ చేయండిMarkdown కాపీ చేయబడిందిఫోకస్ మోడ్కొత్తతెరవండి…వెతకండిశీర్షిక 1శీర్షిక 2బోల్డ్ఇటాలిక్స్ట్రైక్\u200cథ్రౌగ్ఇన్\u200cలైన్ కోడ్లింక్ సేదాన్ని సేదాన్నిబులెటెడ్ జాబితాసంఖ్యాపూర్వక జాబితాకార్యకలాప జాబితాసాక్ష్యంకోడ్ బ్లాక్టేబల్ ప్రతిక్షేపించండిటేబల్ ప్రతిక్షేపించండి…టేబల్ సేదాన్ని సేదాన్నితగ్గిని కింద రేఖాకుడి వైపుకు స్తంభాన్ని ప్రతిక్షేపించండిరేఖా తొలగించండిస్తంభాన్ని తొలగించండిటేబల్ తొలగించండిలింక్ పత్రంలింక్ తొలగించండిప్రయోగించండిరూపురేఖలుఇప్పటికీ శీర్షికలు లేవుMarkdown మూలశరీరంరాయడం ప్రారంభించండి…ముందు సమానంపిల్ల సమానందీనితో మార్చుప్రతిక్షేపించండిప్రతిక్షేపించండి అన్నిశోధన మూసివేయిఫోకస్ మోడ్\u200c నుండి బయటపడండిఎడిటర్సోర్స్అంశం మారింది. మళ్ళీ ప్రీవ్యూ చేయండి.తెలుపు లేదా చిత్రాలు మారింది. ఎక్స్\u200cపోర్ట్ చేయడానికి ముందు మళ్ళీ ప్రీవ్యూ చేయండి.మరొక .pdf ఫైల్ ఎంచుకోండిPDF ఎక్స్\u200cపోర్ట్ చేయబడిందిPDFగా ఎగుమతి చేయిPDF పేజీమునుపటి పేజీతదుపరి పేజీPDF సేవ్ చేయి…PDF సిద్ధం చేయబోతోంది…PDF డాక్యుమెంట్ ఫోల్డర్ లో PNG, JPEG మరియు GIF ఫైల్\u200cలను సపోర్ట్ చేస్తుంది.అవగాహన చేసుకోలేని చిత్రం లేదా 16 MB కంటే పెద్దదిచిత్రం చెల్లదు లేదా 40 మెగాపిక్సెల్\u200cల కంటే పెద్దదిప్రింట్ చేయడానికి ముందు RAW HTML ని Markdown తో ప్రతిక్షేపించండి.చిత్రాన్ని ఎంబెడ్ చేయలేకపోయిందిఅసలైన లింక్ లేదుఇది కనుగొనలేని హెడ్లింగ్ఈ లింక్\u200cను PDF లో చేర్చలేముPDF ఎక్స్\u200cపోర్ట్ చేయడానికి స్థానిక Chrome లేదా Chromium అవసరం. అవసరమైతే దాని ఎక్స్\u200cక్యూటిబిల్\u200cను JIMO_CHROME లో సెట్ చేయండి.Chrome ప్రింట్ చేయలేకపోయిందిఅసమపూర్ణ PDF. Chrome మరియు టెంపోరరీ డైరెక్టరీని చూడండి.ఒక UTF-8 టెక్స్ట్ ఫైల్ ఎంచుకోండిడిస్క్\u200cపై ఫైల్ మారింది. రెండు వర్షనలను ఉంచుకోవడానికి ఒక కాపీని నిల్వ చేయండి.అసలైన పేజీ నంబర్ అసలైనది కాదుPDF ప్రీవ్యూ అందుబాటులో లేదుఅసలైన ఫార్మాటింగ్ ని సపోర్ట్ చేయలేనిది కాబట్టి సోర్స్ మోడ్\u200cలో తెరిచింది.నామం లేని హెడ్లింగ్చిత్రంఉద్ధరణలుఉద్ధరణ జోడించుసెక్షన్ ఎక్స్\u200cట్రాక్ట్ చేయండిసెక్షన్ కాపీ చేయండికోడ్ కాపీ చేయండిపారాగ్రాఫ్, టేబుల్ రో లేదా కోడ్ బ్లాక్ లో కౌర్సర్ పెట్టండి లేదా టెక్స్ట్ ఎంచుకోండి.ముందుగా డేటా రో లేదా ఒకే టెక్స్ట్ ఎంచుకోండి.కాపీ చేయబడిందిఇప్పటికే ఎక్సెర్ప్ట్\u200cలలో ఉందిహెడ్లింగ్\u200cలను చేర్చండిMarkdown ని పరిశీలించండికాపీ చేయండిమുകളിലకు తరలించండితగ్గించండిమరిగించండిసోర్స్\u200cకి వెళ్లండిఒక నోట్ జోడించండి…సాప్నాట్ నిల్వ చేయండిప్రస్తుత ఎంపికను ఉపయోగించండిసోర్స్ మారింది. ఈ ఎక్సెర్ప్ట్\u200cను పరిశీలించండి.నిల్వ చేసిన ఎక్సెర్ప్ట్\u200cను ఉపయోగిస్తున్నానుఅసలైన డ్రాఫ్ట్ ఇప్పుడు తెరిచి ఉండదు.మూసివేయడానికి ముందు అంశాలను (excerpts) సేవ్ చేయాలా?ఉద్ధరణలు సమీక్షించుఅంశాలు అనుబంధాత్మకమైనవి. ఈ విండోను మూసివేస్తే అవి తొలగిపోతాయి.ఉద్ధరణలు.mdఅంశాలు సేవ్ చేయబడ్డాయిభాగస్వామ్యం చేయడానికి ముందు లింక్ మరియు చిత్రాల లక్షణాలను పరిశీలించండి.క్లిప్\u200cబోర్డ్ నుండి తెరువండివెనుకకు వెళ్లండిడిస్క్ నుండి మళ్ళీ లోడ్ చేయబడిందిడిస్క్\u200cపై ఫైల్ మార్పు చేయబడిందిపోల్చండిడిస్క్\u200cపైప్రస్తుత డ్రాఫ్ట్డిస్క్ వెర్షన్ లోడ్ చేయండిమూసివేయండిమళ్ళీ మూలం మార్పు చేయబడింది. కాపీ చేయడానికి ముందు పరిశీలించండి.నోట్\u200cలను రాయుతున్నానుమీరు చదవగా ఒక ఆలోచనను అమర్చండి మరియు దానిని సులభతరం చేయండి. కొన్ని పదాలను ఎంచుకోండి మరియు **బోల్డ్**, *ఇటాలిక్* లేదా `ఇన్\u200cలైన్ కోడ్` ప్రయత్నించండి.ఒక రేఖతో ప్రారంభించండిఒక రేఖలో హెడ్డింగ్ కోసం `#` మరియు ఒక స్పేస్\u200cను రేఖ ప్రారంభంలో రాయండి. ఆউట్\u200cలైన్\u200cను ఉపయోగించి ఒక భాగానికి దూకండి.ఒక టేబుల్ రోలో, ⌘⇧E నొక్కండి, అది తన కాలమ్ హెడ్డర్లతో అంతాను తీసుకుంటుంది.దీనిని ప్రయత్నించండిడ్రాఫ్ట్\u200cను పరిశీలించండిఉపయోగపడే పరాంతాన్ని తీసుకువెళ్లండిPDF ను ప్రీవియ్యూ చేయండిక్రాష్\u200cకార్ట్\u200cలుప్రవర్తనJimo · Markdown ఎడిటర్ఎడిటర్ తెరవడానికి అర్గమెంట్ల లేకుండా పనిచేయండి. open, export, outline లేదా stats కోసం stdin తో - ను ఉపయోగించండి.Open ప్రస్తుత విండోను మళ్ళీ ఉపయోగిస్తుంది. --source, --focus, --line (1 నుండి), --wait లేదా stdin ఒక వేరైన విండో తెరిచి ఎదురుచూస్తుంది.new ఒక బ్లాంక్ డాక్యుమెంట్ తెరుస్తుంది లేదా ఇచ్చిన పాత్\u200cలో ఒక ఫైల్ సృష్టిస్తుంది. --stdin ప్రారంభ పదాలను చదివేస్తుంది. append stdin ను అదనపు న్యూలైన్ లేకుండా జోడిస్తుంది.export సాధారణంగా stdout కు రాస్తుంది. --force ఉన్న ఫైలును భర్తీ చేస్తుంది. స్థానిక Chrome లేదా Chromium తో PDF కోసం --pdf లేదా .pdf పాత్ ఉపయోగించండి.డాష్\u200cతో ప్రారంభమయ్యే లేదా ఒక కమాండ్\u200cకు సమానమయ్యే ఫైల్ పేర్ల కోసం jimo open -- FILE ను ఉపయోగించండి.ఉపయోగం తెలుసుకోవడానికి jimo --help ను పనిచేయండి.ఒక ఫైల్ పాత్ నిర్దేశించండిఒక output పాత్ నిర్దేశించండిరేఖలు సున్నా కంటే ఎక్కువగా ఉండాలికేవలం రెగ్యులర్ ఫైల్\u200cలను మాత్రమే అవధి చేసుకోవచ్చుఇన్\u200cపుట్ ఫైల్\u200cను అవధి చేసుకోలేమువెరికెట్ వెరువుపేజీముందు వర్షంఈ రేఖను బయటపెట్టండి",
+	[]uint16{
+		4, 9, 31, 18, 34, 64, 40, 77, 220, 73, 25, 37, 34, 40, 103, 100,
+		69, 43, 12, 38, 18, 18, 34, 49, 73, 55, 37, 58, 110, 48, 64, 22,
+		44, 63, 47, 49, 28, 15, 24, 21, 23, 23, 18, 21, 45, 37, 65, 43,
+		55, 46, 24, 31, 64, 67, 65, 47, 111, 43, 61, 46, 31, 46, 36, 27,
+		65, 18, 15, 58, 31, 31, 37, 48, 64, 37, 72, 18, 18, 96, 221, 58,
+		68, 41, 16, 34, 31, 32, 56, 172, 122, 134, 147, 89, 44, 68, 67, 284,
+		68, 131, 78, 206, 79, 72, 198, 53, 18, 24, 40, 83, 53, 44, 223, 118,
+		40, 83, 64, 52, 31, 52, 30, 30, 52, 50, 59, 80, 126, 123, 98, 121,
+		55, 170, 27, 62, 197, 80, 46, 91, 87, 24, 27, 49, 72, 30, 171, 61,
+		383, 62, 296, 194, 58, 70, 98, 60, 48, 24, 35, 242, 283, 420, 309, 236,
+		112, 72, 66, 91, 137, 90, 43, 12, 31, 53,
+	})
+
+// textsTh are the messages without arguments in th.
+var textsTh = i18n.NewTexts("Jimoภาษาค่าเริ่มต้นของระบบไทยยังไม่ได้บันทึกกำลังบันทึกโน้ต.mdไม่มีชื่อไม่สามารถดำเนินการเสร็จสิ้นได้ระบุที่อยู่เว็บ, ลิงก์หัวข้อ หรือเส้นทาง Markdown แบบสัมพัทธ์การแก้ไขที่ยังไม่บันทึกจะสูญหายบันทึกไม่บันทึกยกเลิกบันทึกแล้วเลือกชื่ออื่น หรือใช้บันทึกไม่สามารถเขียนทับเอกสารปัจจุบันส่งออกเป็น HTMLโครงร่างเอกสารไฟล์บันทึกเป็น…กระดาษระยะขอบเลขหน้าเปรียบเทียบกับไฟล์…เปรียบเทียบกับคลิปบอร์ดยอมรับการเปลี่ยนแปลงไฟล์ล่าสุดกู้คืนสำเนาคัดลอกรูปไปยังโฟลเดอร์เอกสารหรือไม่แก้ไขแล้วเลื่อนแบบเครื่องพิมพ์ดีดโหมดอ่านส่งออก PDF…ส่งออกเป็น HTML…คัดลอกเป็น Markdownคัดลอก Markdown แล้วโหมดโฟกัสใหม่เปิด…ค้นหาหัวข้อ 1หัวข้อ 2ตัวหนาตัวเอียงขีดฆ่าโค้ดแบบในบรรทัดแก้ไขลิงก์รายการแบบมีจุดรายการแบบมีตัวเลขรายการงานคำใบ้บล็อกโค้ดแทรกตารางแทรกภาพ…แก้ไขตารางแทรกแถวด้านล่างแทรกคอลัมน์ทางขวาลบแถวลบคอลัมน์ลบตารางที่อยู่ลิงก์ลบลิงก์ใช้โครงร่างยังไม่มีหัวข้อแหล่ง Markdownเนื้อหาเริ่มต้นเขียน…การจับคู่ก่อนหน้าการจับคู่ถัดไปแทนที่ด้วยแทนที่แทนที่ทั้งหมดปิดการค้นหาออกจากรูปแบบโฟกัสตัวแก้ไขแหล่งที่มาเนื้อหาเปลี่ยนแล้ว. ดูตัวอย่างอีกครั้งข้อความหรือภาพเปลี่ยนแล้ว. ดูตัวอย่างอีกครั้งก่อนส่งออกเลือกไฟล์ .pdf อื่นส่งออก PDF เรียบร้อยแล้วส่งออก PDFหน้า PDFหน้าก่อนหน้าหน้าถัดไปบันทึก PDF…กำลังเตรียม PDF…PDF รองรับไฟล์ PNG, JPEG และ GIF ภายในโฟลเดอร์เอกสารภาพอ่านไม่ได้ หรือมีขนาดมากกว่า 16 MBภาพไม่ถูกต้อง หรือมีพิกเซลมากกว่า 40 ล้านพิกเซลแทนที่ HTML แบบดิบด้วย Markdown ก่อนพิมพ์ไม่สามารถฝังภาพได้ลิงก์ไม่ถูกต้องไม่พบหัวข้อลิงก์นี้ไม่สามารถรวมใน PDF ได้การส่งออก PDF ต้องการ Chrome หรือ Chromium แบบท้องถิ่น. ตั้งค่า JIMO_CHROME เป็นตัวดำเนินการหากจำเป็นChrome ไม่สามารถพิมพ์ได้PDF ไม่สมบูรณ์. ตรวจสอบ Chrome และโฟลเดอร์ชั่วคราวเลือกไฟล์ข้อความ UTF-8ไฟล์เปลี่ยนบนดิสก์. บันทึกสำเนาเพื่อเก็บทั้งสองเวอร์ชันหมายเลขหน้าไม่ถูกต้องไม่สามารถดูตัวอย่าง PDF ได้เปิดในโหมดแหล่งที่มาเพื่อรักษาการจัดรูปแบบที่ไม่รองรับหัวข้อไม่มีชื่อภาพข้อความที่คัดมาเพิ่มข้อความที่คัดมาดึงส่วนออกคัดลอกส่วนคัดลอกโค้ดเลือกข้อความหรือวางตัวชี้ในย่อหน้า, แถวตาราง หรือบล็อกโค้ดเลือกข้อความหรือแถวข้อมูลเพียงแถวเดียวก่อนคัดลอกแล้วอยู่ในบทคัดย่อแล้วรวมหัวข้อทบทวน Markdownคัดลอกเลื่อนขึ้นเลื่อนลงลบออกไปยังแหล่งที่มาเพิ่มหมายเหตุ…เก็บภาพขณะใช้การเลือกปัจจุบันแหล่งที่มาเปลี่ยนแล้ว. ตรวจสอบบทคัดย่อนี้ใช้บทคัดย่อที่บันทึกแล้วต้นฉบับไม่ได้เปิดอีกต่อไปบันทึกบทคัดย่อก่อนปิดหน้าต่างหรือไม่?ตรวจสอบข้อความที่คัดมาบทคัดย่อนี้เป็นชั่วคราว การปิดหน้าต่างนี้จะทำให้บทคัดย่อถูกลบข้อความที่คัดมา.mdบทคัดยอบันทึกแล้วตรวจสอบลิงก์และตำแหน่งของภาพก่อนแชร์เปิดจากคลิปบอร์ดย้อนกลับโหลดใหม่จากดิสก์ไฟล์มีการเปลี่ยนแปลงบนดิสก์เปรียบเทียบบนดิสก์ร่างปัจจุบันโหลดเวอร์ชันจากดิสก์ปิดแหล่งข้อมูลมีการเปลี่ยนแปลงอีกครั้ง ทบทวนก่อนคัดลอกกำลังบันทึกโน้ตจับแนวคิดและปรับปรุงขณะที่คุณอ่าน เลือกข้อความและลองใช้ **ตัวหนา**, *ตัวเอียง* หรือ `โค้ดแบบในบรรทัด`เริ่มต้นด้วยบรรทัดพิมพ์ `#` ตามด้วยช่องว่างที่ต้นบรรทัดเพื่อสร้างหัวข้อ ใช้โครงร่างเพื่อกระโดดไปยังส่วนในแถวตาราง กด ⌘⇧E เพื่อแยกแถวพร้อมหัวคอลัมน์ลองใช้งานอ่านร่างแยกย่อหน้าที่มีประโยชน์ดูตัวอย่าง PDFลัดการกระทำJimo · ตัวแก้ไข Markdownรันโดยไม่ใช้ข้อความเป็นการเปิดตัวแก้ไข ใช้ - สำหรับ stdin กับ open, export, outline หรือ statsOpen ใช้หน้าต่างปัจจุบัน --source, --focus, --line (จาก 1), --wait หรือ stdin เปิดหน้าต่างแยกและรอnew เปิดเอกสารว่างหรือสร้างไฟล์ที่เส้นทางที่กำหนด --stdin อ่านข้อความเริ่มต้น append เพิ่ม stdin โดยไม่มีบรรทัดว่างเพิ่มexport ตั้งค่าเป็น stdout โดย default --force แทนผลลัพธ์ที่มีอยู่ ใช้ --pdf หรือเส้นทาง .pdf สำหรับ PDF ผ่าน Chrome หรือ Chromium ในเครื่องใช้ jimo open -- FILE สำหรับชื่อไฟล์ที่เริ่มต้นด้วยเครื่องหมายลบหรือตรงกับคำสั่งรัน jimo --help เพื่อดูการใช้งานระบุเส้นทางไฟล์ระบุเส้นทางผลลัพธ์บรรทัดต้องมากกว่าศูนย์สามารถเขียนทับเฉพาะไฟล์ปกติได้ไม่สามารถเขียนทับไฟล์นำเข้าได้ปรับความกว้างปรับขนาดหน้ารุ่นก่อนหน้าแยกแถวนี้",
+	[]uint16{
+		4, 12, 54, 9, 45, 48, 27, 90, 157, 93, 18, 27, 18, 30, 79, 93,
+		35, 42, 12, 33, 18, 21, 21, 57, 69, 60, 30, 33, 105, 27, 72, 24,
+		25, 38, 39, 40, 27, 12, 15, 15, 20, 20, 18, 24, 18, 45, 30, 42,
+		51, 27, 15, 27, 27, 24, 30, 45, 51, 15, 27, 21, 36, 21, 9, 24,
+		42, 24, 21, 42, 51, 42, 30, 18, 39, 33, 51, 24, 30, 110, 161, 45,
+		62, 22, 16, 36, 27, 25, 40, 116, 97, 131, 91, 54, 45, 33, 80, 227,
+		58, 122, 54, 161, 63, 71, 162, 45, 9, 45, 60, 30, 30, 30, 168, 126,
+		30, 54, 27, 24, 18, 30, 24, 15, 45, 42, 30, 57, 119, 72, 75, 109,
+		66, 181, 48, 51, 108, 48, 24, 48, 81, 33, 21, 36, 60, 9, 151, 45,
+		275, 54, 243, 124, 27, 24, 69, 34, 9, 24, 41, 202, 190, 304, 279, 202,
+		70, 45, 54, 66, 90, 90, 39, 36, 36, 27,
+	})
+
+// textsTr are the messages without arguments in tr.
+var textsTr = i18n.NewTexts("JimoDilSistem varsayılanıTürkçeKaydedilmediNot yazılıyor.mdBaşlıksızİşlem tamamlanamadıBir web adresi, bir başlık linki veya bir Markdown yolunu girin.Kaydedilmemiş değişiklikler kaybedilecek.KaydetKaydetmeİptalKaydedildiFarklı bir isim seçin veya Kaydet'i kullanın.Mevcut dosyayı yazabilmek mümkün değilHTML olarak dışa aktarıldıBelge ana hatlarıDosyaFarklı Kaydet…KâğıtKenar boşluklarıSayfa numaralarıDosyayla karşılaştır…Panoyla karşılaştırDeğişikliği kabul etSon dosyalarKopyayı kurtarResim belge klasörüne kopyalansın mı?ÇözüldüDaktilo kaydırmasıOkuma görünümüPDF olarak dışa aktar…HTML olarak dışa aktar…Markdown olarak kopyalaMarkdown kopyalandıOdak moduYeniAç…BulBaşlık 1Başlık 2KalınİtalikÇapraz çizgiSatır içi kodLinki düzenleNoktalı listeNumaralı listeGörev listesiAlıntıKod bloğuTablo ekleResim ekle…Tabloyu düzenleAşağı satır ekleSağ sütun ekleSatırı silSütunu silTabloyu silLink adresiLinki kaldırUygulaAna hatlarHenüz başlık yokMarkdown kaynağıİçerikYazmaya başla…Önceki eşleşmeSonraki eşleşmeŞu ile değiştirDeğiştirHepsi değiştirArama kapatOdak modunu kapatDüzenleyiciKaynakİçerik değişti. Önizlemeyi tekrar başlat.Metin veya resim değişti. Dışa aktarmadan önce önizlemeyi tekrar başlat.Farklı bir .pdf dosyası seçinPDF dışa aktarıldıPDF olarak dışa aktarPDF sayfasıÖnceki sayfaSonraki sayfaPDF kaydet…PDF hazırlanıyor…PDF, belge klasörü içinde PNG, JPEG ve GIF dosyalarını destekler.Okunamayan resim veya 16 MB'dan büyükGeçersiz resim veya 40 megapiksel'den fazlaYazdırmadan önce ham HTML'i Markdown ile değiştirin.Resim gömülemediGeçersiz bağlantıBaşlık bulunamadıBu bağlantı PDF içinde dahil edilemezPDF dışa aktarması yerel Chrome veya Chromium gerektirir. Gerekirse JIMO_CHROME'yı çalıştırılabilir dosyası olarak ayarlayın.Chrome yazdıramadıTamamlanmamış PDF. Chrome ve geçici dizini kontrol edin.Bir UTF-8 metin dosyası seçinDosya disk üzerinde değişti. Her iki sürümü korumak için bir kopyasını kaydedin.Geçersiz sayfa numarasıPDF önizlemesi kullanılamıyorDesteklenmeyen biçimlendirmeyi korumak için kaynak modda açıldı.Başlıksız başlıkResimAlıntılarAlıntı ekleBölümü çıkarBölümü kopyalaKodu kopyalaMetni seçin veya paragraf, tablo satırı veya kod bloğunda imleci yerleştirin.Önce metni seçin veya tek bir veri satırını seçin.KopyalandıZaten özetlerdeBaşlıkları dahil etMarkdown'ı gözden geçirinKopyalaYukarı taşıAşağı taşıKaldırKaynağa gitNot ekle…Anlık görüntüyü koruMevcut seçimi kullanKaynak değişti. Bu özeti kontrol et.Kaydedilmiş özet kullanılıyorOrijinal taslak artık açılmıyor.Kapatmadan önce özetleri kaydet?Alıntıları inceleÖzetler geçicidir. Bu pencereyi kapatmak onları siler.Alıntılar.mdÖzetler kaydedildiPaylaşmadan önce link ve resim hedeflerini kontrol edin.Klipbordadan açGeri gitDiskten yeniden yüklendiDiskte dosya değiştiKarşılaştırDiskteMevcut taslakDisk versiyonunu yükleKapatKaynak tekrar değişti. Kopyalamadan önce gözden geçirin.Not yazılıyorBir fikri yakalayın ve okurken mükemmelleştirin. Biraz metin seçin ve **kalın**, *italik* veya `satır içi kod` deneyin.Satır ile başlaBaşlık için satırın başında `#` ve bir boşluk yazın. İncelemeyi kullanarak bir bölüme atlayın.Bir tablo satırında, satırı sütun başlıklarıyla birlikte çıkarmak için ⌘⇧E'ye basın.DeneTaslak üzerinden okuKullanılabilir bir paragraf çıkarPDF önizlemesini gösterKısayollarİşlemJimo · Markdown editörüAçmak için argüman olmadan çalıştırın. open, export, outline veya stats ile stdin için - kullanın.Açma mevcut pencereyi yeniden kullanır. --source, --focus, --line (1'den), --wait veya stdin ayrı bir pencere açar ve bekler.new boş bir belge açar veya verilen yolda bir dosya oluşturur. --stdin başlangıç metnini okur. append ekstra bir satır sonu olmadan stdin'i ekler.export varsayılan olarak stdout'ı kullanır. --force mevcut çıktıyı değiştirir. --pdf veya yerel Chrome/Chromium üzerinden PDF için .pdf yolu kullanın.Tire ile başlayan veya komutla aynı olan dosya adları için jimo open -- FILE kullanın.Kullanım için jimo --help'ı çalıştırın.Bir dosya yolu belirtinBir çıktı yolu belirtinSatır sayısı sıfırdan büyük olmalıdırSadece düzenli dosyalar üzerine yazılabilirGirdi dosyası üzerine yazılamazGenişliği uyarlaSayfayı uyarlaÖnceki sürümBu satırı çıkar",
+	[]uint16{
+		4, 3, 20, 8, 12, 18, 12, 22, 66, 44, 6, 8, 6, 10, 48, 42,
+		30, 18, 5, 17, 8, 18, 17, 27, 23, 23, 12, 15, 41, 11, 20, 18,
+		26, 27, 23, 20, 9, 4, 6, 3, 10, 10, 6, 7, 14, 15, 14, 14,
+		15, 14, 8, 10, 10, 13, 16, 20, 16, 12, 11, 11, 11, 13, 6, 10,
+		19, 18, 8, 17, 17, 17, 18, 10, 16, 11, 17, 12, 6, 47, 79, 32,
+		22, 23, 12, 13, 13, 13, 21, 70, 39, 44, 56, 18, 20, 20, 40, 136,
+		20, 59, 31, 89, 25, 32, 69, 21, 5, 11, 13, 17, 17, 12, 82, 56,
+		11, 16, 22, 28, 7, 14, 15, 7, 12, 11, 25, 21, 39, 33, 36, 34,
+		20, 57, 14, 19, 58, 16, 8, 25, 22, 15, 6, 13, 23, 5, 61, 15,
+		126, 17, 107, 100, 4, 21, 36, 25, 11, 7, 26, 108, 129, 153, 162, 91,
+		47, 23, 26, 46, 46, 34, 18, 15, 15, 19,
+	})
+
+// textsUk are the messages without arguments in uk.
+var textsUk = i18n.NewTexts("JimoМоваМова системиУкраїнськаНе збереженоНаписання нотаток.mdБез назвиНе вдалося виконати діюВведіть веб-адресу, посилання на заголовок або відносний шлях Markdown.Незбережені зміни будуть втрачені.ЗберегтиНе зберігатиСкасуватиЗбереженоВиберіть іншу назву або використати «Зберегти».Неможливо перезаписати поточний документHTML експортованоСтруктура документаФайлЗберегти як…ПапірПоляНомери сторінокПорівняти з файлом…Порівняти з буфером обмінуПрийняти змінуНещодавні файлиВідновити копіюКопіювати зображення до папки документа?ВирішеноПрокручування як на друкарській машинціРежим читанняЕкспорт у PDF…Експортувати HTML…Копіювати як MarkdownMarkdown скопійованоРежим фокусуНовийВідкрити…ПошукЗаголовок 1Заголовок 2ЖирнийКурсивЗакресленийВставний кодРедагувати посиланняМаркований списокНумерований списокСписок завданьЦитатаБлок кодуВставити таблицюВставити зображення…Редагувати таблицюВставити рядок нижчеВставити стовпець праворучВидалити рядокВидалити стовпецьВидалити таблицюАдреса посиланняВидалити посиланняЗастосуватиСтруктураЗаголовків ще немаєДжерело MarkdownТілоПочніть писати…Попереднє співпадінняНаступне співпадінняЗа замінитиЗамінитиЗамінити всіЗакрити пошукВийти з режиму фокусуРедакторДжерелоЗмінився контент. Оновити прев'ю.Змінився текст або зображення. Оновити прев'ю перед експортом.Виберіть інший файл .pdfPDF експортованоЕкспорт у PDFСторінка PDFПопередня сторінкаНаступна сторінкаЗберегти PDF…Підготовка PDF…PDF підтримує файли PNG, JPEG та GIF у папці документа.Незрозуміле зображення або розмір більше 16 МБНевалидне зображення або більше 40 мегапікселівЗаменіть сироватий HTML на Markdown перед друком.Не вдалося вбудувати зображенняНевалисна посиланняЗаголовок не знайденоЦе посилання не може бути включено в PDFДля експорту PDF потрібен локальний Chrome або Chromium. Встановіть JIMO_CHROME на шлях до виконувального файлу, якщо необхідно.Chrome не може друкуватиНеповний PDF. Перевірте Chrome та тимчасову папку.Виберіть текстовий файл UTF-8Файл змінився на диску. Збережіть копію, щоб зберегти обидві версії.Невалишний номер сторінкиНедоступне прев'ю PDFВідкрито в режимі джерела для збереження несуперечливого форматування.Без назви заголовокЗображенняУривкиДодати уривокВитягти секціюКопіювати секціюКопіювати кодВиберіть текст або розмістіть курсор у абзаці, рядку таблиці або блоці коду.Спочатку виберіть текст або єдиний рядок даних.СкопійованоВже у виправкахВключати заголовкиПереглянути MarkdownКопіюватиПеремістити вгоруПеремістити внизВидалитиПерейти до джерелаДодати нотатку…Зберегти знімокВикористовувати поточний вибірДжерело змінилося. Перевірте цю виправку.Використання збереженої виправкиОригінальний чернет не відкрито.Зберегти фрагменти перед закриттям?Перевірити уривкиФрагменти є тимчасовими. Закриття цього вікна видалить їх.Уривки.mdФрагменти збереженіПеревірте посилання та джерела зображень перед поділенням.Відкрити з буфера обмінуНазадПерезавантажено з дискуФайл змінився на дискуПорівнятиНа дискуПоточний чернетЗавантажити версію з дискуЗакритиДжерело змінилось знову. Перегляньте перед копіюванням.Написання нотатокЗафіксуйте думку та вдосконайте її під час читання. Виберіть текст і спробуйте **жирний**, *курсив* або `код в рядку`.Почніть з рядкаВведіть `#` та пробіл на початку рядка для заголовка. Використовуйте нарис, щоб переміститися до розділу.У рядку таблиці натисніть ⌘⇧E, щоб виділити рядок разом із заголовками колонок.Спробуйте цеПрочитайте чернетВиділіть корисний абзацПопередній перегляд PDFСкороченняДіяJimo · редактор MarkdownЗапустіть без аргументів, щоб відкрити редактор. Для читання зі stdin у командах open, export, outline або stats використовуйте -.open використовує поточне вікно. З --source, --focus, --line (від 1), --wait або stdin відкриває окреме вікно й чекає.new створює новий документ або створює файл за вказаним шляхом. --stdin читає початковий текст. append додає ввід без додаткового переносу рядка.export типово пише у stdout. --force перезаписує наявний файл. Для створення PDF у локальному Chrome або Chromium вкажіть --pdf або шлях до файлу .pdf.Використовуйте jimo open -- FILE для імен файлів, що починаються з дефісу, або що відповідають команді.Запустіть jimo --help для отримання інформації.Вкажіть шлях до файлуВкажіть шлях до виходуРядок має бути більшим за нульМожна перезаписувати лише звичайні файлиНеможливо перезаписувати файл вводуПідлаштувати ширинуПідлаштувати сторінкуВерсія попередньоїВитягнути цей рядок",
+	[]uint16{
+		4, 8, 23, 20, 23, 36, 17, 43, 123, 64, 16, 23, 18, 18, 88, 77,
+		29, 37, 8, 24, 10, 8, 29, 37, 49, 27, 29, 29, 75, 16, 74, 25,
+		24, 32, 32, 31, 23, 10, 19, 10, 20, 20, 12, 12, 22, 23, 39, 33,
+		35, 27, 12, 17, 31, 40, 35, 38, 50, 27, 33, 31, 31, 35, 22, 18,
+		36, 23, 8, 30, 41, 39, 21, 16, 23, 25, 39, 16, 14, 60, 114, 41,
+		28, 21, 20, 35, 33, 23, 27, 86, 84, 87, 79, 59, 37, 40, 70, 209,
+		39, 83, 50, 124, 48, 36, 132, 36, 20, 12, 25, 27, 31, 25, 139, 87,
+		22, 28, 35, 31, 18, 33, 31, 16, 34, 30, 29, 58, 76, 62, 60, 66,
+		33, 107, 15, 37, 109, 45, 10, 44, 41, 18, 15, 29, 49, 14, 103, 33,
+		208, 28, 190, 146, 23, 33, 44, 41, 20, 6, 33, 209, 175, 251, 231, 174,
+		78, 39, 41, 55, 76, 67, 37, 41, 35, 36,
+	})
+
+// textsUr are the messages without arguments in ur.
+var textsUr = i18n.NewTexts("Jimoزبانسسٹم کی زباناردوغیر محفوظ شدہنوٹس لکھ رہا ہے.mdبلا عنوانعمل مکمل نہیں ہواایک ویب ایڈریس، ہیڈنگ لنک یا ریلیٹو مارڈائن پتہ درج کریں۔جو تبدیلیاں محفوظ نہیں کی گئیں وہ ضائع ہو جائیں گی۔محفوظ کریںمحفوظ نہ کریںمنسوخ کریںمحفوظ ہو گیادوسرا نام منتخب کریں یا محفوظ کریں۔موجود دستاویں پر لکھ کر نہیں جا سکتاHTML خارج کیا گیادستاویز کا خاکہفائلدوسرے نام سے محفوظ کریں…کاغذحاشیےصفحہ نمبرفائل سے موازنہ…کلپ بورڈ سے موازنہتبدیلی قبول کریںحالیہ فائلیںنقل بحال کریںتصویر دستاویز کے فولڈر میں کاپی کریں؟حل شدہٹائپ رائٹر اسکرولنگمطالعے کا موڈPDF ایکسپورٹ کریں…HTML خارج کریں…Markdown کے طور پر کاپی کریںMarkdown کاپی ہو گیاتوجہ ماڈنیاکھولیں…ڈھونڈیںہیڈنگ 1ہیڈنگ 2تہذیبایٹلیکٹرکسٹھراؤلائن کوڈلنک ایڈیٹ کریںبولٹڈ لسٹنمبرڈ لسٹٹاسک لسٹاقتباسکوڈ بلاکجدول شامل کریںتصویر شامل کریں…جدول ایڈیٹ کریںنیچے کی لائن شامل کریںدائیں طرف کالم شامل کریںلین ڈیلیٹ کریںکالم ڈیلیٹ کریںجدول ڈیلیٹ کریںلنک کا پتہلنک ہٹائیںلاگو کریںخاکہابھی کوئی ہیڈنگ نہیںمارڈائن سرچبدنلکھنا شروع کریں…پچھلی مطابقتاگلی مطابقتاس کے ساتھ تبدیل کریںتبدیل کریںسب تبدیل کریںتلاش بند کریںتوجہ کی حالت ختم کریںایڈیٹرسورستغییر ہوئی۔ دوبارہ پیشکش کریں۔تصویر یا متن تبدیل ہوا۔ ایکسپورٹ کرنے سے پہلے دوبارہ پیشکش کریں۔ایک مختلف .pdf فائل منتخب کریںPDF ایکسپورٹ ہو گیاPDF ایکسپورٹ کریںPDF صفحہپچھلا صفحہاگلا صفحہPDF محفوظ کریں…PDF تیار ہو رہا ہے…PDF کا ڈاکومنٹ فولڈر میں PNG، JPEG اور GIF فائلیں سپورٹ کرتا ہے۔ناخواندہ تصویر یا 16 MB سے بڑینامناسب تصویر یا 40 میگاپیکسل سے زیادہپرینٹ کرنے سے پہلے خام HTML کو Markdown میں تبدیل کریں۔تصویر ایمبرڈ نہیں ہو سکینامناسب لنکہیڈنگ نہیں مل رہیاس لنک کو PDF میں شامل نہیں کیا جا سکتاPDF ایکسپورٹ کے لیے مقامی Chrome یا Chromium ضروری ہے۔ ضرورت پڑنے پر اس کے ایکسیکیوٹیبل کو JIMO_CHROME میں سیٹ کریں۔Chrome پرینٹ نہیں کر سکاناممکن PDF۔ Chrome اور ٹیمپوریری ڈائریکٹی چیک کریں۔ایک UTF-8 ٹیکسٹ فائل منتخب کریںفائل ڈسک پر تبدیل ہو گئی۔ دونوں ورژنز برقرار رکھنے کے لیے ایک کاپی محفوظ کریں۔نامناسب صفحہ نمبرPDF پیشکش دستیاب نہیںناپیدہ فارمیٹنگ کو برقرار رکھنے کے لیے سورس موڈ میں کھلانامزد ہیڈنگتصویراقتباساتاقتباس شامل کریںسیکشن نکالیںسیکشن کاپی کریںکوڈ کاپی کریںمتن منتخب کریں یا کورسر پیراگراف، ٹیبل ریز یا کوڈ بلاک میں رکھیں۔سب سے پہلے متن یا ایک ڈیٹا ریز منتخب کریں۔کاپی ہو گیاتقریر کے ساتھ پہلے ہی موجودہیڈنگز شامل کریںMarkdown کا جائزہ لیںکاپی کریںاوپر منتقل کریںنیچے منتقل کریںہٹائیںسورس پر جائیںنوٹ شامل کریں…سناپٹش برقرار رکھیںموجود انتخاب استعمال کریںسورس تبدیل ہوا۔ اس اکسپرکٹ کا جائزہ لیں۔محفوظ اکسپرکٹ استعمال میںاصل ڈرافٹ اب مزید کھلا نہیں ہے۔بندھنے سے پہلے خلاصات محفوظ کریں؟اقتباسات کا جائزہ لیںخلاصات موقت ہیں۔ اس ونڈو کو بند کرنے سے ان کا خالی ہونا یقینی بنایا جائے گا۔اقتباسات.mdخلاصات محفوظ ہو گئےاشتراک کرنے سے پہلے لنک اور تصویر کے مقاصد کا جائزہ لیں۔کلیپ بورڈ سے کھولیںواپس جائیںڈسک سے دوبارہ لوڈ کیا گیاڈسک پر فائل تبدیل ہو گئیمقارنہ کریںڈسک پرموجودہ ڈرافٹڈسک ورژن لوڈ کریںبند کریںسورس دوبارہ تبدیل ہو گیا۔ کاپی کرنے سے پہلے جائزہ لیں۔نوٹس لکھ رہا ہےایک خیال پکڑیں اور پڑھتے ہوئے اسے بہتر بنائیں۔ کچھ ٹیکسٹ منتخب کریں اور **bold**، *italic* یا `inline code` کی کوشش کریں۔ایک لائن سے شروع کریںہیڈنگ کے لیے لائن کے آغاز میں `#` اور ایک جگہ لکھیں۔ آؤٹ لائن استعمال کر کے کسی سیکشن پر جلدی کریں۔ایک ٹیبل لائن میں، ⌘⇧E دبائیں لائن کو اپنی کالم ہیڈرز کے ساتھ نکالنے کے لیے۔یہ آزمائیںڈرافٹ پڑھیںفائدہ مند پیراگراف نکالیںPDF کی پیش کش دیکھیںتیزیعملJimo · Markdown ایڈیٹرایڈیٹر کھولنے کے لیے بغیر کوئی آرگومنٹ کے چلائیں۔ open, export, outline یا stats کے ساتھ stdin کے ساتھ - استعمال کریں۔open موجود ونڈو کا استعمال دوبارہ کرتا ہے۔ --source, --focus, --line (1 سے)، --wait یا stdin ایک الگ ونڈو کھولتا ہے اور انتظار کرتا ہے۔new خالی دستاویز کھولتا ہے یا دی گئی پتھ پر فائل بناتا ہے۔ --stdin ابتدائی ٹیکسٹ پڑھتا ہے۔ append stdin کو اضافی نون لائن کے بغیر شامل کرتا ہے۔export default stdout ہے۔ --force موجود آؤٹ پٹ کو تبدیل کرتا ہے۔ مقامی Chrome یا Chromium کے ذریعے PDF کے لیے --pdf یا .pdf پتھ استعمال کریں۔ڈیگہ سے شروع ہونے والی یا کوئی کمانڈ سے ملنے والی فائل ناموں کے لیے jimo open -- FILE استعمال کریں۔استعمال کا طریقہ جاننے کے لیے jimo --help چلائیں۔ایک فائل پتھ طے کریںایک آؤٹ پٹ پتھ طے کریںلائن صفر سے زیادہ ہونی چاہیےفقط رگولر فائلوں پر لکھا جا سکتا ہےان پٹ فائل پر لکھا نہیں جا سکتاعرض فٹ کریںصفحہ فٹ کریںپچھلی ورژناسطر کو نکالیں",
+	[]uint16{
+		4, 8, 22, 8, 24, 30, 17, 31, 104, 92, 19, 24, 19, 22, 64, 65,
+		27, 28, 8, 45, 8, 10, 17, 29, 33, 30, 23, 24, 68, 11, 36, 24,
+		32, 25, 43, 29, 15, 6, 15, 14, 12, 12, 10, 12, 18, 15, 26, 17,
+		17, 15, 12, 15, 26, 31, 28, 40, 44, 26, 28, 28, 18, 19, 17, 8,
+		37, 21, 6, 31, 23, 21, 38, 19, 24, 24, 38, 12, 8, 56, 117, 51,
+		32, 29, 12, 19, 17, 26, 32, 103, 50, 68, 88, 44, 21, 31, 66, 184,
+		38, 86, 52, 141, 32, 36, 102, 21, 10, 16, 30, 23, 28, 24, 118, 75,
+		20, 49, 30, 31, 17, 28, 28, 12, 24, 27, 36, 47, 73, 47, 56, 61,
+		39, 136, 19, 35, 101, 35, 19, 45, 43, 21, 11, 23, 31, 15, 98, 27,
+		193, 38, 174, 138, 19, 21, 47, 33, 8, 6, 29, 185, 205, 237, 204, 164,
+		80, 36, 39, 51, 63, 55, 20, 22, 19, 26,
+	})
+
+// textsVi are the messages without arguments in vi.
+var textsVi = i18n.NewTexts("JimoNgôn ngữTheo hệ thốngTiếng ViệtChưa lưuGhi chú viết bài.mdChưa đặt tênKhông thể hoàn tất thao tácNhập địa chỉ web, liên kết đến tiêu đề hoặc đường dẫn tương đối tới tệp Markdown.Các thay đổi chưa lưu sẽ bị mất.LưuKhông lưuHủyĐã lưuChọn tên khác hoặc dùng lệnh Lưu.Không thể ghi đè tài liệu hiện tạiĐã xuất HTMLDàn ý tài liệuTệpLưu thành…Khổ giấyLềSố trangSo sánh với tệp…So sánh với bảng nhớ tạmNhận thay đổiTệp gần đâyKhôi phục bản saoSao chép ảnh vào thư mục tài liệu?Đã giải quyếtCuộn kiểu máy đánh chữChế độ đọcXuất PDF…Xuất HTML…Sao chép dưới dạng MarkdownĐã sao chép MarkdownChế độ tập trungTạo mớiMở…TìmTiêu đề 1Tiêu đề 2In đậmIn nghiêngGạch ngangMã nội dòngSửa liên kếtDanh sách dấu đầu dòngDanh sách đánh sốDanh sách công việcTrích dẫnKhối mãChèn bảngChèn ảnh…Sửa bảngChèn hàng bên dướiChèn cột bên phảiXóa hàngXóa cộtXóa bảngĐịa chỉ liên kếtGỡ liên kếtÁp dụngDàn ýChưa có tiêu đềMã nguồn MarkdownNội dungBắt đầu viết…Kết quả trướcKết quả tiếp theoThay bằngThay thếThay tất cảĐóng tìm kiếmThoát chế độ tập trungTrình soạn thảoMã nguồnNội dung đã thay đổi. Hãy xem trước lại.Văn bản hoặc hình ảnh đã thay đổi. Hãy xem trước lại rồi xuất.Chọn tệp PDF khácĐã xuất PDFXuất PDFTrang PDFTrang trướcTrang tiếpLưu PDF…Đang tạo PDF…PDF hỗ trợ ảnh PNG, JPEG và GIF trong thư mục tài liệu.Không đọc được ảnh hoặc ảnh lớn hơn 16 MBẢnh không hợp lệ hoặc vượt quá 40 triệu điểm ảnhHãy thay HTML thô bằng Markdown trước khi in.Không thể nhúng ảnhLiên kết không hợp lệKhông tìm thấy tiêu đềKhông thể đưa liên kết này vào PDFĐể xuất PDF, cần cài Chrome hoặc Chromium trên máy. Có thể đặt đường dẫn tệp thực thi qua JIMO_CHROME.Chrome không thể inPDF chưa hoàn chỉnh. Kiểm tra Chrome và thư mục tạm.Chọn tệp văn bản UTF-8Tệp trên đĩa đã thay đổi. Hãy lưu bản sao để giữ cả hai phiên bản.Số trang không hợp lệKhông thể xem trước PDFĐã mở ở chế độ mã nguồn để giữ định dạng chưa được hỗ trợ.Tiêu đề chưa đặt tênẢnhTrích đoạnThêm trích đoạnTrích mục nàySao chép mụcSao chép mãChọn văn bản hoặc đặt con trỏ vào đoạn văn, hàng trong bảng hoặc khối mã.Trước tiên, hãy chọn văn bản hoặc một hàng dữ liệu.Đã sao chépTrích đoạn đã có trong danh sáchKèm tiêu đềXem lại MarkdownSao chépĐưa lênĐưa xuốngGỡVề bản gốcThêm ghi chú…Giữ trích đoạn cũDùng phần đang chọnBản gốc đã thay đổi. Hãy kiểm tra trích đoạn.Đã giữ trích đoạn cũBản nháp gốc đã đóng.Lưu trích đoạn trước khi đóng?Xem lại trích đoạnCác trích đoạn chỉ lưu tạm và sẽ bị xóa khi đóng cửa sổ này.Trích đoạn.mdĐã lưu trích đoạnKiểm tra đích liên kết và ảnh trước khi chia sẻ.Mở từ bảng nhớ tạmQuay lạiĐã tải lại từ đĩaTệp trên đĩa đã thay đổiSo sánhTrên đĩaBản nháp hiện tạiTải bản trên đĩaĐóngBản gốc lại thay đổi. Hãy kiểm tra trước khi sao chép.Ghi chú viết bàiGhi lại ý tưởng rồi trau chuốt khi đọc. Chọn văn bản và thử **in đậm**, *in nghiêng* hoặc `mã nội dòng`.Bắt đầu với một dòngGõ `#` và một dấu cách ở đầu dòng để tạo tiêu đề. Dùng dàn ý để chuyển đến một mục.Đặt con trỏ trong một hàng của bảng và nhấn ⌘⇧E để trích hàng đó kèm tiêu đề cột.Thử ngayĐọc bản nhápTrích một đoạn hữu íchXem trước PDFPhím tắtThao tácJimo · Trình soạn thảo MarkdownChạy không có đối số để mở trình soạn thảo. Dùng - để đọc stdin với open, export, outline hoặc stats.open dùng lại cửa sổ hiện tại. Với --source, --focus, --line (từ 1), --wait hoặc stdin, lệnh mở cửa sổ riêng và chờ.new mở tài liệu trống hoặc tạo tệp tại đường dẫn đã cho. --stdin đọc nội dung ban đầu. append nối stdin mà không thêm ký tự xuống dòng.export mặc định ghi ra stdout. --force ghi đè đầu ra hiện có. Dùng --pdf hoặc đường dẫn .pdf để tạo PDF bằng Chrome hoặc Chromium trên máy.Dùng jimo open -- FILE cho tên tệp bắt đầu bằng dấu gạch nối hoặc trùng tên lệnh.Chạy jimo --help để xem hướng dẫn.Chỉ định đường dẫn tệpChỉ định đường dẫn đầu raSố dòng phải lớn hơn 0Chỉ có thể ghi đè tệp thông thườngKhông thể ghi đè tệp đầu vàoVừa chiều rộngVừa trangPhiên bản trướcTrích hàng này",
+	[]uint16{
+		4, 11, 17, 14, 10, 23, 17, 34, 115, 44, 4, 11, 5, 9, 43, 46,
+		16, 19, 5, 14, 12, 4, 10, 23, 33, 18, 17, 22, 44, 19, 31, 18,
+		13, 14, 33, 23, 23, 11, 7, 4, 13, 13, 9, 11, 12, 15, 17, 29,
+		22, 23, 12, 10, 12, 14, 12, 24, 23, 10, 10, 11, 24, 16, 10, 7,
+		21, 20, 10, 22, 20, 23, 11, 10, 15, 18, 30, 20, 11, 53, 85, 22,
+		15, 10, 9, 14, 12, 11, 18, 68, 58, 68, 52, 25, 29, 30, 44, 130,
+		22, 64, 29, 90, 28, 29, 91, 29, 5, 14, 20, 17, 15, 13, 98, 70,
+		14, 40, 16, 18, 9, 10, 13, 4, 16, 17, 24, 25, 61, 29, 30, 40,
+		24, 83, 17, 24, 63, 28, 10, 27, 34, 8, 11, 24, 23, 6, 70, 20,
+		135, 30, 120, 114, 10, 18, 31, 16, 11, 9, 37, 131, 145, 177, 172, 104,
+		44, 35, 39, 30, 47, 39, 20, 11, 21, 17,
 	})
 
 // textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts("即墨",
+var textsZhHans = i18n.NewTexts("即墨界面语言跟随系统简体中文未保存写作手记.md未命名操作未完成请输入网址、标题锚点或 Markdown 相对路径不保存将丢失本次修改。保存不保存取消已保存请选用其他文件名，或使用保存。不能覆盖当前文档已导出 HTML文档大纲文件另存为…纸张边距页码对照另一份文件…对照剪贴板采纳此处最近文件恢复为副本复制图片到文档目录？已解决打字机滚动阅读视图导出 PDF…导出 HTML…复制 Markdown已复制 Markdown专注模式新建打开…查找一级标题二级标题粗体斜体删除线行内代码编辑链接无序列表有序列表任务列表引用代码块插入表格插入图片…编辑表格在下方插入行在右侧插入列删除当前行删除当前列删除表格链接地址移除链接确定大纲暂无标题Markdown 源码正文开始写作…上一处下一处替换为替换当前全部替换关闭查找退出专注返回写作源码内容已变化，请重新预览正文或图片已变化，请重新预览后导出请另选 PDF 文件名已导出 PDF导出 PDFPDF 页面上一页下一页保存 PDF…正在排版…PDF 仅支持文档目录内的 PNG、JPEG 和 GIF 图片图片无法读取或大于 16 MB图片格式无效或超过 4000 万像素文档中有原始 HTML，无法安全排印。请先改用 Markdown 语法。无法嵌入图片链接格式有误未找到文内链接目标链接无法随 PDF 交付，请检查导出 PDF 需要本机 Chrome 或 Chromium。可用 JIMO_CHROME 指定可执行文件。Chrome 排版失败未生成完整的 PDF，请检查 Chrome 版本和临时目录请选择 UTF-8 编码的文本文件磁盘上的文件已更改。请另存为新文件，避免覆盖外部修改。PDF 页码无效PDF 预览不可用文档含有富文本模式无法保留的内容，已使用源码模式。无标题图片摘录加入摘录摘录本节复制本节复制代码选中文字，或将光标放在段落、表格行、代码块中。请先选择文字，或点入表格数据行。已复制这段已在摘录中附带标题查看内容复制上移下移移除回到原文补充意见…保留摘录版本用当前选区替换原文已变化，请核对摘录。已确认保留旧版未保存的原稿已关闭。关闭前要保存摘录吗？查看摘录摘录只保存在当前窗口，关闭后会清空。摘录.md摘录已保存发送前请检查链接地址和图片是否可用。从剪贴板打开返回上次位置已载入磁盘新版本外部程序已修改文档对照磁盘版本当前草稿载入磁盘版本关闭来源再次变化，请重新核对。写作手记把想法写下来，再慢慢整理。选中一段文字，试试 **加粗**、*斜体* 或 `行内代码`。从一行开始在行首输入 `#` 和空格创建标题。在左侧大纲中点一下就能跳转。点进下方表格的一行，按 ⌘⇧E，连同表头一起摘录。今天的清单通读一遍草稿摘录一段有用的内容预览 PDF常用操作操作即墨 Jimo · Markdown 编辑器不带参数启动编辑器。open、export、outline 和 stats 支持用 - 表示标准输入。普通打开优先使用已有窗口。--source 源码、--focus 专注、--line 行号（从 1 开始）、--wait 或管道输入使用独立窗口，等待关闭。new 打开空白文档，指定路径时只创建文件。--stdin 从标准输入读取初始内容。append 追加标准输入，不另加换行。export 默认写入标准输出，--force 允许替换已有输出文件。路径以 .pdf 结尾或指定 --pdf 时使用本机 Chrome 或 Chromium 导出 PDF。文件名与命令同名或以连字符开头时，使用 jimo open -- FILE。请运行 jimo --help请指定文件路径请指定输出文件路径行号必须大于 0只能覆盖普通文件不能覆盖输入文件适合宽度整页预览更新前摘录当前行",
 	[]uint16{
-		6,
+		6, 12, 12, 12, 9, 15, 9, 15, 55, 33, 6, 9, 6, 9, 45, 24,
+		14, 12, 6, 12, 6, 6, 6, 24, 15, 12, 12, 15, 30, 9, 15, 12,
+		13, 14, 15, 18, 12, 6, 9, 6, 12, 12, 6, 6, 9, 12, 12, 12,
+		12, 12, 6, 9, 12, 15, 12, 18, 18, 15, 15, 12, 12, 12, 6, 6,
+		12, 15, 6, 15, 9, 9, 9, 12, 12, 12, 12, 12, 6, 33, 51, 23,
+		13, 10, 10, 9, 9, 13, 15, 57, 33, 42, 78, 18, 18, 27, 38, 89,
+		19, 63, 37, 81, 16, 19, 75, 9, 6, 6, 12, 12, 12, 12, 69, 48,
+		9, 21, 12, 12, 6, 6, 6, 6, 12, 15, 18, 21, 36, 21, 30, 30,
+		12, 54, 9, 15, 54, 18, 18, 24, 27, 6, 12, 12, 18, 6, 39, 12,
+		110, 15, 86, 71, 15, 18, 27, 10, 12, 6, 33, 97, 166, 148, 161, 78,
+		21, 21, 27, 20, 24, 24, 12, 12, 9, 15,
 	})
 
 // textsZhHant are the messages without arguments in zh-Hant.
-var textsZhHant = i18n.NewTexts("即墨",
+var textsZhHant = i18n.NewTexts("即墨介面語言跟隨系統繁體中文未儲存寫作手記.md未命名操作未完成請輸入網址、標題錨點或 Markdown 相對路徑未儲存的修改將會遺失。儲存不儲存取消已儲存請另選檔案名稱，或使用儲存。無法覆寫目前的文件已匯出 HTML文件大綱檔案另存新檔…紙張邊界頁碼比對另一份檔案…比對剪貼簿採用此變更最近的檔案復原為副本複製圖片至文件資料夾？已解決打字機捲動閱讀模式匯出 PDF…匯出 HTML…複製 Markdown已複製 Markdown專注模式新增開啟…尋找一級標題二級標題粗體斜體刪除線行內程式碼編輯連結項目符號清單編號清單工作清單引用程式碼區塊插入表格插入圖片…編輯表格在下方插入列在右側插入欄刪除目前的列刪除目前的欄刪除表格連結網址移除連結確定大綱尚無標題Markdown 原始碼內文開始寫作…上一處下一處取代為取代目前項目全部取代關閉尋找離開專注模式返回編輯原始碼內容已變更，請重新預覽內文或圖片已變更，請重新預覽後匯出請另選 PDF 檔名已匯出 PDF匯出 PDFPDF 頁面上一頁下一頁儲存 PDF…正在排版…PDF 僅支援文件資料夾內的 PNG、JPEG 和 GIF 圖片圖片無法讀取或大於 16 MB圖片格式無效或超過 4000 萬像素請先將原始 HTML 改為 Markdown 語法再列印。無法嵌入圖片連結格式有誤找不到文件內連結目標此連結無法隨 PDF 匯出匯出 PDF 需要本機 Chrome 或 Chromium。可用 JIMO_CHROME 指定執行檔。Chrome 排版失敗未產生完整 PDF，請檢查 Chrome 版本及暫存資料夾請選擇 UTF-8 編碼的文字檔磁碟上的檔案已變更。請另存新檔以保留兩個版本。PDF 頁碼無效無法預覽 PDF已使用原始碼模式，保留不支援的格式。無標題圖片摘錄加入摘錄摘錄本節複製本節複製程式碼選取文字，或將游標放在段落、表格列或程式碼區塊中。請先選取文字，或點選表格資料列。已複製這段已在摘錄中附上標題檢視內容複製上移下移移除返回原文補充意見…保留摘錄版本以目前選取範圍取代原文已變更，請核對摘錄。已確認保留舊版未儲存的原稿已關閉。關閉前要儲存摘錄嗎？檢視摘錄摘錄只保存在目前的視窗，關閉後會清空。摘錄.md摘錄已儲存傳送前請檢查連結和圖片是否可用。從剪貼簿開啟返回上一個位置已載入磁碟新版本檔案已在外部修改比對磁碟版本目前草稿載入磁碟版本關閉來源再次變更，請重新核對。寫作手記先記下想法，再慢慢整理。選取一段文字，試試 **粗體**、*斜體* 或 `行內程式碼`。從一行開始在行首輸入 `#` 和空格建立標題。點選左側大綱即可跳轉。點選下方表格中的一列，按 ⌘⇧E 連同表頭一起摘錄。今天的清單通讀一次草稿摘錄一段有用的內容預覽 PDF常用操作操作即墨 Jimo · Markdown 編輯器不帶參數即可開啟編輯器。open、export、outline 和 stats 可用 - 表示標準輸入。預設沿用目前視窗。--source 原始碼、--focus 專注、--line 行號（從 1 開始）、--wait 或管道輸入會另開視窗，等待關閉。new 開啟空白文件，指定路徑時只建立檔案。--stdin 從標準輸入讀取內容。append 附加標準輸入，不另加換行。export 預設寫入標準輸出。--force 允許覆寫輸出。副檔名 .pdf 或 --pdf 會使用本機 Chrome 或 Chromium 匯出 PDF。若檔名和指令相同或以連字號開頭，請使用 jimo open -- FILE。請執行 jimo --help請指定檔案路徑請指定輸出路徑行號必須大於 0僅可覆寫一般檔案無法覆寫輸入檔案符合寬度整頁預覽更新前摘錄目前列",
 	[]uint16{
-		6,
+		6, 12, 12, 12, 9, 15, 9, 15, 55, 33, 6, 9, 6, 9, 42, 27,
+		14, 12, 6, 15, 6, 6, 6, 24, 15, 15, 15, 15, 33, 9, 15, 12,
+		13, 14, 15, 18, 12, 6, 9, 6, 12, 12, 6, 6, 9, 15, 12, 18,
+		12, 12, 6, 15, 12, 15, 12, 18, 18, 18, 18, 12, 12, 12, 6, 6,
+		12, 18, 6, 15, 9, 9, 9, 18, 12, 12, 18, 12, 9, 33, 51, 20,
+		13, 10, 10, 9, 9, 13, 15, 60, 33, 42, 55, 18, 18, 30, 29, 83,
+		19, 63, 34, 69, 16, 16, 54, 9, 6, 6, 12, 12, 12, 15, 75, 48,
+		9, 21, 12, 12, 6, 6, 6, 6, 12, 15, 18, 27, 36, 21, 30, 30,
+		12, 57, 9, 15, 48, 18, 21, 24, 24, 6, 12, 12, 18, 6, 39, 12,
+		110, 15, 77, 72, 15, 18, 27, 10, 12, 6, 33, 100, 154, 142, 137, 78,
+		21, 21, 21, 20, 24, 24, 12, 12, 9, 15,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -92,6 +13365,100 @@ func texts(lang string) *i18n.Texts {
 	switch lang {
 	case "en":
 		return textsEn
+	case "ar":
+		return textsAr
+	case "bg":
+		return textsBg
+	case "bn":
+		return textsBn
+	case "ca":
+		return textsCa
+	case "cs":
+		return textsCs
+	case "da":
+		return textsDa
+	case "de":
+		return textsDe
+	case "el":
+		return textsEl
+	case "es":
+		return textsEs
+	case "et":
+		return textsEt
+	case "fa":
+		return textsFa
+	case "fi":
+		return textsFi
+	case "fil":
+		return textsFil
+	case "fr":
+		return textsFr
+	case "gu":
+		return textsGu
+	case "he":
+		return textsHe
+	case "hi":
+		return textsHi
+	case "hr":
+		return textsHr
+	case "hu":
+		return textsHu
+	case "id":
+		return textsId
+	case "it":
+		return textsIt
+	case "ja":
+		return textsJa
+	case "ko":
+		return textsKo
+	case "lt":
+		return textsLt
+	case "lv":
+		return textsLv
+	case "ml":
+		return textsMl
+	case "mr":
+		return textsMr
+	case "ms":
+		return textsMs
+	case "nb":
+		return textsNb
+	case "ne":
+		return textsNe
+	case "nl":
+		return textsNl
+	case "pl":
+		return textsPl
+	case "pt-BR":
+		return textsPtBR
+	case "ro":
+		return textsRo
+	case "ru":
+		return textsRu
+	case "sk":
+		return textsSk
+	case "sl":
+		return textsSl
+	case "sr":
+		return textsSr
+	case "sv":
+		return textsSv
+	case "sw":
+		return textsSw
+	case "ta":
+		return textsTa
+	case "te":
+		return textsTe
+	case "th":
+		return textsTh
+	case "tr":
+		return textsTr
+	case "uk":
+		return textsUk
+	case "ur":
+		return textsUr
+	case "vi":
+		return textsVi
 	case "zh-Hans":
 		return textsZhHans
 	case "zh-Hant":
@@ -102,7 +13469,7 @@ func texts(lang string) *i18n.Texts {
 
 // suppliedTexts are the messages without arguments other packages
 // supply, by language and index.
-var suppliedTexts = map[string]*[numTexts]string{}
+var suppliedTexts atomic.Pointer[map[string]*[numTexts]string]
 
 // text says the message without arguments at i in the language of msgs,
 // else of the languages it falls back to, else of the source.
@@ -112,9 +13479,12 @@ func (msgs Messages) text(i int) string {
 	if i18n.IsPseudo(msgs.lang) {
 		return i18n.Pseudo(msgs.lang, textsEn.At(i))
 	}
+	st := suppliedTexts.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if t := suppliedTexts[lang]; t != nil && t[i] != "" {
-			return t[i]
+		if st != nil {
+			if t := (*st)[lang]; t != nil && t[i] != "" {
+				return t[i]
+			}
 		}
 		if lang == "" {
 			return textsEn.At(i)
@@ -139,19 +13509,56 @@ func textFor(cx *core.Scope, i int) string {
 // nsgo writes the calls, in the package that supplies them, which runs
 // them as it initializes.
 func Supply(lang string, t Translation) {
+	supplyMu.Lock()
+	defer supplyMu.Unlock()
 	if len(t.Texts) > 0 {
-		st := suppliedTexts[lang]
-		if st == nil {
-			st = new([numTexts]string)
-			suppliedTexts[lang] = st
+		next := map[string]*[numTexts]string{}
+		if old := suppliedTexts.Load(); old != nil {
+			next = make(map[string]*[numTexts]string, len(*old)+1)
+			maps.Copy(next, *old)
+		}
+		var st [numTexts]string
+		if prev := next[lang]; prev != nil {
+			st = *prev
 		}
 		for i, key := range keyOfText {
 			if s, ok := t.Texts[key]; ok {
 				st[i] = s
 			}
 		}
+		next[lang] = &st
+		suppliedTexts.Store(&next)
 	}
+	next := map[string]Translation{}
+	if old := supplied.Load(); old != nil {
+		next = make(map[string]Translation, len(*old)+1)
+		maps.Copy(next, *old)
+	}
+	s := next[lang]
+	if t.SaveChanges != nil {
+		s.SaveChanges = t.SaveChanges
+	}
+	if t.Hits != nil {
+		s.Hits = t.Hits
+	}
+	if t.Characters != nil {
+		s.Characters = t.Characters
+	}
+	if t.CliStats != nil {
+		s.CliStats = t.CliStats
+	}
+	next[lang] = s
+	supplied.Store(&next)
 	Catalog.Add(lang)
+}
+
+// arg is what an argument wrote, marked in the source's message for a
+// pseudo locale.
+func (msgs Messages) arg(s string) string {
+	if msgs.mark {
+		return i18n.Arg(s)
+	}
+	return s
 }
 
 // AppName says "Jimo"
@@ -160,3 +13567,1680 @@ func AppName(cx *core.Scope) string { return textFor(cx, textAppName) }
 
 // AppName is the package's AppName in the language of msgs.
 func (msgs Messages) AppName() string { return msgs.text(textAppName) }
+
+// Language says "Language"
+// in the language the app shows under cx.
+func Language(cx *core.Scope) string { return textFor(cx, textLanguage) }
+
+// Language is the package's Language in the language of msgs.
+func (msgs Messages) Language() string { return msgs.text(textLanguage) }
+
+// LanguageSystem says "System default"
+// in the language the app shows under cx.
+func LanguageSystem(cx *core.Scope) string { return textFor(cx, textLanguageSystem) }
+
+// LanguageSystem is the package's LanguageSystem in the language of msgs.
+func (msgs Messages) LanguageSystem() string { return msgs.text(textLanguageSystem) }
+
+// LanguageName says "English"
+// in the language the app shows under cx.
+func LanguageName(cx *core.Scope) string { return textFor(cx, textLanguageName) }
+
+// LanguageName is the package's LanguageName in the language of msgs.
+func (msgs Messages) LanguageName() string { return msgs.text(textLanguageName) }
+
+// Unsaved says "Unsaved"
+// in the language the app shows under cx.
+func Unsaved(cx *core.Scope) string { return textFor(cx, textUnsaved) }
+
+// Unsaved is the package's Unsaved in the language of msgs.
+func (msgs Messages) Unsaved() string { return msgs.text(textUnsaved) }
+
+// WelcomeFile says "Writing notes.md"
+// in the language the app shows under cx.
+func WelcomeFile(cx *core.Scope) string { return textFor(cx, textWelcomeFile) }
+
+// WelcomeFile is the package's WelcomeFile in the language of msgs.
+func (msgs Messages) WelcomeFile() string { return msgs.text(textWelcomeFile) }
+
+// Untitled says "Untitled"
+// in the language the app shows under cx.
+func Untitled(cx *core.Scope) string { return textFor(cx, textUntitled) }
+
+// Untitled is the package's Untitled in the language of msgs.
+func (msgs Messages) Untitled() string { return msgs.text(textUntitled) }
+
+// Failed says "Could not complete action"
+// in the language the app shows under cx.
+func Failed(cx *core.Scope) string { return textFor(cx, textFailed) }
+
+// Failed is the package's Failed in the language of msgs.
+func (msgs Messages) Failed() string { return msgs.text(textFailed) }
+
+// InvalidLink says "Enter a web address, a heading link or a relative Markdown path."
+// in the language the app shows under cx.
+func InvalidLink(cx *core.Scope) string { return textFor(cx, textInvalidLink) }
+
+// InvalidLink is the package's InvalidLink in the language of msgs.
+func (msgs Messages) InvalidLink() string { return msgs.text(textInvalidLink) }
+
+// SaveChanges says "Save changes to “{name}”?"
+// in the language the app shows under cx.
+func SaveChanges(cx *core.Scope, name string) string { return For(cx).SaveChanges(name) }
+
+// SaveChanges is the package's SaveChanges in the language of msgs.
+func (msgs Messages) SaveChanges(name string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SaveChanges(name))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].SaveChanges; f != nil {
+				return f(name)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return "Save changes to “" + msgs.arg(name) + "”?"
+		case "ar":
+			return "هل تريد حفظ التغييرات في «" + name + "»؟"
+		case "bg":
+			return "Да се запазят ли промените в „" + name + "“?"
+		case "bn":
+			return "“" + name + "”-এর পরিবর্তনগুলি সংরক্ষণ করবেন?"
+		case "ca":
+			return "Voleu desar els canvis a «" + name + "»?"
+		case "cs":
+			return "Uložit změny v souboru „" + name + "“?"
+		case "da":
+			return "Gem ændringer i “" + name + "”?"
+		case "de":
+			return "Änderungen an „" + name + "“ sichern?"
+		case "el":
+			return "Να αποθηκευτούν οι αλλαγές στο «" + name + "»;"
+		case "es":
+			return "¿Guardar los cambios en «" + name + "»?"
+		case "et":
+			return "Kas salvestada faili „" + name + "“ muudatused?"
+		case "fa":
+			return "تغییرات در «" + name + "» ذخیره شود؟"
+		case "fi":
+			return "Tallennetaanko tiedoston ”" + name + "” muutokset?"
+		case "fil":
+			return "I-save ang mga pagbabago sa “" + name + "”?"
+		case "fr":
+			return "Enregistrer les modifications de «\u00a0" + name + "\u00a0»\u00a0?"
+		case "gu":
+			return "શું તમે “" + name + "”માં કરેલા ફેરફારો સેવ કરવા માંગો છો?"
+		case "he":
+			return "שמור שינויים ל-\"" + name + "\"?"
+		case "hi":
+			return "क्या “" + name + "” में किए गए बदलाव सहेजें?"
+		case "hr":
+			return "Spremiti promjene u datoteci „" + name + "”?"
+		case "hu":
+			return "Menti a(z) „" + name + "” fájl módosításait?"
+		case "id":
+			return "Simpan perubahan pada \"" + name + "\"?"
+		case "it":
+			return "Salvare le modifiche a \"" + name + "\"?"
+		case "ja":
+			return "「" + name + "」の変更を保存しますか？"
+		case "ko":
+			return "‘" + name + "’의 변경 사항을 저장할까요?"
+		case "lt":
+			return "Išsaugoti failo „" + name + "“ pakeitimus?"
+		case "lv":
+			return "Vai saglabāt izmaiņas failā “" + name + "”?"
+		case "ml":
+			return "“" + name + "” എന്നതിലെ മാറ്റങ്ങൾ സംരക്ഷിക്കണോ?"
+		case "mr":
+			return "“" + name + "” मधील बदल जतन करायचे का?"
+		case "ms":
+			return "Simpan perubahan ke \"" + name + "\"?"
+		case "nb":
+			return "Vil du lagre endringene i «" + name + "»?"
+		case "ne":
+			return "“" + name + "” मा गरिएका परिवर्तनहरू सुरक्षित गर्ने?"
+		case "nl":
+			return "Wijzigingen in ‘" + name + "’ opslaan?"
+		case "pl":
+			return "Zapisać zmiany w pliku „" + name + "”?"
+		case "pt-BR":
+			return "Salvar alterações em “" + name + "”?"
+		case "ro":
+			return "Salvați modificările din „" + name + "”?"
+		case "ru":
+			return "Сохранить изменения в «" + name + "»?"
+		case "sk":
+			return "Uložiť zmeny v súbore „" + name + "“?"
+		case "sl":
+			return "Želite shraniti spremembe v datoteki »" + name + "«?"
+		case "sr":
+			return "Сачувати промене у датотеци „" + name + "“?"
+		case "sv":
+			return "Vill du spara ändringarna i ”" + name + "”?"
+		case "sw":
+			return "Ungependa kuhifadhi mabadiliko katika “" + name + "”?"
+		case "ta":
+			return "“" + name + "” கோப்பில் செய்த மாற்றங்களைச் சேமிக்கவா?"
+		case "te":
+			return "\"" + name + "\"లో మార్పులు సేవ్ చేయాలా?"
+		case "th":
+			return "บันทึกการแก้ไขใน \"" + name + "\"?"
+		case "tr":
+			return "\"" + name + "\" dosyasını kaydetmek istiyor musunuz?"
+		case "uk":
+			return "Зберегти зміни до «" + name + "»?"
+		case "ur":
+			return "کیا آپ “" + name + "” میں تبدیلیاں محفوظ کرنا چاہتے ہیں؟"
+		case "vi":
+			return "Lưu thay đổi vào “" + name + "”?"
+		case "zh-Hans":
+			return "保存对“" + name + "”的修改？"
+		case "zh-Hant":
+			return "儲存對「" + name + "」的修改？"
+		}
+	}
+}
+
+// LostChanges says "Unsaved changes will be lost."
+// in the language the app shows under cx.
+func LostChanges(cx *core.Scope) string { return textFor(cx, textLostChanges) }
+
+// LostChanges is the package's LostChanges in the language of msgs.
+func (msgs Messages) LostChanges() string { return msgs.text(textLostChanges) }
+
+// Save says "Save"
+// in the language the app shows under cx.
+func Save(cx *core.Scope) string { return textFor(cx, textSave) }
+
+// Save is the package's Save in the language of msgs.
+func (msgs Messages) Save() string { return msgs.text(textSave) }
+
+// Discard says "Discard"
+// in the language the app shows under cx.
+func Discard(cx *core.Scope) string { return textFor(cx, textDiscard) }
+
+// Discard is the package's Discard in the language of msgs.
+func (msgs Messages) Discard() string { return msgs.text(textDiscard) }
+
+// Cancel says "Cancel"
+// in the language the app shows under cx.
+func Cancel(cx *core.Scope) string { return textFor(cx, textCancel) }
+
+// Cancel is the package's Cancel in the language of msgs.
+func (msgs Messages) Cancel() string { return msgs.text(textCancel) }
+
+// Saved says "Saved"
+// in the language the app shows under cx.
+func Saved(cx *core.Scope) string { return textFor(cx, textSaved) }
+
+// Saved is the package's Saved in the language of msgs.
+func (msgs Messages) Saved() string { return msgs.text(textSaved) }
+
+// ChooseName says "Choose another name or use Save."
+// in the language the app shows under cx.
+func ChooseName(cx *core.Scope) string { return textFor(cx, textChooseName) }
+
+// ChooseName is the package's ChooseName in the language of msgs.
+func (msgs Messages) ChooseName() string { return msgs.text(textChooseName) }
+
+// NoOverwrite says "Cannot overwrite the current document"
+// in the language the app shows under cx.
+func NoOverwrite(cx *core.Scope) string { return textFor(cx, textNoOverwrite) }
+
+// NoOverwrite is the package's NoOverwrite in the language of msgs.
+func (msgs Messages) NoOverwrite() string { return msgs.text(textNoOverwrite) }
+
+// HtmlDone says "HTML exported"
+// in the language the app shows under cx.
+func HtmlDone(cx *core.Scope) string { return textFor(cx, textHtmlDone) }
+
+// HtmlDone is the package's HtmlDone in the language of msgs.
+func (msgs Messages) HtmlDone() string { return msgs.text(textHtmlDone) }
+
+// Hits says "{n, number} found"
+// in the language the app shows under cx.
+func Hits(cx *core.Scope, n int) string { return For(cx).Hits(n) }
+
+// Hits is the package's Hits in the language of msgs.
+func (msgs Messages) Hits(n int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.Hits(n))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].Hits; f != nil {
+				return f(n)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return msgs.arg(i18n.FormatNumber("en", float64(n))) + " found"
+		case "ar":
+			return "التطابقات: " + i18n.FormatNumber("ar", float64(n))
+		case "bg":
+			return "Съвпадения: " + i18n.FormatNumber("bg", float64(n))
+		case "bn":
+			return "ম্যাচ: " + i18n.FormatNumber("bn", float64(n))
+		case "ca":
+			return "Coincidències: " + i18n.FormatNumber("ca", float64(n))
+		case "cs":
+			return "Shody: " + i18n.FormatNumber("cs", float64(n))
+		case "da":
+			return "Matche: " + i18n.FormatNumber("da", float64(n))
+		case "de":
+			return i18n.FormatNumber("de", float64(n)) + " Treffer"
+		case "el":
+			return "Συμπεράσματα: " + i18n.FormatNumber("el", float64(n))
+		case "es":
+			return "Resultados: " + i18n.FormatNumber("es", float64(n))
+		case "et":
+			return "Kokkuvõte: " + i18n.FormatNumber("et", float64(n))
+		case "fa":
+			return "مطابقات: " + i18n.FormatNumber("fa", float64(n))
+		case "fi":
+			return "Yhdistelmät: " + i18n.FormatNumber("fi", float64(n))
+		case "fil":
+			return "Mga nahanap: " + i18n.FormatNumber("fil", float64(n))
+		case "fr":
+			return "Résultats\u00a0: " + i18n.FormatNumber("fr", float64(n))
+		case "gu":
+			return "મિલે: " + i18n.FormatNumber("gu", float64(n))
+		case "he":
+			return "התאמות: " + i18n.FormatNumber("he", float64(n))
+		case "hi":
+			return "सहानुभूति: " + i18n.FormatNumber("hi", float64(n))
+		case "hr":
+			return "Uključeno: " + i18n.FormatNumber("hr", float64(n))
+		case "hu":
+			return "Egyezmények: " + i18n.FormatNumber("hu", float64(n))
+		case "id":
+			return "Korespondensi: " + i18n.FormatNumber("id", float64(n))
+		case "it":
+			return "Corrispondenze: " + i18n.FormatNumber("it", float64(n))
+		case "ja":
+			return i18n.FormatNumber("ja", float64(n)) + " 件"
+		case "ko":
+			return i18n.FormatNumber("ko", float64(n)) + "개 일치"
+		case "lt":
+			return "Atitikmenys: " + i18n.FormatNumber("lt", float64(n))
+		case "lv":
+			return "Atbilstības: " + i18n.FormatNumber("lv", float64(n))
+		case "ml":
+			return "സുസംഗതങ്ങൾ: " + i18n.FormatNumber("ml", float64(n))
+		case "mr":
+			return "सह: " + i18n.FormatNumber("mr", float64(n))
+		case "ms":
+			return "Padanan: " + i18n.FormatNumber("ms", float64(n))
+		case "nb":
+			return "Tilfeller: " + i18n.FormatNumber("nb", float64(n))
+		case "ne":
+			return "सुसंगतहरू: " + i18n.FormatNumber("ne", float64(n))
+		case "nl":
+			return "Koppelingen: " + i18n.FormatNumber("nl", float64(n))
+		case "pl":
+			return "Zgodne: " + i18n.FormatNumber("pl", float64(n))
+		case "pt-BR":
+			return "Resultados: " + i18n.FormatNumber("pt-BR", float64(n))
+		case "ro":
+			return "Corespondențe: " + i18n.FormatNumber("ro", float64(n))
+		case "ru":
+			return "Совпадения: " + i18n.FormatNumber("ru", float64(n))
+		case "sk":
+			return "Zodpovedajúce: " + i18n.FormatNumber("sk", float64(n))
+		case "sl":
+			return "Ustreza: " + i18n.FormatNumber("sl", float64(n))
+		case "sr":
+			return "Уклопци: " + i18n.FormatNumber("sr", float64(n))
+		case "sv":
+			return "Matchar: " + i18n.FormatNumber("sv", float64(n))
+		case "sw":
+			return "Matokeo: " + i18n.FormatNumber("sw", float64(n))
+		case "ta":
+			return "சுருக்கங்கள்: " + i18n.FormatNumber("ta", float64(n))
+		case "te":
+			return "సమానాలు: " + i18n.FormatNumber("te", float64(n))
+		case "th":
+			return "พบ: " + i18n.FormatNumber("th", float64(n))
+		case "tr":
+			return "Eşleşmeler: " + i18n.FormatNumber("tr", float64(n))
+		case "uk":
+			return "Відповідність: " + i18n.FormatNumber("uk", float64(n))
+		case "ur":
+			return "مطابقتیں: " + i18n.FormatNumber("ur", float64(n))
+		case "vi":
+			return i18n.FormatNumber("vi", float64(n)) + " kết quả"
+		case "zh-Hans":
+			return i18n.FormatNumber("zh-Hans", float64(n)) + " 处"
+		case "zh-Hant":
+			return i18n.FormatNumber("zh-Hant", float64(n)) + " 處"
+		}
+	}
+}
+
+// DocumentOutline says "Document outline"
+// in the language the app shows under cx.
+func DocumentOutline(cx *core.Scope) string { return textFor(cx, textDocumentOutline) }
+
+// DocumentOutline is the package's DocumentOutline in the language of msgs.
+func (msgs Messages) DocumentOutline() string { return msgs.text(textDocumentOutline) }
+
+// File says "File"
+// in the language the app shows under cx.
+func File(cx *core.Scope) string { return textFor(cx, textFile) }
+
+// File is the package's File in the language of msgs.
+func (msgs Messages) File() string { return msgs.text(textFile) }
+
+// SaveAs says "Save As…"
+// in the language the app shows under cx.
+func SaveAs(cx *core.Scope) string { return textFor(cx, textSaveAs) }
+
+// SaveAs is the package's SaveAs in the language of msgs.
+func (msgs Messages) SaveAs() string { return msgs.text(textSaveAs) }
+
+// PaperSize says "Paper"
+// in the language the app shows under cx.
+func PaperSize(cx *core.Scope) string { return textFor(cx, textPaperSize) }
+
+// PaperSize is the package's PaperSize in the language of msgs.
+func (msgs Messages) PaperSize() string { return msgs.text(textPaperSize) }
+
+// Margins says "Margins"
+// in the language the app shows under cx.
+func Margins(cx *core.Scope) string { return textFor(cx, textMargins) }
+
+// Margins is the package's Margins in the language of msgs.
+func (msgs Messages) Margins() string { return msgs.text(textMargins) }
+
+// PageNumbers says "Page numbers"
+// in the language the app shows under cx.
+func PageNumbers(cx *core.Scope) string { return textFor(cx, textPageNumbers) }
+
+// PageNumbers is the package's PageNumbers in the language of msgs.
+func (msgs Messages) PageNumbers() string { return msgs.text(textPageNumbers) }
+
+// CompareFile says "Compare with file…"
+// in the language the app shows under cx.
+func CompareFile(cx *core.Scope) string { return textFor(cx, textCompareFile) }
+
+// CompareFile is the package's CompareFile in the language of msgs.
+func (msgs Messages) CompareFile() string { return msgs.text(textCompareFile) }
+
+// CompareClipboard says "Compare with Clipboard"
+// in the language the app shows under cx.
+func CompareClipboard(cx *core.Scope) string { return textFor(cx, textCompareClipboard) }
+
+// CompareClipboard is the package's CompareClipboard in the language of msgs.
+func (msgs Messages) CompareClipboard() string { return msgs.text(textCompareClipboard) }
+
+// UseChange says "Use change"
+// in the language the app shows under cx.
+func UseChange(cx *core.Scope) string { return textFor(cx, textUseChange) }
+
+// UseChange is the package's UseChange in the language of msgs.
+func (msgs Messages) UseChange() string { return msgs.text(textUseChange) }
+
+// RecentFiles says "Recent files"
+// in the language the app shows under cx.
+func RecentFiles(cx *core.Scope) string { return textFor(cx, textRecentFiles) }
+
+// RecentFiles is the package's RecentFiles in the language of msgs.
+func (msgs Messages) RecentFiles() string { return msgs.text(textRecentFiles) }
+
+// RecoverDraft says "Recover a copy"
+// in the language the app shows under cx.
+func RecoverDraft(cx *core.Scope) string { return textFor(cx, textRecoverDraft) }
+
+// RecoverDraft is the package's RecoverDraft in the language of msgs.
+func (msgs Messages) RecoverDraft() string { return msgs.text(textRecoverDraft) }
+
+// CopyImage says "Copy image into document folder?"
+// in the language the app shows under cx.
+func CopyImage(cx *core.Scope) string { return textFor(cx, textCopyImage) }
+
+// CopyImage is the package's CopyImage in the language of msgs.
+func (msgs Messages) CopyImage() string { return msgs.text(textCopyImage) }
+
+// Resolved says "Resolved"
+// in the language the app shows under cx.
+func Resolved(cx *core.Scope) string { return textFor(cx, textResolved) }
+
+// Resolved is the package's Resolved in the language of msgs.
+func (msgs Messages) Resolved() string { return msgs.text(textResolved) }
+
+// Typewriter says "Typewriter scrolling"
+// in the language the app shows under cx.
+func Typewriter(cx *core.Scope) string { return textFor(cx, textTypewriter) }
+
+// Typewriter is the package's Typewriter in the language of msgs.
+func (msgs Messages) Typewriter() string { return msgs.text(textTypewriter) }
+
+// ReadingView says "Reading view"
+// in the language the app shows under cx.
+func ReadingView(cx *core.Scope) string { return textFor(cx, textReadingView) }
+
+// ReadingView is the package's ReadingView in the language of msgs.
+func (msgs Messages) ReadingView() string { return msgs.text(textReadingView) }
+
+// ExportPdf says "Export PDF…"
+// in the language the app shows under cx.
+func ExportPdf(cx *core.Scope) string { return textFor(cx, textExportPdf) }
+
+// ExportPdf is the package's ExportPdf in the language of msgs.
+func (msgs Messages) ExportPdf() string { return msgs.text(textExportPdf) }
+
+// ExportHtml says "Export HTML…"
+// in the language the app shows under cx.
+func ExportHtml(cx *core.Scope) string { return textFor(cx, textExportHtml) }
+
+// ExportHtml is the package's ExportHtml in the language of msgs.
+func (msgs Messages) ExportHtml() string { return msgs.text(textExportHtml) }
+
+// CopyMarkdown says "Copy as Markdown"
+// in the language the app shows under cx.
+func CopyMarkdown(cx *core.Scope) string { return textFor(cx, textCopyMarkdown) }
+
+// CopyMarkdown is the package's CopyMarkdown in the language of msgs.
+func (msgs Messages) CopyMarkdown() string { return msgs.text(textCopyMarkdown) }
+
+// MarkdownCopied says "Markdown copied"
+// in the language the app shows under cx.
+func MarkdownCopied(cx *core.Scope) string { return textFor(cx, textMarkdownCopied) }
+
+// MarkdownCopied is the package's MarkdownCopied in the language of msgs.
+func (msgs Messages) MarkdownCopied() string { return msgs.text(textMarkdownCopied) }
+
+// FocusMode says "Focus mode"
+// in the language the app shows under cx.
+func FocusMode(cx *core.Scope) string { return textFor(cx, textFocusMode) }
+
+// FocusMode is the package's FocusMode in the language of msgs.
+func (msgs Messages) FocusMode() string { return msgs.text(textFocusMode) }
+
+// NewFile says "New"
+// in the language the app shows under cx.
+func NewFile(cx *core.Scope) string { return textFor(cx, textNewFile) }
+
+// NewFile is the package's NewFile in the language of msgs.
+func (msgs Messages) NewFile() string { return msgs.text(textNewFile) }
+
+// Open says "Open…"
+// in the language the app shows under cx.
+func Open(cx *core.Scope) string { return textFor(cx, textOpen) }
+
+// Open is the package's Open in the language of msgs.
+func (msgs Messages) Open() string { return msgs.text(textOpen) }
+
+// Find says "Find"
+// in the language the app shows under cx.
+func Find(cx *core.Scope) string { return textFor(cx, textFind) }
+
+// Find is the package's Find in the language of msgs.
+func (msgs Messages) Find() string { return msgs.text(textFind) }
+
+// HeadingOne says "Heading 1"
+// in the language the app shows under cx.
+func HeadingOne(cx *core.Scope) string { return textFor(cx, textHeadingOne) }
+
+// HeadingOne is the package's HeadingOne in the language of msgs.
+func (msgs Messages) HeadingOne() string { return msgs.text(textHeadingOne) }
+
+// HeadingTwo says "Heading 2"
+// in the language the app shows under cx.
+func HeadingTwo(cx *core.Scope) string { return textFor(cx, textHeadingTwo) }
+
+// HeadingTwo is the package's HeadingTwo in the language of msgs.
+func (msgs Messages) HeadingTwo() string { return msgs.text(textHeadingTwo) }
+
+// Bold says "Bold"
+// in the language the app shows under cx.
+func Bold(cx *core.Scope) string { return textFor(cx, textBold) }
+
+// Bold is the package's Bold in the language of msgs.
+func (msgs Messages) Bold() string { return msgs.text(textBold) }
+
+// Italic says "Italic"
+// in the language the app shows under cx.
+func Italic(cx *core.Scope) string { return textFor(cx, textItalic) }
+
+// Italic is the package's Italic in the language of msgs.
+func (msgs Messages) Italic() string { return msgs.text(textItalic) }
+
+// Strike says "Strikethrough"
+// in the language the app shows under cx.
+func Strike(cx *core.Scope) string { return textFor(cx, textStrike) }
+
+// Strike is the package's Strike in the language of msgs.
+func (msgs Messages) Strike() string { return msgs.text(textStrike) }
+
+// InlineCode says "Inline code"
+// in the language the app shows under cx.
+func InlineCode(cx *core.Scope) string { return textFor(cx, textInlineCode) }
+
+// InlineCode is the package's InlineCode in the language of msgs.
+func (msgs Messages) InlineCode() string { return msgs.text(textInlineCode) }
+
+// EditLink says "Edit link"
+// in the language the app shows under cx.
+func EditLink(cx *core.Scope) string { return textFor(cx, textEditLink) }
+
+// EditLink is the package's EditLink in the language of msgs.
+func (msgs Messages) EditLink() string { return msgs.text(textEditLink) }
+
+// BulletList says "Bulleted list"
+// in the language the app shows under cx.
+func BulletList(cx *core.Scope) string { return textFor(cx, textBulletList) }
+
+// BulletList is the package's BulletList in the language of msgs.
+func (msgs Messages) BulletList() string { return msgs.text(textBulletList) }
+
+// OrderedList says "Numbered list"
+// in the language the app shows under cx.
+func OrderedList(cx *core.Scope) string { return textFor(cx, textOrderedList) }
+
+// OrderedList is the package's OrderedList in the language of msgs.
+func (msgs Messages) OrderedList() string { return msgs.text(textOrderedList) }
+
+// Tasks says "Task list"
+// in the language the app shows under cx.
+func Tasks(cx *core.Scope) string { return textFor(cx, textTasks) }
+
+// Tasks is the package's Tasks in the language of msgs.
+func (msgs Messages) Tasks() string { return msgs.text(textTasks) }
+
+// Quote says "Quote"
+// in the language the app shows under cx.
+func Quote(cx *core.Scope) string { return textFor(cx, textQuote) }
+
+// Quote is the package's Quote in the language of msgs.
+func (msgs Messages) Quote() string { return msgs.text(textQuote) }
+
+// CodeBlock says "Code block"
+// in the language the app shows under cx.
+func CodeBlock(cx *core.Scope) string { return textFor(cx, textCodeBlock) }
+
+// CodeBlock is the package's CodeBlock in the language of msgs.
+func (msgs Messages) CodeBlock() string { return msgs.text(textCodeBlock) }
+
+// InsertTable says "Insert table"
+// in the language the app shows under cx.
+func InsertTable(cx *core.Scope) string { return textFor(cx, textInsertTable) }
+
+// InsertTable is the package's InsertTable in the language of msgs.
+func (msgs Messages) InsertTable() string { return msgs.text(textInsertTable) }
+
+// InsertImage says "Insert image…"
+// in the language the app shows under cx.
+func InsertImage(cx *core.Scope) string { return textFor(cx, textInsertImage) }
+
+// InsertImage is the package's InsertImage in the language of msgs.
+func (msgs Messages) InsertImage() string { return msgs.text(textInsertImage) }
+
+// EditTable says "Edit table"
+// in the language the app shows under cx.
+func EditTable(cx *core.Scope) string { return textFor(cx, textEditTable) }
+
+// EditTable is the package's EditTable in the language of msgs.
+func (msgs Messages) EditTable() string { return msgs.text(textEditTable) }
+
+// RowAfter says "Insert row below"
+// in the language the app shows under cx.
+func RowAfter(cx *core.Scope) string { return textFor(cx, textRowAfter) }
+
+// RowAfter is the package's RowAfter in the language of msgs.
+func (msgs Messages) RowAfter() string { return msgs.text(textRowAfter) }
+
+// ColumnAfter says "Insert column to the right"
+// in the language the app shows under cx.
+func ColumnAfter(cx *core.Scope) string { return textFor(cx, textColumnAfter) }
+
+// ColumnAfter is the package's ColumnAfter in the language of msgs.
+func (msgs Messages) ColumnAfter() string { return msgs.text(textColumnAfter) }
+
+// DeleteRow says "Delete row"
+// in the language the app shows under cx.
+func DeleteRow(cx *core.Scope) string { return textFor(cx, textDeleteRow) }
+
+// DeleteRow is the package's DeleteRow in the language of msgs.
+func (msgs Messages) DeleteRow() string { return msgs.text(textDeleteRow) }
+
+// DeleteColumn says "Delete column"
+// in the language the app shows under cx.
+func DeleteColumn(cx *core.Scope) string { return textFor(cx, textDeleteColumn) }
+
+// DeleteColumn is the package's DeleteColumn in the language of msgs.
+func (msgs Messages) DeleteColumn() string { return msgs.text(textDeleteColumn) }
+
+// DeleteTable says "Delete table"
+// in the language the app shows under cx.
+func DeleteTable(cx *core.Scope) string { return textFor(cx, textDeleteTable) }
+
+// DeleteTable is the package's DeleteTable in the language of msgs.
+func (msgs Messages) DeleteTable() string { return msgs.text(textDeleteTable) }
+
+// LinkAddress says "Link address"
+// in the language the app shows under cx.
+func LinkAddress(cx *core.Scope) string { return textFor(cx, textLinkAddress) }
+
+// LinkAddress is the package's LinkAddress in the language of msgs.
+func (msgs Messages) LinkAddress() string { return msgs.text(textLinkAddress) }
+
+// RemoveLink says "Remove link"
+// in the language the app shows under cx.
+func RemoveLink(cx *core.Scope) string { return textFor(cx, textRemoveLink) }
+
+// RemoveLink is the package's RemoveLink in the language of msgs.
+func (msgs Messages) RemoveLink() string { return msgs.text(textRemoveLink) }
+
+// Apply says "Apply"
+// in the language the app shows under cx.
+func Apply(cx *core.Scope) string { return textFor(cx, textApply) }
+
+// Apply is the package's Apply in the language of msgs.
+func (msgs Messages) Apply() string { return msgs.text(textApply) }
+
+// Outline says "Outline"
+// in the language the app shows under cx.
+func Outline(cx *core.Scope) string { return textFor(cx, textOutline) }
+
+// Outline is the package's Outline in the language of msgs.
+func (msgs Messages) Outline() string { return msgs.text(textOutline) }
+
+// NoHeadings says "No headings yet"
+// in the language the app shows under cx.
+func NoHeadings(cx *core.Scope) string { return textFor(cx, textNoHeadings) }
+
+// NoHeadings is the package's NoHeadings in the language of msgs.
+func (msgs Messages) NoHeadings() string { return msgs.text(textNoHeadings) }
+
+// SourceLabel says "Markdown source"
+// in the language the app shows under cx.
+func SourceLabel(cx *core.Scope) string { return textFor(cx, textSourceLabel) }
+
+// SourceLabel is the package's SourceLabel in the language of msgs.
+func (msgs Messages) SourceLabel() string { return msgs.text(textSourceLabel) }
+
+// Body says "Body"
+// in the language the app shows under cx.
+func Body(cx *core.Scope) string { return textFor(cx, textBody) }
+
+// Body is the package's Body in the language of msgs.
+func (msgs Messages) Body() string { return msgs.text(textBody) }
+
+// Placeholder says "Start writing…"
+// in the language the app shows under cx.
+func Placeholder(cx *core.Scope) string { return textFor(cx, textPlaceholder) }
+
+// Placeholder is the package's Placeholder in the language of msgs.
+func (msgs Messages) Placeholder() string { return msgs.text(textPlaceholder) }
+
+// PrevHit says "Previous match"
+// in the language the app shows under cx.
+func PrevHit(cx *core.Scope) string { return textFor(cx, textPrevHit) }
+
+// PrevHit is the package's PrevHit in the language of msgs.
+func (msgs Messages) PrevHit() string { return msgs.text(textPrevHit) }
+
+// NextHit says "Next match"
+// in the language the app shows under cx.
+func NextHit(cx *core.Scope) string { return textFor(cx, textNextHit) }
+
+// NextHit is the package's NextHit in the language of msgs.
+func (msgs Messages) NextHit() string { return msgs.text(textNextHit) }
+
+// ReplaceWith says "Replace with"
+// in the language the app shows under cx.
+func ReplaceWith(cx *core.Scope) string { return textFor(cx, textReplaceWith) }
+
+// ReplaceWith is the package's ReplaceWith in the language of msgs.
+func (msgs Messages) ReplaceWith() string { return msgs.text(textReplaceWith) }
+
+// Replace says "Replace"
+// in the language the app shows under cx.
+func Replace(cx *core.Scope) string { return textFor(cx, textReplace) }
+
+// Replace is the package's Replace in the language of msgs.
+func (msgs Messages) Replace() string { return msgs.text(textReplace) }
+
+// ReplaceAll says "Replace all"
+// in the language the app shows under cx.
+func ReplaceAll(cx *core.Scope) string { return textFor(cx, textReplaceAll) }
+
+// ReplaceAll is the package's ReplaceAll in the language of msgs.
+func (msgs Messages) ReplaceAll() string { return msgs.text(textReplaceAll) }
+
+// CloseFind says "Close search"
+// in the language the app shows under cx.
+func CloseFind(cx *core.Scope) string { return textFor(cx, textCloseFind) }
+
+// CloseFind is the package's CloseFind in the language of msgs.
+func (msgs Messages) CloseFind() string { return msgs.text(textCloseFind) }
+
+// ExitFocus says "Exit focus mode"
+// in the language the app shows under cx.
+func ExitFocus(cx *core.Scope) string { return textFor(cx, textExitFocus) }
+
+// ExitFocus is the package's ExitFocus in the language of msgs.
+func (msgs Messages) ExitFocus() string { return msgs.text(textExitFocus) }
+
+// Characters says "{n, number} chars"
+// in the language the app shows under cx.
+func Characters(cx *core.Scope, n int) string { return For(cx).Characters(n) }
+
+// Characters is the package's Characters in the language of msgs.
+func (msgs Messages) Characters(n int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.Characters(n))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].Characters; f != nil {
+				return f(n)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return msgs.arg(i18n.FormatNumber("en", float64(n))) + " chars"
+		case "ar":
+			return "الحروف: " + i18n.FormatNumber("ar", float64(n))
+		case "bg":
+			return "Символи: " + i18n.FormatNumber("bg", float64(n))
+		case "bn":
+			return "অক্ষর: " + i18n.FormatNumber("bn", float64(n))
+		case "ca":
+			return "Caràcters: " + i18n.FormatNumber("ca", float64(n))
+		case "cs":
+			return "Písmena: " + i18n.FormatNumber("cs", float64(n))
+		case "da":
+			return "Tegn: " + i18n.FormatNumber("da", float64(n))
+		case "de":
+			return i18n.FormatNumber("de", float64(n)) + " Zeichen"
+		case "el":
+			return "Χαρακτήρες: " + i18n.FormatNumber("el", float64(n))
+		case "es":
+			return i18n.FormatNumber("es", float64(n)) + " car."
+		case "et":
+			return "Sõna: " + i18n.FormatNumber("et", float64(n))
+		case "fa":
+			return "کاراکترها: " + i18n.FormatNumber("fa", float64(n))
+		case "fi":
+			return "Merkit: " + i18n.FormatNumber("fi", float64(n))
+		case "fil":
+			return "Mga karakter: " + i18n.FormatNumber("fil", float64(n))
+		case "fr":
+			return i18n.FormatNumber("fr", float64(n)) + " car."
+		case "gu":
+			return "અક્ષરો: " + i18n.FormatNumber("gu", float64(n))
+		case "he":
+			return "תוויות: " + i18n.FormatNumber("he", float64(n))
+		case "hi":
+			return "अक्षर: " + i18n.FormatNumber("hi", float64(n))
+		case "hr":
+			return "Karakteri: " + i18n.FormatNumber("hr", float64(n))
+		case "hu":
+			return "Jelkarakterek: " + i18n.FormatNumber("hu", float64(n))
+		case "id":
+			return "Karakter: " + i18n.FormatNumber("id", float64(n))
+		case "it":
+			return "Caratteri: " + i18n.FormatNumber("it", float64(n))
+		case "ja":
+			return i18n.FormatNumber("ja", float64(n)) + " 文字"
+		case "ko":
+			return i18n.FormatNumber("ko", float64(n)) + "자"
+		case "lt":
+			return "Būduose: " + i18n.FormatNumber("lt", float64(n))
+		case "lv":
+			return "Burti: " + i18n.FormatNumber("lv", float64(n))
+		case "ml":
+			return "അക്ഷരങ്ങൾ: " + i18n.FormatNumber("ml", float64(n))
+		case "mr":
+			return "अक्षर: " + i18n.FormatNumber("mr", float64(n))
+		case "ms":
+			return "Karakter: " + i18n.FormatNumber("ms", float64(n))
+		case "nb":
+			return "Teikn: " + i18n.FormatNumber("nb", float64(n))
+		case "ne":
+			return "अक्षरहरू: " + i18n.FormatNumber("ne", float64(n))
+		case "nl":
+			return "Karakters: " + i18n.FormatNumber("nl", float64(n))
+		case "pl":
+			return "Liter: " + i18n.FormatNumber("pl", float64(n))
+		case "pt-BR":
+			return i18n.FormatNumber("pt-BR", float64(n)) + " car."
+		case "ro":
+			return "Caractere: " + i18n.FormatNumber("ro", float64(n))
+		case "ru":
+			return "Символа: " + i18n.FormatNumber("ru", float64(n))
+		case "sk":
+			return "Značky: " + i18n.FormatNumber("sk", float64(n))
+		case "sl":
+			return "Znakov: " + i18n.FormatNumber("sl", float64(n))
+		case "sr":
+			return "Карактери: " + i18n.FormatNumber("sr", float64(n))
+		case "sv":
+			return "Tecken: " + i18n.FormatNumber("sv", float64(n))
+		case "sw":
+			return "Herufi: " + i18n.FormatNumber("sw", float64(n))
+		case "ta":
+			return "அக்கிரா: " + i18n.FormatNumber("ta", float64(n))
+		case "te":
+			return "అక్షరాలు: " + i18n.FormatNumber("te", float64(n))
+		case "th":
+			return "ตัวอักษร: " + i18n.FormatNumber("th", float64(n))
+		case "tr":
+			return "Karakterler: " + i18n.FormatNumber("tr", float64(n))
+		case "uk":
+			return "Символи: " + i18n.FormatNumber("uk", float64(n))
+		case "ur":
+			return "حروف: " + i18n.FormatNumber("ur", float64(n))
+		case "vi":
+			return i18n.FormatNumber("vi", float64(n)) + " ký tự"
+		case "zh-Hans":
+			return i18n.FormatNumber("zh-Hans", float64(n)) + " 字"
+		case "zh-Hant":
+			return i18n.FormatNumber("zh-Hant", float64(n)) + " 字"
+		}
+	}
+}
+
+// BackToEditor says "Editor"
+// in the language the app shows under cx.
+func BackToEditor(cx *core.Scope) string { return textFor(cx, textBackToEditor) }
+
+// BackToEditor is the package's BackToEditor in the language of msgs.
+func (msgs Messages) BackToEditor() string { return msgs.text(textBackToEditor) }
+
+// SourceMode says "Source"
+// in the language the app shows under cx.
+func SourceMode(cx *core.Scope) string { return textFor(cx, textSourceMode) }
+
+// SourceMode is the package's SourceMode in the language of msgs.
+func (msgs Messages) SourceMode() string { return msgs.text(textSourceMode) }
+
+// PreviewAgain says "Content changed. Preview again."
+// in the language the app shows under cx.
+func PreviewAgain(cx *core.Scope) string { return textFor(cx, textPreviewAgain) }
+
+// PreviewAgain is the package's PreviewAgain in the language of msgs.
+func (msgs Messages) PreviewAgain() string { return msgs.text(textPreviewAgain) }
+
+// ProofOutdated says "Text or images changed. Preview again before exporting."
+// in the language the app shows under cx.
+func ProofOutdated(cx *core.Scope) string { return textFor(cx, textProofOutdated) }
+
+// ProofOutdated is the package's ProofOutdated in the language of msgs.
+func (msgs Messages) ProofOutdated() string { return msgs.text(textProofOutdated) }
+
+// PdfName says "Choose a different .pdf file"
+// in the language the app shows under cx.
+func PdfName(cx *core.Scope) string { return textFor(cx, textPdfName) }
+
+// PdfName is the package's PdfName in the language of msgs.
+func (msgs Messages) PdfName() string { return msgs.text(textPdfName) }
+
+// PdfDone says "PDF exported"
+// in the language the app shows under cx.
+func PdfDone(cx *core.Scope) string { return textFor(cx, textPdfDone) }
+
+// PdfDone is the package's PdfDone in the language of msgs.
+func (msgs Messages) PdfDone() string { return msgs.text(textPdfDone) }
+
+// PdfTitle says "Export PDF"
+// in the language the app shows under cx.
+func PdfTitle(cx *core.Scope) string { return textFor(cx, textPdfTitle) }
+
+// PdfTitle is the package's PdfTitle in the language of msgs.
+func (msgs Messages) PdfTitle() string { return msgs.text(textPdfTitle) }
+
+// PdfPage says "PDF page"
+// in the language the app shows under cx.
+func PdfPage(cx *core.Scope) string { return textFor(cx, textPdfPage) }
+
+// PdfPage is the package's PdfPage in the language of msgs.
+func (msgs Messages) PdfPage() string { return msgs.text(textPdfPage) }
+
+// PreviousPage says "Previous page"
+// in the language the app shows under cx.
+func PreviousPage(cx *core.Scope) string { return textFor(cx, textPreviousPage) }
+
+// PreviousPage is the package's PreviousPage in the language of msgs.
+func (msgs Messages) PreviousPage() string { return msgs.text(textPreviousPage) }
+
+// NextPage says "Next page"
+// in the language the app shows under cx.
+func NextPage(cx *core.Scope) string { return textFor(cx, textNextPage) }
+
+// NextPage is the package's NextPage in the language of msgs.
+func (msgs Messages) NextPage() string { return msgs.text(textNextPage) }
+
+// SavePdf says "Save PDF…"
+// in the language the app shows under cx.
+func SavePdf(cx *core.Scope) string { return textFor(cx, textSavePdf) }
+
+// SavePdf is the package's SavePdf in the language of msgs.
+func (msgs Messages) SavePdf() string { return msgs.text(textSavePdf) }
+
+// Printing says "Preparing PDF…"
+// in the language the app shows under cx.
+func Printing(cx *core.Scope) string { return textFor(cx, textPrinting) }
+
+// Printing is the package's Printing in the language of msgs.
+func (msgs Messages) Printing() string { return msgs.text(textPrinting) }
+
+// LocalImage says "PDF supports PNG, JPEG and GIF files inside the document folder."
+// in the language the app shows under cx.
+func LocalImage(cx *core.Scope) string { return textFor(cx, textLocalImage) }
+
+// LocalImage is the package's LocalImage in the language of msgs.
+func (msgs Messages) LocalImage() string { return msgs.text(textLocalImage) }
+
+// ImageSize says "Unreadable image or larger than 16 MB"
+// in the language the app shows under cx.
+func ImageSize(cx *core.Scope) string { return textFor(cx, textImageSize) }
+
+// ImageSize is the package's ImageSize in the language of msgs.
+func (msgs Messages) ImageSize() string { return msgs.text(textImageSize) }
+
+// ImageFormat says "Invalid image or more than 40 megapixels"
+// in the language the app shows under cx.
+func ImageFormat(cx *core.Scope) string { return textFor(cx, textImageFormat) }
+
+// ImageFormat is the package's ImageFormat in the language of msgs.
+func (msgs Messages) ImageFormat() string { return msgs.text(textImageFormat) }
+
+// RawHtml says "Replace raw HTML with Markdown before printing."
+// in the language the app shows under cx.
+func RawHtml(cx *core.Scope) string { return textFor(cx, textRawHtml) }
+
+// RawHtml is the package's RawHtml in the language of msgs.
+func (msgs Messages) RawHtml() string { return msgs.text(textRawHtml) }
+
+// ImageFailed says "Could not embed image"
+// in the language the app shows under cx.
+func ImageFailed(cx *core.Scope) string { return textFor(cx, textImageFailed) }
+
+// ImageFailed is the package's ImageFailed in the language of msgs.
+func (msgs Messages) ImageFailed() string { return msgs.text(textImageFailed) }
+
+// LinkInvalid says "Invalid link"
+// in the language the app shows under cx.
+func LinkInvalid(cx *core.Scope) string { return textFor(cx, textLinkInvalid) }
+
+// LinkInvalid is the package's LinkInvalid in the language of msgs.
+func (msgs Messages) LinkInvalid() string { return msgs.text(textLinkInvalid) }
+
+// TargetMissing says "Heading not found"
+// in the language the app shows under cx.
+func TargetMissing(cx *core.Scope) string { return textFor(cx, textTargetMissing) }
+
+// TargetMissing is the package's TargetMissing in the language of msgs.
+func (msgs Messages) TargetMissing() string { return msgs.text(textTargetMissing) }
+
+// LinkUnsupported says "This link cannot be included in a PDF"
+// in the language the app shows under cx.
+func LinkUnsupported(cx *core.Scope) string { return textFor(cx, textLinkUnsupported) }
+
+// LinkUnsupported is the package's LinkUnsupported in the language of msgs.
+func (msgs Messages) LinkUnsupported() string { return msgs.text(textLinkUnsupported) }
+
+// NeedChrome says "PDF export requires local Chrome or Chromium. Set JIMO_CHROME to its executable if needed."
+// in the language the app shows under cx.
+func NeedChrome(cx *core.Scope) string { return textFor(cx, textNeedChrome) }
+
+// NeedChrome is the package's NeedChrome in the language of msgs.
+func (msgs Messages) NeedChrome() string { return msgs.text(textNeedChrome) }
+
+// ChromeFailed says "Chrome could not print"
+// in the language the app shows under cx.
+func ChromeFailed(cx *core.Scope) string { return textFor(cx, textChromeFailed) }
+
+// ChromeFailed is the package's ChromeFailed in the language of msgs.
+func (msgs Messages) ChromeFailed() string { return msgs.text(textChromeFailed) }
+
+// PdfInvalid says "Incomplete PDF. Check Chrome and the temporary directory."
+// in the language the app shows under cx.
+func PdfInvalid(cx *core.Scope) string { return textFor(cx, textPdfInvalid) }
+
+// PdfInvalid is the package's PdfInvalid in the language of msgs.
+func (msgs Messages) PdfInvalid() string { return msgs.text(textPdfInvalid) }
+
+// UtfOnly says "Choose a UTF-8 text file"
+// in the language the app shows under cx.
+func UtfOnly(cx *core.Scope) string { return textFor(cx, textUtfOnly) }
+
+// UtfOnly is the package's UtfOnly in the language of msgs.
+func (msgs Messages) UtfOnly() string { return msgs.text(textUtfOnly) }
+
+// Changed says "The file changed on disk. Save a copy to keep both versions."
+// in the language the app shows under cx.
+func Changed(cx *core.Scope) string { return textFor(cx, textChanged) }
+
+// Changed is the package's Changed in the language of msgs.
+func (msgs Messages) Changed() string { return msgs.text(textChanged) }
+
+// PageInvalid says "Invalid page number"
+// in the language the app shows under cx.
+func PageInvalid(cx *core.Scope) string { return textFor(cx, textPageInvalid) }
+
+// PageInvalid is the package's PageInvalid in the language of msgs.
+func (msgs Messages) PageInvalid() string { return msgs.text(textPageInvalid) }
+
+// PreviewFailed says "PDF preview unavailable"
+// in the language the app shows under cx.
+func PreviewFailed(cx *core.Scope) string { return textFor(cx, textPreviewFailed) }
+
+// PreviewFailed is the package's PreviewFailed in the language of msgs.
+func (msgs Messages) PreviewFailed() string { return msgs.text(textPreviewFailed) }
+
+// SourceOnly says "Opened in source mode to preserve unsupported formatting."
+// in the language the app shows under cx.
+func SourceOnly(cx *core.Scope) string { return textFor(cx, textSourceOnly) }
+
+// SourceOnly is the package's SourceOnly in the language of msgs.
+func (msgs Messages) SourceOnly() string { return msgs.text(textSourceOnly) }
+
+// NoTitle says "Untitled heading"
+// in the language the app shows under cx.
+func NoTitle(cx *core.Scope) string { return textFor(cx, textNoTitle) }
+
+// NoTitle is the package's NoTitle in the language of msgs.
+func (msgs Messages) NoTitle() string { return msgs.text(textNoTitle) }
+
+// Image says "Image"
+// in the language the app shows under cx.
+func Image(cx *core.Scope) string { return textFor(cx, textImage) }
+
+// Image is the package's Image in the language of msgs.
+func (msgs Messages) Image() string { return msgs.text(textImage) }
+
+// Clips says "Clips"
+// in the language the app shows under cx.
+func Clips(cx *core.Scope) string { return textFor(cx, textClips) }
+
+// Clips is the package's Clips in the language of msgs.
+func (msgs Messages) Clips() string { return msgs.text(textClips) }
+
+// AddClip says "Add clip"
+// in the language the app shows under cx.
+func AddClip(cx *core.Scope) string { return textFor(cx, textAddClip) }
+
+// AddClip is the package's AddClip in the language of msgs.
+func (msgs Messages) AddClip() string { return msgs.text(textAddClip) }
+
+// SectionClip says "Clip section"
+// in the language the app shows under cx.
+func SectionClip(cx *core.Scope) string { return textFor(cx, textSectionClip) }
+
+// SectionClip is the package's SectionClip in the language of msgs.
+func (msgs Messages) SectionClip() string { return msgs.text(textSectionClip) }
+
+// CopySection says "Copy section"
+// in the language the app shows under cx.
+func CopySection(cx *core.Scope) string { return textFor(cx, textCopySection) }
+
+// CopySection is the package's CopySection in the language of msgs.
+func (msgs Messages) CopySection() string { return msgs.text(textCopySection) }
+
+// CopyCode says "Copy code"
+// in the language the app shows under cx.
+func CopyCode(cx *core.Scope) string { return textFor(cx, textCopyCode) }
+
+// CopyCode is the package's CopyCode in the language of msgs.
+func (msgs Messages) CopyCode() string { return msgs.text(textCopyCode) }
+
+// ClipHint says "Select text or place the cursor in a paragraph, table row or code block."
+// in the language the app shows under cx.
+func ClipHint(cx *core.Scope) string { return textFor(cx, textClipHint) }
+
+// ClipHint is the package's ClipHint in the language of msgs.
+func (msgs Messages) ClipHint() string { return msgs.text(textClipHint) }
+
+// ClipEmpty says "Select text or a single data row first."
+// in the language the app shows under cx.
+func ClipEmpty(cx *core.Scope) string { return textFor(cx, textClipEmpty) }
+
+// ClipEmpty is the package's ClipEmpty in the language of msgs.
+func (msgs Messages) ClipEmpty() string { return msgs.text(textClipEmpty) }
+
+// Copied says "Copied"
+// in the language the app shows under cx.
+func Copied(cx *core.Scope) string { return textFor(cx, textCopied) }
+
+// Copied is the package's Copied in the language of msgs.
+func (msgs Messages) Copied() string { return msgs.text(textCopied) }
+
+// AlreadyAdded says "Already in clips"
+// in the language the app shows under cx.
+func AlreadyAdded(cx *core.Scope) string { return textFor(cx, textAlreadyAdded) }
+
+// AlreadyAdded is the package's AlreadyAdded in the language of msgs.
+func (msgs Messages) AlreadyAdded() string { return msgs.text(textAlreadyAdded) }
+
+// IncludeTitles says "Include headings"
+// in the language the app shows under cx.
+func IncludeTitles(cx *core.Scope) string { return textFor(cx, textIncludeTitles) }
+
+// IncludeTitles is the package's IncludeTitles in the language of msgs.
+func (msgs Messages) IncludeTitles() string { return msgs.text(textIncludeTitles) }
+
+// Preview says "Review Markdown"
+// in the language the app shows under cx.
+func Preview(cx *core.Scope) string { return textFor(cx, textPreview) }
+
+// Preview is the package's Preview in the language of msgs.
+func (msgs Messages) Preview() string { return msgs.text(textPreview) }
+
+// Copy says "Copy"
+// in the language the app shows under cx.
+func Copy(cx *core.Scope) string { return textFor(cx, textCopy) }
+
+// Copy is the package's Copy in the language of msgs.
+func (msgs Messages) Copy() string { return msgs.text(textCopy) }
+
+// MoveUp says "Move up"
+// in the language the app shows under cx.
+func MoveUp(cx *core.Scope) string { return textFor(cx, textMoveUp) }
+
+// MoveUp is the package's MoveUp in the language of msgs.
+func (msgs Messages) MoveUp() string { return msgs.text(textMoveUp) }
+
+// MoveDown says "Move down"
+// in the language the app shows under cx.
+func MoveDown(cx *core.Scope) string { return textFor(cx, textMoveDown) }
+
+// MoveDown is the package's MoveDown in the language of msgs.
+func (msgs Messages) MoveDown() string { return msgs.text(textMoveDown) }
+
+// Remove says "Remove"
+// in the language the app shows under cx.
+func Remove(cx *core.Scope) string { return textFor(cx, textRemove) }
+
+// Remove is the package's Remove in the language of msgs.
+func (msgs Messages) Remove() string { return msgs.text(textRemove) }
+
+// ReturnSource says "Go to source"
+// in the language the app shows under cx.
+func ReturnSource(cx *core.Scope) string { return textFor(cx, textReturnSource) }
+
+// ReturnSource is the package's ReturnSource in the language of msgs.
+func (msgs Messages) ReturnSource() string { return msgs.text(textReturnSource) }
+
+// Note says "Add a note…"
+// in the language the app shows under cx.
+func Note(cx *core.Scope) string { return textFor(cx, textNote) }
+
+// Note is the package's Note in the language of msgs.
+func (msgs Messages) Note() string { return msgs.text(textNote) }
+
+// KeepOld says "Keep snapshot"
+// in the language the app shows under cx.
+func KeepOld(cx *core.Scope) string { return textFor(cx, textKeepOld) }
+
+// KeepOld is the package's KeepOld in the language of msgs.
+func (msgs Messages) KeepOld() string { return msgs.text(textKeepOld) }
+
+// ReplaceClip says "Use current selection"
+// in the language the app shows under cx.
+func ReplaceClip(cx *core.Scope) string { return textFor(cx, textReplaceClip) }
+
+// ReplaceClip is the package's ReplaceClip in the language of msgs.
+func (msgs Messages) ReplaceClip() string { return msgs.text(textReplaceClip) }
+
+// Stale says "Source changed. Check this clip."
+// in the language the app shows under cx.
+func Stale(cx *core.Scope) string { return textFor(cx, textStale) }
+
+// Stale is the package's Stale in the language of msgs.
+func (msgs Messages) Stale() string { return msgs.text(textStale) }
+
+// Snapshot says "Using saved excerpt"
+// in the language the app shows under cx.
+func Snapshot(cx *core.Scope) string { return textFor(cx, textSnapshot) }
+
+// Snapshot is the package's Snapshot in the language of msgs.
+func (msgs Messages) Snapshot() string { return msgs.text(textSnapshot) }
+
+// SourceGone says "The original draft is no longer open."
+// in the language the app shows under cx.
+func SourceGone(cx *core.Scope) string { return textFor(cx, textSourceGone) }
+
+// SourceGone is the package's SourceGone in the language of msgs.
+func (msgs Messages) SourceGone() string { return msgs.text(textSourceGone) }
+
+// CloseClips says "Keep your clips before closing?"
+// in the language the app shows under cx.
+func CloseClips(cx *core.Scope) string { return textFor(cx, textCloseClips) }
+
+// CloseClips is the package's CloseClips in the language of msgs.
+func (msgs Messages) CloseClips() string { return msgs.text(textCloseClips) }
+
+// ReviewClips says "Review clips"
+// in the language the app shows under cx.
+func ReviewClips(cx *core.Scope) string { return textFor(cx, textReviewClips) }
+
+// ReviewClips is the package's ReviewClips in the language of msgs.
+func (msgs Messages) ReviewClips() string { return msgs.text(textReviewClips) }
+
+// LoseClips says "Clips are temporary. Closing this window clears them."
+// in the language the app shows under cx.
+func LoseClips(cx *core.Scope) string { return textFor(cx, textLoseClips) }
+
+// LoseClips is the package's LoseClips in the language of msgs.
+func (msgs Messages) LoseClips() string { return msgs.text(textLoseClips) }
+
+// ClipFile says "Clips.md"
+// in the language the app shows under cx.
+func ClipFile(cx *core.Scope) string { return textFor(cx, textClipFile) }
+
+// ClipFile is the package's ClipFile in the language of msgs.
+func (msgs Messages) ClipFile() string { return msgs.text(textClipFile) }
+
+// ClipDone says "Clips saved"
+// in the language the app shows under cx.
+func ClipDone(cx *core.Scope) string { return textFor(cx, textClipDone) }
+
+// ClipDone is the package's ClipDone in the language of msgs.
+func (msgs Messages) ClipDone() string { return msgs.text(textClipDone) }
+
+// Dependency says "Check link and image destinations before sharing."
+// in the language the app shows under cx.
+func Dependency(cx *core.Scope) string { return textFor(cx, textDependency) }
+
+// Dependency is the package's Dependency in the language of msgs.
+func (msgs Messages) Dependency() string { return msgs.text(textDependency) }
+
+// PasteDocument says "Open from Clipboard"
+// in the language the app shows under cx.
+func PasteDocument(cx *core.Scope) string { return textFor(cx, textPasteDocument) }
+
+// PasteDocument is the package's PasteDocument in the language of msgs.
+func (msgs Messages) PasteDocument() string { return msgs.text(textPasteDocument) }
+
+// ReturnBack says "Go back"
+// in the language the app shows under cx.
+func ReturnBack(cx *core.Scope) string { return textFor(cx, textReturnBack) }
+
+// ReturnBack is the package's ReturnBack in the language of msgs.
+func (msgs Messages) ReturnBack() string { return msgs.text(textReturnBack) }
+
+// Updated says "Reloaded from disk"
+// in the language the app shows under cx.
+func Updated(cx *core.Scope) string { return textFor(cx, textUpdated) }
+
+// Updated is the package's Updated in the language of msgs.
+func (msgs Messages) Updated() string { return msgs.text(textUpdated) }
+
+// ExternalChange says "File changed on disk"
+// in the language the app shows under cx.
+func ExternalChange(cx *core.Scope) string { return textFor(cx, textExternalChange) }
+
+// ExternalChange is the package's ExternalChange in the language of msgs.
+func (msgs Messages) ExternalChange() string { return msgs.text(textExternalChange) }
+
+// Compare says "Compare"
+// in the language the app shows under cx.
+func Compare(cx *core.Scope) string { return textFor(cx, textCompare) }
+
+// Compare is the package's Compare in the language of msgs.
+func (msgs Messages) Compare() string { return msgs.text(textCompare) }
+
+// DiskVersion says "On disk"
+// in the language the app shows under cx.
+func DiskVersion(cx *core.Scope) string { return textFor(cx, textDiskVersion) }
+
+// DiskVersion is the package's DiskVersion in the language of msgs.
+func (msgs Messages) DiskVersion() string { return msgs.text(textDiskVersion) }
+
+// HereVersion says "Current draft"
+// in the language the app shows under cx.
+func HereVersion(cx *core.Scope) string { return textFor(cx, textHereVersion) }
+
+// HereVersion is the package's HereVersion in the language of msgs.
+func (msgs Messages) HereVersion() string { return msgs.text(textHereVersion) }
+
+// Reload says "Load disk version"
+// in the language the app shows under cx.
+func Reload(cx *core.Scope) string { return textFor(cx, textReload) }
+
+// Reload is the package's Reload in the language of msgs.
+func (msgs Messages) Reload() string { return msgs.text(textReload) }
+
+// Close says "Close"
+// in the language the app shows under cx.
+func Close(cx *core.Scope) string { return textFor(cx, textClose) }
+
+// Close is the package's Close in the language of msgs.
+func (msgs Messages) Close() string { return msgs.text(textClose) }
+
+// CheckAgain says "Source changed again. Review before copying."
+// in the language the app shows under cx.
+func CheckAgain(cx *core.Scope) string { return textFor(cx, textCheckAgain) }
+
+// CheckAgain is the package's CheckAgain in the language of msgs.
+func (msgs Messages) CheckAgain() string { return msgs.text(textCheckAgain) }
+
+// WelcomeTitle says "Writing notes"
+// in the language the app shows under cx.
+func WelcomeTitle(cx *core.Scope) string { return textFor(cx, textWelcomeTitle) }
+
+// WelcomeTitle is the package's WelcomeTitle in the language of msgs.
+func (msgs Messages) WelcomeTitle() string { return msgs.text(textWelcomeTitle) }
+
+// WelcomeBody says "Capture an idea and refine it as you read. Select some text and try **bold**, *italic* or `inline code`."
+// in the language the app shows under cx.
+func WelcomeBody(cx *core.Scope) string { return textFor(cx, textWelcomeBody) }
+
+// WelcomeBody is the package's WelcomeBody in the language of msgs.
+func (msgs Messages) WelcomeBody() string { return msgs.text(textWelcomeBody) }
+
+// WelcomeStart says "Start with a line"
+// in the language the app shows under cx.
+func WelcomeStart(cx *core.Scope) string { return textFor(cx, textWelcomeStart) }
+
+// WelcomeStart is the package's WelcomeStart in the language of msgs.
+func (msgs Messages) WelcomeStart() string { return msgs.text(textWelcomeStart) }
+
+// WelcomeHow says "Type `#` and a space at the start of a line for a heading. Use the outline to jump to a section."
+// in the language the app shows under cx.
+func WelcomeHow(cx *core.Scope) string { return textFor(cx, textWelcomeHow) }
+
+// WelcomeHow is the package's WelcomeHow in the language of msgs.
+func (msgs Messages) WelcomeHow() string { return msgs.text(textWelcomeHow) }
+
+// WelcomeClips says "Place the cursor in a table row and press ⌘⇧E to clip it with its header."
+// in the language the app shows under cx.
+func WelcomeClips(cx *core.Scope) string { return textFor(cx, textWelcomeClips) }
+
+// WelcomeClips is the package's WelcomeClips in the language of msgs.
+func (msgs Messages) WelcomeClips() string { return msgs.text(textWelcomeClips) }
+
+// WelcomeList says "Try it out"
+// in the language the app shows under cx.
+func WelcomeList(cx *core.Scope) string { return textFor(cx, textWelcomeList) }
+
+// WelcomeList is the package's WelcomeList in the language of msgs.
+func (msgs Messages) WelcomeList() string { return msgs.text(textWelcomeList) }
+
+// WelcomeRead says "Read through the draft"
+// in the language the app shows under cx.
+func WelcomeRead(cx *core.Scope) string { return textFor(cx, textWelcomeRead) }
+
+// WelcomeRead is the package's WelcomeRead in the language of msgs.
+func (msgs Messages) WelcomeRead() string { return msgs.text(textWelcomeRead) }
+
+// WelcomeClip says "Clip one useful paragraph"
+// in the language the app shows under cx.
+func WelcomeClip(cx *core.Scope) string { return textFor(cx, textWelcomeClip) }
+
+// WelcomeClip is the package's WelcomeClip in the language of msgs.
+func (msgs Messages) WelcomeClip() string { return msgs.text(textWelcomeClip) }
+
+// WelcomePdf says "Preview the PDF"
+// in the language the app shows under cx.
+func WelcomePdf(cx *core.Scope) string { return textFor(cx, textWelcomePdf) }
+
+// WelcomePdf is the package's WelcomePdf in the language of msgs.
+func (msgs Messages) WelcomePdf() string { return msgs.text(textWelcomePdf) }
+
+// Shortcuts says "Shortcuts"
+// in the language the app shows under cx.
+func Shortcuts(cx *core.Scope) string { return textFor(cx, textShortcuts) }
+
+// Shortcuts is the package's Shortcuts in the language of msgs.
+func (msgs Messages) Shortcuts() string { return msgs.text(textShortcuts) }
+
+// Action says "Action"
+// in the language the app shows under cx.
+func Action(cx *core.Scope) string { return textFor(cx, textAction) }
+
+// Action is the package's Action in the language of msgs.
+func (msgs Messages) Action() string { return msgs.text(textAction) }
+
+// CliHeading says "Jimo · Markdown editor"
+// in the language the app shows under cx.
+func CliHeading(cx *core.Scope) string { return textFor(cx, textCliHeading) }
+
+// CliHeading is the package's CliHeading in the language of msgs.
+func (msgs Messages) CliHeading() string { return msgs.text(textCliHeading) }
+
+// CliRead says "Run with no arguments to open the editor. Use - for stdin with open, export, outline or stats."
+// in the language the app shows under cx.
+func CliRead(cx *core.Scope) string { return textFor(cx, textCliRead) }
+
+// CliRead is the package's CliRead in the language of msgs.
+func (msgs Messages) CliRead() string { return msgs.text(textCliRead) }
+
+// CliWindow says "Open reuses the current window. --source, --focus, --line (from 1), --wait or stdin open a separate window and wait."
+// in the language the app shows under cx.
+func CliWindow(cx *core.Scope) string { return textFor(cx, textCliWindow) }
+
+// CliWindow is the package's CliWindow in the language of msgs.
+func (msgs Messages) CliWindow() string { return msgs.text(textCliWindow) }
+
+// CliWrite says "new opens a blank document or creates a file at the given path. --stdin reads initial text. append adds stdin without an extra newline."
+// in the language the app shows under cx.
+func CliWrite(cx *core.Scope) string { return textFor(cx, textCliWrite) }
+
+// CliWrite is the package's CliWrite in the language of msgs.
+func (msgs Messages) CliWrite() string { return msgs.text(textCliWrite) }
+
+// CliOutput says "export defaults to stdout. --force replaces existing output. Use --pdf or a .pdf path for PDF via local Chrome or Chromium."
+// in the language the app shows under cx.
+func CliOutput(cx *core.Scope) string { return textFor(cx, textCliOutput) }
+
+// CliOutput is the package's CliOutput in the language of msgs.
+func (msgs Messages) CliOutput() string { return msgs.text(textCliOutput) }
+
+// CliLiteral says "Use jimo open -- FILE for filenames starting with a dash or matching a command."
+// in the language the app shows under cx.
+func CliLiteral(cx *core.Scope) string { return textFor(cx, textCliLiteral) }
+
+// CliLiteral is the package's CliLiteral in the language of msgs.
+func (msgs Messages) CliLiteral() string { return msgs.text(textCliLiteral) }
+
+// CliError says "Run jimo --help for usage."
+// in the language the app shows under cx.
+func CliError(cx *core.Scope) string { return textFor(cx, textCliError) }
+
+// CliError is the package's CliError in the language of msgs.
+func (msgs Messages) CliError() string { return msgs.text(textCliError) }
+
+// CliPath says "Specify a file path"
+// in the language the app shows under cx.
+func CliPath(cx *core.Scope) string { return textFor(cx, textCliPath) }
+
+// CliPath is the package's CliPath in the language of msgs.
+func (msgs Messages) CliPath() string { return msgs.text(textCliPath) }
+
+// CliOutputPath says "Specify an output path"
+// in the language the app shows under cx.
+func CliOutputPath(cx *core.Scope) string { return textFor(cx, textCliOutputPath) }
+
+// CliOutputPath is the package's CliOutputPath in the language of msgs.
+func (msgs Messages) CliOutputPath() string { return msgs.text(textCliOutputPath) }
+
+// CliLine says "Line must be greater than zero"
+// in the language the app shows under cx.
+func CliLine(cx *core.Scope) string { return textFor(cx, textCliLine) }
+
+// CliLine is the package's CliLine in the language of msgs.
+func (msgs Messages) CliLine() string { return msgs.text(textCliLine) }
+
+// CliRegular says "Can only overwrite regular files"
+// in the language the app shows under cx.
+func CliRegular(cx *core.Scope) string { return textFor(cx, textCliRegular) }
+
+// CliRegular is the package's CliRegular in the language of msgs.
+func (msgs Messages) CliRegular() string { return msgs.text(textCliRegular) }
+
+// CliConflict says "Cannot overwrite input file"
+// in the language the app shows under cx.
+func CliConflict(cx *core.Scope) string { return textFor(cx, textCliConflict) }
+
+// CliConflict is the package's CliConflict in the language of msgs.
+func (msgs Messages) CliConflict() string { return msgs.text(textCliConflict) }
+
+// CliStats says "{lines} lines · {chars} characters · {heads} headings"
+// in the language the app shows under cx.
+func CliStats(cx *core.Scope, lines string, chars string, heads string) string {
+	return For(cx).CliStats(lines, chars, heads)
+}
+
+// CliStats is the package's CliStats in the language of msgs.
+func (msgs Messages) CliStats(lines string, chars string, heads string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.CliStats(lines, chars, heads))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].CliStats; f != nil {
+				return f(lines, chars, heads)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return msgs.arg(lines) + " lines · " + msgs.arg(chars) + " characters · " + msgs.arg(heads) + " headings"
+		case "ar":
+			return "الأسطر: " + lines + " · الأحرف: " + chars + " · العناوين: " + heads
+		case "bg":
+			return "Редове: " + lines + " · Символи: " + chars + " · Заглавия: " + heads
+		case "bn":
+			return "লাইন: " + lines + " · ক্যারেক্টার: " + chars + " · হেডিং: " + heads
+		case "ca":
+			return "Línies: " + lines + " · Caràcters: " + chars + " · Títols: " + heads
+		case "cs":
+			return "Řádky: " + lines + " · Znaků: " + chars + " · Nadpisů: " + heads
+		case "da":
+			return "Linjer: " + lines + " · Karakterer: " + chars + " · Overskrifter: " + heads
+		case "de":
+			return "Zeilen " + lines + " · Zeichen " + chars + " · Überschriften " + heads
+		case "el":
+			return "Γραμμές: " + lines + " · Χαρακτήρες: " + chars + " · Τίτλοι: " + heads
+		case "es":
+			return "Líneas " + lines + " · Caracteres " + chars + " · Títulos " + heads
+		case "et":
+			return "Jooned: " + lines + " · Sõnad: " + chars + " · Pealkirjad: " + heads
+		case "fa":
+			return "خطوط: " + lines + " · کاراکترها: " + chars + " · عناوین: " + heads
+		case "fi":
+			return "Rivejä: " + lines + " · Merkkejä: " + chars + " · Otsikoita: " + heads
+		case "fil":
+			return "Mga Linya: " + lines + " · Mga Character: " + chars + " · Mga Headings: " + heads
+		case "fr":
+			return "Lignes " + lines + " · Caractères " + chars + " · Titres " + heads
+		case "gu":
+			return "લાઇનો: " + lines + " · કારાક્ટર: " + chars + " · હેડિંગ્સ: " + heads
+		case "he":
+			return "שורות: " + lines + " · תווים: " + chars + " · כותרות: " + heads
+		case "hi":
+			return "लाइन्स: " + lines + " · कैरेक्टर्स: " + chars + " · हेडिंग्स: " + heads
+		case "hr":
+			return "Redovi: " + lines + " · Karakteri: " + chars + " · Naslovi: " + heads
+		case "hu":
+			return "Sorok: " + lines + " · Karakterek: " + chars + " · Címek: " + heads
+		case "id":
+			return "Baris: " + lines + " · Karakter: " + chars + " · Judul: " + heads
+		case "it":
+			return "Righe: " + lines + " · Caratteri: " + chars + " · Titoli: " + heads
+		case "ja":
+			return lines + " 行 · " + chars + " 文字 · " + heads + " 見出し"
+		case "ko":
+			return lines + "줄 · " + chars + "자 · 제목 " + heads + "개"
+		case "lt":
+			return "Eilutės: " + lines + " · Simboliai: " + chars + " · Antraštės: " + heads
+		case "lv":
+			return "Rindas: " + lines + " · Rakstuzi: " + chars + " · Virsnes: " + heads
+		case "ml":
+			return "വരികൾ: " + lines + " · അക്ഷരങ്ങൾ: " + chars + " · തലക്കെട്ടുകൾ: " + heads
+		case "mr":
+			return "रेषा: " + lines + " · अक्षरे: " + chars + " · हेडिंग: " + heads
+		case "ms":
+			return "Baris: " + lines + " · Karakter: " + chars + " · Tajuk: " + heads
+		case "nb":
+			return "Linjer: " + lines + " · Teikn: " + chars + " · Overskrifter: " + heads
+		case "ne":
+			return "लाइनहरू: " + lines + " · अक्षरहरू: " + chars + " · हेडिङहरू: " + heads
+		case "nl":
+			return "Regels: " + lines + " · Tekens: " + chars + " · Kops: " + heads
+		case "pl":
+			return "Linie: " + lines + " · Znaków: " + chars + " · Nagłówki: " + heads
+		case "pt-BR":
+			return "Linhas " + lines + " · Caracteres " + chars + " · Títulos " + heads
+		case "ro":
+			return "Linii: " + lines + " · Caracteristici: " + chars + " · Titluri: " + heads
+		case "ru":
+			return "Строк: " + lines + " · Символов: " + chars + " · Заголовков: " + heads
+		case "sk":
+			return "Riadky: " + lines + " · Značky: " + chars + " · Nadpisy: " + heads
+		case "sl":
+			return "Vrstice: " + lines + " · Znakov: " + chars + " · Naslovi: " + heads
+		case "sr":
+			return "Линије: " + lines + " · Карактери: " + chars + " · Наслови: " + heads
+		case "sv":
+			return "Rader: " + lines + " · Tecken: " + chars + " · Rubriker: " + heads
+		case "sw":
+			return "Mistari: " + lines + " · Herufi: " + chars + " · Vichwa: " + heads
+		case "ta":
+			return "பரிமாற்றங்கள்: " + lines + " · கருவிகள்: " + chars + " · தலைப்புகள்: " + heads
+		case "te":
+			return "రేఖలు: " + lines + " · కారకాలు: " + chars + " · హెడ్డింగ్\u200cలు: " + heads
+		case "th":
+			return "บรรทัด: " + lines + " · ตัวอักษร: " + chars + " · หัวข้อ: " + heads
+		case "tr":
+			return "Satırlar: " + lines + " · Karakterler: " + chars + " · Başlıklar: " + heads
+		case "uk":
+			return "Рядків: " + lines + " · Символів: " + chars + " · Заголовків: " + heads
+		case "ur":
+			return "لائنز: " + lines + " · کارکٹرز: " + chars + " · ہیڈنگز: " + heads
+		case "vi":
+			return lines + " dòng · " + chars + " ký tự · " + heads + " tiêu đề"
+		case "zh-Hans":
+			return lines + " 行 · " + chars + " 字 · " + heads + " 个标题"
+		case "zh-Hant":
+			return lines + " 行 · " + chars + " 字 · " + heads + " 個標題"
+		}
+	}
+}
+
+// ZoomIn says "Fit width"
+// in the language the app shows under cx.
+func ZoomIn(cx *core.Scope) string { return textFor(cx, textZoomIn) }
+
+// ZoomIn is the package's ZoomIn in the language of msgs.
+func (msgs Messages) ZoomIn() string { return msgs.text(textZoomIn) }
+
+// ZoomOut says "Fit page"
+// in the language the app shows under cx.
+func ZoomOut(cx *core.Scope) string { return textFor(cx, textZoomOut) }
+
+// ZoomOut is the package's ZoomOut in the language of msgs.
+func (msgs Messages) ZoomOut() string { return msgs.text(textZoomOut) }
+
+// PreviousVersion says "Previous version"
+// in the language the app shows under cx.
+func PreviousVersion(cx *core.Scope) string { return textFor(cx, textPreviousVersion) }
+
+// PreviousVersion is the package's PreviousVersion in the language of msgs.
+func (msgs Messages) PreviousVersion() string { return msgs.text(textPreviousVersion) }
+
+// ClipRow says "Clip this row"
+// in the language the app shows under cx.
+func ClipRow(cx *core.Scope) string { return textFor(cx, textClipRow) }
+
+// ClipRow is the package's ClipRow in the language of msgs.
+func (msgs Messages) ClipRow() string { return msgs.text(textClipRow) }
+
+// dated is lang with the hour cycle the user set, which times take.
+func (msgs Messages) dated(lang string) string {
+	if msgs.hc == "" {
+		return lang
+	}
+	return lang + "-u-hc-" + msgs.hc
+}

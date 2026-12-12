@@ -37,34 +37,71 @@ func divider() core.Node {
 }
 func space() core.Node { return core.View{Style: fill} }
 
+// A pointer-opened menu can leave keyboard focus in the rich editor, which
+// binds Escape itself. Give the open menu the first chance to dismiss.
+func (w *workspace) toolbarMenu(cx *core.Scope, menu ui.Menu) ui.Menu {
+	open := core.NewSignal(cx, false)
+	menu.Open = open.Get
+	menu.OnOpenChange = func(value bool, _ base.Reason) { open.Set(value) }
+	cx.Effect(func() {
+		if open.Get() {
+			w.bindShortcut(cx, "escape", func() { open.Set(false) })
+		}
+	})
+	return menu
+}
+
 func (w *workspace) view() core.Node {
-	return core.View{Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
+	return core.View{OnFileDrop: w.dropFiles, TestID: "workspace", Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
 		core.Show{When: func() bool { return !w.focus.Get() }, Then: w.toolbar},
+		core.Show{When: func() bool { return w.change.Get() != nil }, Then: w.changeBar},
 		core.Show{When: w.searching.Get, Then: w.searchBar},
 		core.View{Style: fill.Merge(core.Style{Direction: core.Row}), Children: []core.Node{
-			core.Show{When: func() bool { return w.sidebar.Get() && !w.focus.Get() && !w.source.Get() }, Then: w.outlinePane},
+			core.Show{When: func() bool { return w.sidebar.Get() && !w.clips.visible.Get() && !w.focus.Get() && !w.source.Get() }, Then: w.outlinePane},
+			core.Show{When: func() bool { return w.clips.visible.Get() && !w.focus.Get() }, Then: w.clipsPane},
 			core.View{Ref: &w.editorArea, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
 		}},
 		w.status(),
 		w.linkDialog(),
+		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.compareDialog(), w.languageDialog(),
 	}}
 }
 
 func (w *workspace) toolbar(cx *core.Scope) core.Node {
-	side := icon("outline", "文档大纲", "mod+shift+o", lucide.PanelLeft, w.toggleOutline)
-	side.Selected = w.sidebar.Get
+	side := icon("outline", w.msg().DocumentOutline(), "mod+shift+o", lucide.PanelLeft, w.toggleOutline)
+	side.Selected = func() bool { return !w.clips.visible.Get() && w.sidebar.Get() }
 	side.Disabled = w.source.Get
-	menu := ui.Menu{Label: "文件", TestID: "file-menu", Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: "文件"}, Children: []core.Node{
-		ui.MenuItem{Text: "另存为…", Icon: lucide.SaveAll, Shortcut: "mod+shift+s", OnSelect: w.saveAs},
-		ui.MenuItem{Text: "导出 HTML…", Icon: lucide.FileDown, OnSelect: w.export},
-		ui.MenuItem{Text: "复制 Markdown", Icon: lucide.Copy, OnSelect: func() { w.cx.SetClipboard(w.value()); w.message("已复制 Markdown") }},
-		ui.MenuItem{Text: "专注模式", Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.toggleFocus},
+	m := w.msg()
+	menu := ui.Menu{Align: core.AlignEnd, Label: w.msg().File(), TestID: "file-menu", Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: w.msg().File()}, Children: []core.Node{
+		ui.MenuItem{Text: m.ReadingView(), Icon: lucide.BookOpen, TestID: "reader-menu", Shortcut: "mod+shift+r", OnSelect: w.readOnly},
+		w.recentMenu(),
+		ui.MenuItem{Text: m.PasteDocument(), Icon: lucide.Clipboard, OnSelect: w.pasteDocument},
+		ui.MenuItem{Text: w.msg().SaveAs(), Icon: lucide.SaveAll, Shortcut: "mod+shift+s", OnSelect: w.saveAs},
+		ui.MenuItem{Text: w.msg().ExportPdf(), Icon: lucide.FileDown, Shortcut: "mod+p", OnSelect: w.previewPDF},
+		ui.MenuItem{Text: w.msg().ExportHtml(), Icon: lucide.FileDown, OnSelect: w.export},
+		ui.MenuSeparator{},
+		ui.Submenu{Text: m.Compare(), TestID: "compare-menu", Icon: lucide.GitCompare, Children: []core.Node{
+			ui.MenuItem{Text: m.CompareFile(), TestID: "compare-file", OnSelect: w.pickReview},
+			ui.MenuItem{Text: m.CompareClipboard(), TestID: "compare-clipboard", OnSelect: w.clipboardReview},
+		}},
+		ui.Submenu{Text: m.CopyMarkdown(), Icon: lucide.Copy, Children: []core.Node{
+			ui.MenuItem{Text: m.CopyMarkdown(), Icon: lucide.Copy, Shortcut: "mod+shift+c", OnSelect: w.copyMarkdown},
+			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, OnSelect: func() { w.copyText(w.capture(true).body) }},
+			ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.copyCode}}},
+		ui.Submenu{Text: m.Clips(), Icon: lucide.BookmarkPlus, Children: []core.Node{
+			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(false) }},
+			ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: func() { w.addClip(true) }}}},
+		ui.MenuSeparator{},
+		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.goBack},
+		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
+		ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.toggleFocus},
 	}}
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
-		side, divider(), icon("new", "新建", "mod+n", lucide.FilePlus, w.newFile), icon("open", "打开…", "mod+o", lucide.FolderOpen, w.pick), icon("save", "保存", "mod+s", lucide.Save, w.save),
+		side, divider(), icon("new", w.msg().NewFile(), "mod+n", lucide.FilePlus, w.newFile), icon("open", w.msg().Open(), "mod+o", lucide.FolderOpen, w.pick), icon("save", w.msg().Save(), "mod+s", lucide.Save, w.save),
 		space(), core.Show{When: func() bool { return !w.source.Get() }, Then: w.formatBar}, space(),
-		icon("search", "查找", "mod+f", lucide.Search, w.showSearch),
-		icon("focus", "专注模式", "mod+shift+f", lucide.Maximize2, w.toggleFocus), menu,
+		core.Show{When: func() bool { return cx.Env().Window().Width >= 925 }, Then: func(*core.Scope) core.Node { return icon("pdf", m.ExportPdf(), "mod+p", lucide.FileDown, w.previewPDF) }},
+		icon("search", w.msg().Find(), "mod+f", lucide.Search, w.showSearch),
+		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.toggleFocus), w.toolbarMenu(cx, menu),
 	}}
 }
 
@@ -79,37 +116,38 @@ func (w *workspace) formatBar(cx *core.Scope) core.Node {
 		return b
 	}
 	return core.View{Style: row.Merge(core.Style{Gap: 1}), Children: []core.Node{
-		command("toggleHeading", "一级标题", "heading", lucide.Heading1, rich.Attrs{"level": 1}),
-		command("toggleHeading", "二级标题", "heading", lucide.Heading2, rich.Attrs{"level": 2}),
+		command("toggleHeading", w.msg().HeadingOne(), "heading", lucide.Heading1, rich.Attrs{"level": 1}),
+		command("toggleHeading", w.msg().HeadingTwo(), "heading", lucide.Heading2, rich.Attrs{"level": 2}),
 		divider(),
-		command("toggleBold", "粗体", "bold", lucide.Bold, nil),
-		command("toggleItalic", "斜体", "italic", lucide.Italic, nil),
-		command("toggleStrike", "删除线", "strike", lucide.Strikethrough, nil),
-		command("toggleCode", "行内代码", "code", lucide.Code, nil),
-		icon("link", "编辑链接", "mod+k", lucide.Link, w.editLink),
+		command("toggleBold", w.msg().Bold(), "bold", lucide.Bold, nil),
+		command("toggleItalic", w.msg().Italic(), "italic", lucide.Italic, nil),
+		command("toggleStrike", w.msg().Strike(), "strike", lucide.Strikethrough, nil),
+		command("toggleCode", w.msg().InlineCode(), "code", lucide.Code, nil),
+		icon("link", w.msg().EditLink(), "mod+k", lucide.Link, w.editLink),
 		divider(),
-		command("toggleBulletList", "无序列表", "bulletList", lucide.List, nil),
-		command("toggleOrderedList", "有序列表", "orderedList", lucide.ListOrdered, nil),
-		command("toggleTaskList", "任务列表", "taskList", lucide.ListChecks, nil),
-		command("toggleBlockquote", "引用", "blockquote", lucide.TextQuote, nil),
-		command("toggleCodeBlock", "代码块", "codeBlock", lucide.SquareCode, nil),
+		command("toggleBulletList", w.msg().BulletList(), "bulletList", lucide.List, nil),
+		command("toggleOrderedList", w.msg().OrderedList(), "orderedList", lucide.ListOrdered, nil),
+		command("toggleTaskList", w.msg().Tasks(), "taskList", lucide.ListChecks, nil),
+		command("toggleBlockquote", w.msg().Quote(), "blockquote", lucide.TextQuote, nil),
+		command("toggleCodeBlock", w.msg().CodeBlock(), "codeBlock", lucide.SquareCode, nil),
 		core.Dynamic(func(cx *core.Scope) core.Node {
 			if w.inTable.Get() {
-				return w.tableMenu()
+				return w.toolbarMenu(cx, w.tableMenu())
 			}
-			return command("insertTable", "插入表格", "table", lucide.Table, rich.Attrs{"rows": 3, "cols": 3, "withHeaderRow": true})
+			return command("insertTable", w.msg().InsertTable(), "table", lucide.Table, rich.Attrs{"rows": 3, "cols": 3, "withHeaderRow": true})
 		}),
-		icon("image", "插入图片…", "", lucide.ImagePlus, w.pickImage),
+		icon("image", w.msg().InsertImage(), "", lucide.ImagePlus, w.pickImage),
 	}}
 }
 
-func (w *workspace) tableMenu() core.Node {
+func (w *workspace) tableMenu() ui.Menu {
 	item := func(text, name string) core.Node {
 		return ui.MenuItem{Text: text, TestID: name, OnSelect: func() { w.rich.RunNamed(name, nil); w.rich.Focus() }}
 	}
-	return ui.Menu{TestID: "table-menu", Label: "编辑表格", Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Table, Label: "编辑表格"}, Children: []core.Node{
-		item("在下方插入行", "addRowAfter"), item("在右侧插入列", "addColumnAfter"),
-		item("删除当前行", "deleteRow"), item("删除当前列", "deleteColumn"), item("删除表格", "deleteTable"),
+	return ui.Menu{TestID: "table-menu", Label: w.msg().EditTable(), Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Table, Label: w.msg().EditTable()}, Children: []core.Node{
+		ui.MenuItem{Text: w.msg().ClipRow(), TestID: "clip-row", Icon: lucide.BookmarkPlus, OnSelect: func() { w.addClip(false) }}, ui.MenuSeparator{},
+		item(w.msg().RowAfter(), "addRowAfter"), item(w.msg().ColumnAfter(), "addColumnAfter"),
+		item(w.msg().DeleteRow(), "deleteRow"), item(w.msg().DeleteColumn(), "deleteColumn"), item(w.msg().DeleteTable(), "deleteTable"),
 	}}
 }
 
@@ -119,18 +157,18 @@ func (w *workspace) linkDialog() core.Node {
 		w.linking.Set(false)
 		w.focusEditor()
 	}
-	return ui.Dialog{Title: "编辑链接", Open: w.linking.Get, OnOpenChange: func(open bool, _ base.Reason) { w.linking.Set(open) },
-		Children: []core.Node{ui.Input{Label: "链接地址", TestID: "url", AutoFocus: true, Placeholder: "https://", Value: w.href.Get, OnChange: w.href.Set, OnSubmit: func(string) { save() }}},
-		Footer: []core.Node{ui.Button{Variant: ui.ButtonGhost, Text: "移除链接", OnPress: func() { w.rich.RunNamed("unsetLink", nil); w.linking.Set(false); w.focusEditor() }},
-			ui.Button{Variant: ui.ButtonSecondary, Text: "取消", OnPress: func() { w.linking.Set(false) }},
-			ui.Button{Text: "确定", TestID: "apply-link", OnPress: save}},
+	return ui.Dialog{Title: w.msg().EditLink(), Open: w.linking.Get, OnOpenChange: func(open bool, _ base.Reason) { w.linking.Set(open) },
+		Children: []core.Node{ui.Input{Label: w.msg().LinkAddress(), TestID: "url", AutoFocus: true, Placeholder: "https://", Value: w.href.Get, OnChange: w.href.Set, OnSubmit: func(string) { save() }}},
+		Footer: []core.Node{ui.Button{Variant: ui.ButtonGhost, Text: w.msg().RemoveLink(), OnPress: func() { w.rich.RunNamed("unsetLink", nil); w.linking.Set(false); w.focusEditor() }},
+			ui.Button{Variant: ui.ButtonSecondary, Text: w.msg().Cancel(), OnPress: func() { w.linking.Set(false) }},
+			ui.Button{Text: w.msg().Apply(), TestID: "apply-link", OnPress: save}},
 	}
 }
 
 func (w *workspace) outlinePane(cx *core.Scope) core.Node {
 	return core.View{Style: core.Style{Width: core.Pt(212), Background: surface, Borders: core.Edges{Right: 1}, BorderColor: line, Padding: core.Edges{Top: 26, Right: 10, Left: 10}, Gap: 14},
 		Children: []core.Node{
-			core.Text{Content: "大纲", Style: caption.Merge(core.Style{FontWeight: core.FontWeightSemibold, Margin: core.Edges{Left: 12}})},
+			core.Text{Content: w.msg().Outline(), Style: caption.Merge(core.Style{FontWeight: core.FontWeightSemibold, Margin: core.Edges{Left: 12}})},
 			core.Scroll{Style: fill, Children: []core.Node{core.Dynamic(func(cx *core.Scope) core.Node {
 				w.content.Get()
 				if w.rich == nil {
@@ -138,7 +176,7 @@ func (w *workspace) outlinePane(cx *core.Scope) core.Node {
 				}
 				items := outline(w.rich.State().Doc)
 				if len(items) == 0 {
-					return core.Text{Content: "暂无标题", Style: caption.Merge(core.Style{Margin: core.Edges{Left: 12}})}
+					return core.Text{Content: w.msg().NoHeadings(), Style: caption.Merge(core.Style{Margin: core.Edges{Left: 12}})}
 				}
 				var rows []core.Node
 				for i, h := range items {
@@ -178,19 +216,41 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 	w.mount.Get()
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
 	if w.source.GetUntracked() {
-		return codeview.Editor{Ref: &w.code, TestID: "source", Label: "Markdown 源码", DefaultValue: w.raw, Language: "markdown", SoftWrap: true, Style: panel,
+		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
 			OnChange: func(v string) { w.raw = v; bump(w.content) },
 			Search:   func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	}
+	writingScroll.Provide(cx, true)
 	panel.MaxWidth = core.Pt(840)
-	return richview.View{Editor: w.rich.Session, Label: "正文", TestID: "writing", Placeholder: "开始写作…", Style: panel, Styles: writingStyles(),
-		NodeViews: map[string]rich.NodeView{"image": w.image, "inlineImage": w.image},
-		OnPasteFiles: func(paths []string) {
-			for _, p := range paths {
-				w.addImage(p)
-			}
-		},
+	panel.WritingDirection = core.WritingAuto
+	panel.LayoutDirection = core.DirectionLTR
+	return richview.View{Editor: w.rich.Session, Ref: &w.richRef, BubbleMenu: w.selectionActions, BubbleMenuOffset: 6, Label: w.msg().Body(), TestID: "writing", Placeholder: w.msg().Placeholder(), Style: panel, StylesFunc: func() rich.Styles {
+		style := writingStyles()
+		if w.typewriter.Get() {
+			pad := cx.Env().Window().Height/2 - 36
+			style.Content.Padding.Top, style.Content.Padding.Bottom = pad, pad
+		}
+		return style
+	},
+		NodeViews: map[string]rich.NodeView{"image": w.image, "inlineImage": w.image,
+			"blockquote": directedBlock, "bulletList": directedBlock, "orderedList": directedBlock, "taskList": directedBlock, "table": directedBlock},
+		OnPasteFiles: w.addImages,
 	}
+}
+
+func (w *workspace) selectionActions() core.Node {
+	w.revision.Get()
+	if w.rich == nil || w.searching.Get() || w.linking.Get() || w.focus.Get() {
+		return nil
+	}
+	if sel, ok := w.rich.State().Selection.(*rich.TextSelection); !ok || sel.Empty() {
+		return nil
+	}
+	m := w.msg()
+	return core.View{Style: row.Merge(core.Style{Background: paper, BorderWidth: 1, BorderColor: line, CornerRadius: 8, Padding: core.All(3)}), Children: []core.Node{
+		ui.Button{TestID: "selection-clip", Variant: ui.ButtonGhost, Icon: lucide.BookmarkPlus, Text: m.AddClip(), OnPress: func() { w.addClip(false) }},
+		divider(), icon("copy-selection", m.CopyMarkdown(), "mod+shift+c", lucide.Copy, w.copyMarkdown),
+	}}
 }
 
 func writingStyles() rich.Styles {
@@ -204,7 +264,7 @@ func writingStyles() rich.Styles {
 			"heading[level=1]": heading(36, 48, 12), "heading[level=2]": heading(25, 36, 18), "heading[level=3]": heading(21, 32, 14),
 			"heading[level=4]": heading(19, 30, 12), "heading[level=5]": heading(17, 27, 10), "heading[level=6]": heading(16, 25, 8),
 			"blockquote":  {BorderColor: accent, Color: muted, Padding: core.Edges{Left: 16, Top: 4, Bottom: 4}},
-			"codeBlock":   {FontSize: 15, LineHeight: 24, Color: body, Background: surface, CornerRadius: 8, Padding: core.All(16)},
+			"codeBlock":   {LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR, FontSize: 15, LineHeight: 24, Color: body, Background: surface, CornerRadius: 8, Padding: core.All(16)},
 			"tableHeader": {Background: surface, BorderColor: line, Padding: core.Symmetric(7, 12)},
 			"tableCell":   {BorderColor: line, Padding: core.Symmetric(7, 12)},
 		},
@@ -214,32 +274,37 @@ func writingStyles() rich.Styles {
 
 func (w *workspace) searchBar(cx *core.Scope) core.Node {
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(44), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line}),
-		Children: []core.Node{space(), ui.Input{AutoFocus: true, TestID: "query", Label: "查找", Placeholder: "查找", Value: w.query.Get, OnChange: w.query.Set, OnSubmit: func(string) { w.find(false) }, Style: core.Style{Width: core.Pt(240)}},
+		Children: []core.Node{space(), ui.Input{AutoFocus: true, TestID: "query", Label: w.msg().Find(), Placeholder: w.msg().Find(), Value: w.query.Get, OnChange: w.query.Set, OnSubmit: func(string) { w.find(false) }, Style: core.Style{Width: core.Pt(240)}},
 			core.Text{Style: caption.Merge(core.Style{MinWidth: core.Pt(50), TextAlign: core.TextAlignCenter}), ContentFunc: w.matchCount},
-			icon("previous", "上一处", "mod+shift+g", lucide.ChevronUp, func() { w.find(true) }),
-			icon("next", "下一处", "mod+g", lucide.ChevronDown, func() { w.find(false) }),
+			icon("previous", w.msg().PrevHit(), "mod+shift+g", lucide.ChevronUp, func() { w.find(true) }),
+			icon("next", w.msg().NextHit(), "mod+g", lucide.ChevronDown, func() { w.find(false) }),
 			divider(),
-			ui.Input{TestID: "replacement", Label: "替换为", Placeholder: "替换为", Value: w.replacement.Get, OnChange: w.replacement.Set, OnSubmit: func(string) { w.replace(false) }, Style: core.Style{Width: core.Pt(180)}},
-			icon("replace", "替换当前", "", lucide.Replace, func() { w.replace(false) }),
-			icon("replace-all", "全部替换", "", lucide.ReplaceAll, func() { w.replace(true) }),
-			icon("close-search", "关闭查找", "escape", lucide.X, w.closeSearch)}}
+			ui.Input{TestID: "replacement", Label: w.msg().ReplaceWith(), Placeholder: w.msg().ReplaceWith(), Value: w.replacement.Get, OnChange: w.replacement.Set, OnSubmit: func(string) { w.replace(false) }, Style: core.Style{Width: core.Pt(180)}},
+			icon("replace", w.msg().Replace(), "", lucide.Replace, func() { w.replace(false) }),
+			icon("replace-all", w.msg().ReplaceAll(), "", lucide.ReplaceAll, func() { w.replace(true) }),
+			icon("close-search", w.msg().CloseFind(), "escape", lucide.X, w.closeSearch)}}
 }
 
 func (w *workspace) status() core.Node {
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(34), Padding: core.Symmetric(0, 16), Gap: 10, Borders: core.Edges{Top: 1}, BorderColor: line, FlexShrink: core.NoShrink}),
 		Children: []core.Node{
 			core.Show{When: w.focus.Get, Then: func(*core.Scope) core.Node {
-				return icon("exit-focus", "退出专注", "escape", lucide.Minimize2, w.toggleFocus)
+				return icon("exit-focus", w.msg().ExitFocus(), "escape", lucide.Minimize2, w.toggleFocus)
 			}},
 			core.Text{Style: caption.Merge(core.Style{MaxWidth: core.Pt(220)}), MaxLines: 1, ContentFunc: func() string {
 				w.content.Get()
 				name := w.name()
 				if w.dirty() {
-					return name + "  ·  未保存"
+					return name + "  ·  " + w.msg().Unsaved()
 				}
 				return name
 			}},
-			core.Text{ContentFunc: w.notice.Get, Style: caption.Merge(core.Style{Color: accent}), MaxLines: 1}, space(),
+			core.Text{ContentFunc: func() string {
+				if w.printing.Get() {
+					return w.msg().Printing()
+				}
+				return w.notice.Get()
+			}, Style: fill.Merge(caption).Merge(core.Style{Color: accent}), MaxLines: 1},
 			core.Text{TestID: "count", Style: caption, ContentFunc: func() string {
 				w.content.Get()
 				var text string
@@ -248,13 +313,27 @@ func (w *workspace) status() core.Node {
 				} else {
 					text = w.rich.Text()
 				}
-				return fmt.Sprintf("%d 字", characterCount(text))
+				return w.msg().Characters(characterCount(text))
 			}},
-			divider(), ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
-				if w.source.Get() {
-					return "返回写作"
+			ui.Button{TestID: "clips", Variant: ui.ButtonGhost, Icon: lucide.ClipboardList, TextFunc: func() string {
+				w.clips.revision.Get()
+				if len(w.clips.items) > 0 {
+					return fmt.Sprintf("%s  %d", w.msg().Clips(), len(w.clips.items))
 				}
-				return "源码"
+				return w.msg().Clips()
+			}, OnPress: func() {
+				if w.clips.visible.GetUntracked() && !w.focus.GetUntracked() {
+					w.clips.visible.Set(false)
+				} else {
+					w.showClips()
+				}
+			}},
+			ui.Button{Variant: ui.ButtonGhost, TestID: "language", Label: w.msg().Language(), Icon: lucide.Languages,
+				OnPress: func() { w.choosingLanguage.Set(true) }}, divider(), ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
+				if w.source.Get() {
+					return w.msg().BackToEditor()
+				}
+				return w.msg().SourceMode()
 			}, Icon: func() *core.SVG {
 				if w.source.Get() {
 					return lucide.PencilLine()

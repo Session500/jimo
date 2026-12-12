@@ -14,7 +14,7 @@ import (
 func TestMain(m *testing.M) { nsgotest.Main(m) }
 
 func TestWorkspace(t *testing.T) {
-	app := nsgotest.Start(t, root, nsgotest.Size(1100, 780))
+	app := nsgotest.Start(t, root, nsgotest.Locale("zh-Hans"), nsgotest.Size(1100, 780))
 	app.WaitFor("id:section-2", 2*time.Second)
 	capture := func(name string) {
 		if dir := os.Getenv("JIMO_CAPTURE"); dir != "" && nsgotest.Target() == "macos" {
@@ -81,7 +81,7 @@ func scratch(t *testing.T, app *nsgotest.App) string {
 }
 
 func TestFileWorkflow(t *testing.T) {
-	app := nsgotest.Start(t, root, nsgotest.Size(800, 540))
+	app := nsgotest.Start(t, root, nsgotest.Locale("zh-Hans"), nsgotest.Size(800, 540))
 	path := filepath.Join(t.TempDir(), "草稿.md")
 	// Native targets cannot answer Save As yet. Exercise the same write and reopen cycle on an existing empty file there. https://github.com/nsgo-dev/nsgo/issues/4249
 	if nsgotest.Target() == "" {
@@ -115,7 +115,7 @@ func TestFileWorkflow(t *testing.T) {
 }
 
 func TestEditingControls(t *testing.T) {
-	app := nsgotest.Start(t, root, nsgotest.Size(800, 540))
+	app := nsgotest.Start(t, root, nsgotest.Locale("zh-Hans"), nsgotest.Size(800, 540))
 	path := scratch(t, app)
 	app.Type("role:textbox", "春天和春天")
 	app.Press("id:search")
@@ -148,7 +148,7 @@ func TestEditingControls(t *testing.T) {
 }
 
 func TestProtectedSource(t *testing.T) {
-	app := nsgotest.Start(t, root, nsgotest.Size(900, 600))
+	app := nsgotest.Start(t, root, nsgotest.Locale("zh-Hans"), nsgotest.Size(900, 600))
 	path := filepath.Join(t.TempDir(), "raw.md")
 	const src = "<!-- keep -->\n\n## 内容"
 	if err := os.WriteFile(path, []byte(src), 0600); err != nil {
