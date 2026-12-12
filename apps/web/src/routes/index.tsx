@@ -1,0 +1,73 @@
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useHotkey } from '@tanstack/react-hotkeys'
+import { useCreateStore, useSelector } from '@tanstack/react-store'
+import { ArrowRight, ChevronRight, CodeXml, Feather, Maximize2, PenLine, Scan, SquareTerminal, X } from 'lucide-react'
+import { useRef } from 'react'
+import { DownloadLink, useRelease } from '../shared'
+import { repo } from '../product'
+
+export const Route = createFileRoute('/')({ component: Home })
+
+const modes = [
+  { name: '写作', icon: PenLine, image: 'writing', caption: '边写边排版，用大纲跳转到任意章节。' },
+  { name: '源码', icon: CodeXml, image: 'source', caption: '直接修改 Markdown 标记，随时切回排版后的文稿。' },
+  { name: '专注', icon: Scan, image: 'focus', caption: '收起工具栏和大纲，只留一页文字。' },
+]
+
+function Preview() {
+  const store = useCreateStore(0)
+  const index = useSelector(store, value => value)
+  const mode = modes[index]
+  const dialog = useRef<HTMLDialogElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  function move(step: number) {
+    store.setState(current => (current + step + modes.length) % modes.length)
+  }
+  useHotkey('ArrowLeft', () => move(-1), { target: box })
+  useHotkey('ArrowRight', () => move(1), { target: box })
+  const controls = <div className="switch" role="group" aria-label="切换编辑模式">
+    {modes.map(({ name, icon: Icon }, i) =>
+      <button key={name} aria-pressed={i === index} onClick={() => store.setState(() => i)}><Icon size={15}/>{name}</button>)}
+  </div>
+  const screenshot = <img className="shot" width="2200" height="1560" src={import.meta.env.BASE_URL + mode.image + '.png'} alt={'即墨 · ' + mode.name + '模式'}/>
+  return <div className="preview" ref={box}>
+    <div className="window">
+      <div className="titlebar">
+        <div className="lights" aria-hidden="true"><i/><i/><i/></div>
+        {controls}
+        <button aria-label="放大预览" onClick={() => dialog.current?.showModal()}><Maximize2 size={16}/></button>
+      </div>
+      {screenshot}
+    </div>
+    <p aria-live="polite">{mode.caption}</p>
+    <dialog ref={dialog} aria-label="编辑器预览">
+      <div className="titlebar">{controls}<button aria-label="关闭预览" onClick={() => dialog.current?.close()}><X size={19}/></button></div>
+      {screenshot}
+    </dialog>
+  </div>
+}
+
+function Home() {
+  const { tag } = useRelease()
+  return <main>
+    <section className="hero">
+      <img className="landscape" alt="" src={import.meta.env.BASE_URL + 'ink-landscape.webp'}/>
+      <a className="release" href={repo + '/releases/tag/' + tag}><Feather size={15}/>{tag}<span/>查看更新<ChevronRight size={14}/></a>
+      <h1>落笔，<em>即成文。</em></h1>
+      <p className="lead">即墨，为 macOS 打造的原生 Markdown 编辑器。</p>
+      <div className="actions">
+        <DownloadLink/>
+        <Link className="button" to="/guide/">快速上手<ArrowRight size={17}/></Link>
+      </div>
+      <p className="note">Apple Silicon · 临时签名，未经 Apple 公证</p>
+    </section>
+    <Preview/>
+    <section className="terminal">
+      <div><h2><SquareTerminal size={26}/>在终端里继续写</h2>
+        <p>打开文稿、提取大纲，或将 Markdown 导出为 HTML。</p>
+        <Link to="/cli/">生成命令 <ArrowRight size={16}/></Link>
+      </div>
+      <pre><span>$</span> jimo open notes.md{'\n'}<span>$</span> jimo outline notes.md --json{'\n'}<span>$</span> jimo export notes.md -o notes.html</pre>
+    </section>
+  </main>
+}

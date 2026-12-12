@@ -1,0 +1,14 @@
+{
+  "name": "jimo-workspace",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "pnpm --filter @jimo/web dev",
+    "desktop": "pnpm --filter @jimo/desktop dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "package:mac": "pnpm --filter @jimo/desktop package:mac",
+    "build:pages": "pnpm --filter @jimo/web build:pages",
+    "preview": "pnpm --filter @jimo/web preview"
+  }
+}

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"jimo/locales"
+	"jimo/apps/desktop/locales"
 
 	"github.com/nsgo-dev/nsgo"
 	"github.com/nsgo-dev/nsgo/base/editor"

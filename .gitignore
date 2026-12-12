@@ -1,7 +1,15 @@
-/.nsgo/
-/dist/
 /mdeditor
 /jimo
 /.test-log
 /.native-log
 /.build-log
+
+node_modules/
+dist/
+.nsgo/
+.tanstack/
+.output/
+.vite/
+/output/
+/.playwright-cli/
+.DS_Store
