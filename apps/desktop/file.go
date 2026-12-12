@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/yuin/goldmark/text"
 )
 
 type document struct {
@@ -107,9 +109,12 @@ func (d document) replace(data []byte) error {
 }
 
 func exportHTML(title, source string) ([]byte, error) {
+	data := []byte(source)
+	root := markdown.Parser().Parse(text.NewReader(data))
+	lang := prepareTypography(root, data)
 	var b bytes.Buffer
-	fmt.Fprintf(&b, `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>body{max-width:46rem;margin:4rem auto;padding:0 2rem;font:17px/1.7 system-ui;color:#37352f;overflow-wrap:anywhere}pre,code{background:#f6f5f4;border-radius:6px}pre{padding:1em;overflow:auto}blockquote{margin-left:0;padding-left:1em;border-left:3px solid #c8c4be}table{border-collapse:collapse}td,th{border:1px solid #e5e3df;padding:.4em .8em}img{max-width:100%%}a{color:#0075de}</style><body>`, html.EscapeString(title))
-	if err := markdown.Convert([]byte(source), &b); err != nil {
+	fmt.Fprintf(&b, `<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>body{max-width:46rem;margin:4rem auto;padding:0 2rem;font:17px/1.7 system-ui;color:#37352f;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate;text-align:left;background:#f6f5f4;border-radius:6px}pre{padding:1em;overflow:auto}blockquote{margin-inline-start:0;padding-inline-start:1em;border-inline-start:3px solid #c8c4be}table{border-collapse:collapse}td,th{border:1px solid #e5e3df;padding:.4em .8em}img{max-width:100%%}a{color:#0075de}</style><body>`, lang, html.EscapeString(title))
+	if err := markdown.Renderer().Render(&b, data, root); err != nil {
 		return nil, err
 	}
 	b.WriteString("</body></html>")

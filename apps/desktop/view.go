@@ -49,7 +49,7 @@ func (w *workspace) view() core.Node {
 		}},
 		w.status(),
 		w.linkDialog(),
-		w.pdfDialog(), w.clipsDialog(), w.compareDialog(),
+		w.pdfDialog(), w.clipsDialog(), w.compareDialog(), w.languageDialog(),
 	}}
 }
 
@@ -193,13 +193,16 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 	w.mount.Get()
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
 	if w.source.GetUntracked() {
-		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, Language: "markdown", SoftWrap: true, Style: panel,
+		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
 			OnChange: func(v string) { w.raw = v; bump(w.content) },
 			Search:   func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	}
 	panel.MaxWidth = core.Pt(840)
+	panel.WritingDirection = core.WritingAuto
+	panel.LayoutDirection = core.DirectionLTR
 	return richview.View{Editor: w.rich.Session, Ref: &w.richRef, BubbleMenu: w.selectionActions, BubbleMenuOffset: 6, Label: w.msg().Body(), TestID: "writing", Placeholder: w.msg().Placeholder(), Style: panel, Styles: writingStyles(),
-		NodeViews: map[string]rich.NodeView{"image": w.image, "inlineImage": w.image},
+		NodeViews: map[string]rich.NodeView{"image": w.image, "inlineImage": w.image,
+			"blockquote": directedBlock, "bulletList": directedBlock, "orderedList": directedBlock, "taskList": directedBlock, "table": directedBlock},
 		OnPasteFiles: func(paths []string) {
 			for _, p := range paths {
 				w.addImage(p)
@@ -234,7 +237,7 @@ func writingStyles() rich.Styles {
 			"heading[level=1]": heading(36, 48, 12), "heading[level=2]": heading(25, 36, 18), "heading[level=3]": heading(21, 32, 14),
 			"heading[level=4]": heading(19, 30, 12), "heading[level=5]": heading(17, 27, 10), "heading[level=6]": heading(16, 25, 8),
 			"blockquote":  {BorderColor: accent, Color: muted, Padding: core.Edges{Left: 16, Top: 4, Bottom: 4}},
-			"codeBlock":   {FontSize: 15, LineHeight: 24, Color: body, Background: surface, CornerRadius: 8, Padding: core.All(16)},
+			"codeBlock":   {LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR, FontSize: 15, LineHeight: 24, Color: body, Background: surface, CornerRadius: 8, Padding: core.All(16)},
 			"tableHeader": {Background: surface, BorderColor: line, Padding: core.Symmetric(7, 12)},
 			"tableCell":   {BorderColor: line, Padding: core.Symmetric(7, 12)},
 		},
@@ -298,7 +301,8 @@ func (w *workspace) status() core.Node {
 					w.showClips()
 				}
 			}},
-			w.languageMenu(), divider(), ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
+			ui.Button{Variant: ui.ButtonGhost, TestID: "language", Label: w.msg().Language(), Icon: lucide.Languages,
+				OnPress: func() { w.choosingLanguage.Set(true) }}, divider(), ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
 				if w.source.Get() {
 					return w.msg().BackToEditor()
 				}

@@ -19,12 +19,12 @@ h3 { font-size: 1.5rem; }
 h4 { font-size: 1.25rem; }
 h5, h6 { font-size: 1rem; }
 h6 { color: #777; }
-ul, ol { padding-left: 3rem; }
-li { padding-left: .05rem; margin: .45rem 0; }
+ul, ol { padding-inline-start: 3rem; }
+li { padding-inline-start: .05rem; margin: .45rem 0; }
 li > ul, li > ol, li > p { margin: 0; }
 li > pre:last-child { margin-bottom: 1.15rem; }
 a { color: #4183c4; text-decoration: underline; }
-blockquote { margin-left: 0; padding-left: 1rem; color: #777; border-left: .25rem solid #ddd; }
+blockquote { margin-inline-start: 0; padding-inline-start: 1rem; color: #777; border-inline-start: .25rem solid #ddd; }
 hr { border: none; height: .2rem; background: #eee; margin: 1.5rem 0; }
 img { max-width: 100%; max-height: 720pt; }
 table { width: 100%; border-collapse: collapse; break-inside: avoid; overflow-wrap: break-word; }
@@ -35,7 +35,7 @@ thead { display: table-header-group; }
 thead, tbody tr:nth-child(even) { background: #f8f8f8; }
 :lang(ja) { --cjk: "Hiragino Sans"; }
 :lang(ko) { --cjk: "Apple SD Gothic Neo"; }
-pre, code { font-family: Courier, var(--cjk, "PingFang SC"), monospace; background: #f8f8f8; border: .6pt solid #e7eaed; border-radius: 2pt; }
+pre, code { direction: ltr; unicode-bidi: isolate; text-align: left; font-family: Courier, var(--cjk, "PingFang SC"), monospace; background: #f8f8f8; border: .6pt solid #e7eaed; border-radius: 2pt; }
 /* Integer CSS pixels keep PDFKit from moving underscores to separate lines. */
 code { font-size: 11px; padding: 0 .15em; }
 pre { font-size: 11px; line-height: 12.66pt; padding: .58rem .9rem; white-space: pre-wrap; tab-size: 4; }

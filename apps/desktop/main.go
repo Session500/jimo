@@ -48,6 +48,7 @@ type workspace struct {
 	change                            *core.Signal[*comparison]
 	comparing                         *core.Signal[bool]
 	language                          *core.Signal[string]
+	choosingLanguage                  *core.Signal[bool]
 	preview                           *core.Signal[*proof]
 	printing                          *core.Signal[bool]
 	editorArea                        core.Ref
@@ -81,6 +82,8 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
 	lang, _ := cx.Storage().GetItem(languageKey)
+	lang = savedLanguage(lang)
+	w.choosingLanguage = core.NewSignal(cx, false)
 	w.language = core.NewSignal(cx, lang)
 	if lang != "" {
 		cx.SetLocale(lang)
@@ -141,21 +144,7 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 			w.closeWindow(cx.Quit)
 		}
 	})
-	for key, action := range map[string]func(){
-		"mod+k": w.editLink, "mod+q": cx.RequestQuit,
-		"mod+p":       w.previewPDF,
-		"mod+shift+e": func() { w.addClip(false) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
-		"mod+w": func() {
-			if win := cx.CurrentWindow(); win != nil {
-				w.closeWindow(win.Close)
-			} else {
-				cx.RequestQuit()
-			}
-		},
-		"mod+n": w.newFile, "mod+o": w.pick, "mod+s": w.save, "mod+shift+s": w.saveAs,
-		"mod+/": w.toggleSource, "mod+f": w.showSearch, "mod+g": func() { w.find(false) }, "mod+shift+g": func() { w.find(true) },
-		"mod+shift+f": w.toggleFocus, "mod+shift+o": w.toggleOutline,
-	} {
+	for key, action := range w.shortcuts() {
 		cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways}, action)
 		// Focus-local shortcuts take precedence over the editor's own keymap.
 		cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways, FocusWithin: &w.editorArea}, action)
@@ -171,6 +160,44 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 		cx.Env().Language()
 		return core.Func(func(*core.Scope) core.Node { return w.view() })
 	})
+}
+
+func (w *workspace) shortcuts() map[string]func() {
+	cx := w.cx
+	return map[string]func(){
+		"mod+k": w.editLink, "mod+q": cx.RequestQuit,
+		"mod+p":       w.previewPDF,
+		"mod+shift+e": func() { w.addClip(false) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
+		"mod+w": func() {
+			if win := cx.CurrentWindow(); win != nil {
+				w.closeWindow(win.Close)
+			} else {
+				cx.RequestQuit()
+			}
+		},
+		"mod+n": w.newFile, "mod+o": w.pick, "mod+s": w.save, "mod+shift+s": w.saveAs,
+		"mod+/": w.toggleSource, "mod+f": w.showSearch, "mod+g": func() { w.find(false) }, "mod+shift+g": func() { w.find(true) },
+		"mod+shift+f": w.toggleFocus, "mod+shift+o": w.toggleOutline,
+	}
+}
+
+// The rich editor can receive a shortcut directly when focus returns
+// from a native dialog. Use the same actions as the window bindings.
+func (w *workspace) editorShortcuts() rich.Extension {
+	return rich.Extension{Name: "workspaceShortcuts", Priority: rich.DefaultPriority + 1,
+		Keys: func(*rich.Schema) map[string]rich.Command {
+			keys := make(map[string]rich.Command)
+			for key, action := range w.shortcuts() {
+				keys[strings.ReplaceAll(key, "+", "-")] = func(_ *rich.State, dispatch func(*rich.Transaction)) bool {
+					if dispatch != nil {
+						action()
+					}
+					return true
+				}
+			}
+			return keys
+		},
+	}
 }
 
 func (w *workspace) name() string {
@@ -241,7 +268,7 @@ func (w *workspace) load(d document, sample bool) {
 	w.message("")
 	w.searching.Set(false)
 	w.query.Set("")
-	m, err := parse(w.raw, w.openURL)
+	m, err := parse(w.raw, w.openURL, w.editorShortcuts())
 	w.attach(m)
 	if err != nil {
 		w.message(describeError(w.msg(), err))
@@ -259,7 +286,7 @@ func (w *workspace) toggleSource() {
 			line = sels[len(sels)-1].Head.Line
 		}
 		if w.rich == nil || w.rich.value() != w.raw {
-			m, err := parse(w.raw, w.openURL)
+			m, err := parse(w.raw, w.openURL, w.editorShortcuts())
 			if err != nil {
 				w.report(err)
 				return

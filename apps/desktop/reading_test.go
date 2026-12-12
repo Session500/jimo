@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"jimo/apps/desktop/locales"
+
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
@@ -87,23 +89,25 @@ func TestLanguageSwitch(t *testing.T) {
 	app := nsgotest.Start(t, root, nsgotest.Size(800, 480), nsgotest.Locale("en-US"))
 	app.Press("id:new")
 	app.Type("role:textbox", "draft")
-	for _, test := range []struct{ lang, label string }{
-		{"zh-Hant", "匯出 PDF…"}, {"ja", "PDF に書き出す…"}, {"zh-Hans", "导出 PDF…"},
-		{"en", "Export PDF…"}, {"fr", "Exporter en PDF…"}, {"es", "Exportar a PDF…"},
-		{"pt-BR", "Exportar PDF…"}, {"vi", "Xuất PDF…"}, {"ko", "PDF로 내보내기…"},
-		{"de", "Als PDF exportieren…"}, {"", "Export PDF…"},
-	} {
+	for _, tag := range append(locales.Catalog.Languages(), "") {
 		app.Press("id:language")
-		app.WaitFor("id:lang-"+test.lang, time.Second)
-		app.Press("id:lang-" + test.lang)
+		app.WaitFor("id:language-results", time.Second)
+		if tag != "" {
+			app.Type("id:language-results >> role:textbox", tag)
+			app.WaitFor("id:lang-"+tag, time.Second)
+			app.Key("enter")
+		} else {
+			app.Press("id:lang-system")
+		}
+		app.WaitForGone("id:language-results", time.Second)
 		app.WaitFor("id:rich-editor-content >> text:draft", 2*time.Second)
 		app.Press("id:file-menu")
-		app.WaitFor("text:"+test.label, time.Second)
-		if lang, ok := app.Storage().GetItem(languageKey); lang != test.lang || ok != (test.lang != "") {
-			t.Fatalf("selected %q, storage = %q, present = %t", test.lang, lang, ok)
+		app.WaitFor("text:"+locales.In(tag).ExportPdf(), time.Second)
+		if lang, ok := app.Storage().GetItem(languageKey); lang != tag || ok != (tag != "") {
+			t.Fatalf("selected %q, storage = %q, present = %t", tag, lang, ok)
 		}
-		if test.lang != "" {
-			captureTest(t, app, "language-"+test.lang)
+		if tag == "ar" || tag == "de" || tag == "hi" || tag == "th" || tag == "ja" {
+			captureTest(t, app, "language-"+tag)
 		}
 		app.Press("id:focus-from-menu")
 		app.WaitFor("id:exit-focus", time.Second)

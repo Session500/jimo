@@ -1,6 +1,10 @@
 # Jimo desktop
 
-Use the language button in the bottom-right corner to follow the system language or save a preference. Jimo supports Deutsch, English, Español, Français, 日本語, 한국어, Português (Brasil), Tiếng Việt, 简体中文 and 繁體中文. Switching languages updates the unedited welcome document and leaves your own text intact.
+Open the language picker in the status bar to follow the system or save a preference. Search using a language’s own name, its name in the current UI or English, or a language code such as `ar`, `pt-BR` or `zh-TW`. Arrow keys move through results and Return applies a choice. Escape clears a search or closes the picker. Changing languages updates the untouched welcome document and leaves your own text intact.
+
+The picker lists the [bundled languages](locales/) automatically. Arabic, Hebrew, Persian and Urdu use a mirrored interface. Paragraphs follow their own writing direction. Source and code blocks stay left to right. HTML and PDF export infer direction from the content of each block, independently of the UI language. Language hints for font selection are heuristic, especially for scripts shared by multiple languages.
+
+The new translations are machine-assisted. Corrections from native speakers are welcome. The app uses static resources and needs no translation service.
 
 ## Reading and export
 
@@ -33,4 +37,5 @@ go test ./...
 go vet ./...
 ```
 
-On macOS with Chrome or Chromium installed, run `JIMO_TEST_PDF=1 go test -count=1 ./...` to include PDF export. Run `nsgo test -target macos -run '^TestLanguageSwitch$'` for the native menu and draft-preservation test.
+On macOS with Chrome or Chromium installed, run `JIMO_TEST_PDF=1 go test -count=1 ./...` to include PDF export. Run `nsgo test -target macos -timeout 6m -run '^Test(LanguageSwitch|LanguagePicker|SavedLanguage|BidiWorkspace)
+` for native language selection, a mixed Arabic/English draft and switching between rendered and source views.

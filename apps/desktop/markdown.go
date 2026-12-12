@@ -33,7 +33,7 @@ type manuscript struct {
 
 var sourceOnly = issue(locales.Messages.SourceOnly)
 
-func parse(source string, open func(string)) (*manuscript, error) {
+func parse(source string, open func(string), extra ...rich.Extension) (*manuscript, error) {
 	data := []byte(source)
 	ctx := parser.NewContext()
 	root := markdown.Parser().Parse(text.NewReader(data), parser.WithContext(ctx))
@@ -85,7 +85,7 @@ func parse(source string, open func(string)) (*manuscript, error) {
 		return false
 	})
 	exts = append(exts, rich.TableKit(rich.TableOptions{}), rich.Extension{Name: "inlineImage", Nodes: []rich.NodeSpec{{Name: "inlineImage", Inline: true, Group: "inline", Atom: true, Attrs: []rich.AttrSpec{{Name: "src"}, {Name: "alt", HasDefault: true}, {Name: "title", HasDefault: true}}}}})
-	s, err := rich.NewSession(rich.SessionConfig{Extensions: exts, Markdown: source})
+	s, err := rich.NewSession(rich.SessionConfig{Extensions: append(exts, extra...), Markdown: source})
 	if err != nil {
 		return nil, err
 	}

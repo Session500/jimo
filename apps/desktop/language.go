@@ -3,40 +3,38 @@ package main
 import (
 	"errors"
 	"os"
+	"slices"
 	"strings"
 
 	"jimo/apps/desktop/locales"
-
-	"github.com/nsgo-dev/nsgo/core"
-	"github.com/nsgo-dev/nsgo/icons/lucide"
-	"github.com/nsgo-dev/nsgo/ui"
 )
 
 func (w *workspace) msg() locales.Messages { return locales.For(w.cx) }
 
 const languageKey = "language"
 
-func (w *workspace) languageMenu() core.Node {
-	item := func(lang, label string) core.Node {
-		return ui.MenuItem{Text: label, TestID: "lang-" + lang, Checked: func() bool { return w.language.Get() == lang }, OnSelect: func() {
-			w.language.Set(lang)
-			w.cx.SetLocale(lang)
-			if lang == "" {
-				w.cx.Storage().RemoveItem(languageKey)
-			} else {
-				w.cx.Storage().SetItem(languageKey, lang)
-			}
-			if w.sample && !w.dirty() {
-				w.load(document{original: welcome(w.msg())}, true)
-			}
-			w.message("")
-		}}
+func (w *workspace) setLanguage(lang string) {
+	if lang == w.language.Get() {
+		return
 	}
-	items := []core.Node{item("", w.msg().LanguageSystem()), ui.MenuSeparator{}}
-	for _, lang := range locales.Catalog.Languages() {
-		items = append(items, item(lang, locales.In(lang).LanguageName()))
+	w.language.Set(lang)
+	w.cx.SetLocale(lang)
+	if lang == "" {
+		w.cx.Storage().RemoveItem(languageKey)
+	} else {
+		w.cx.Storage().SetItem(languageKey, lang)
 	}
-	return ui.Menu{Placement: core.PlaceTop, Align: core.AlignEnd, Label: w.msg().Language(), TestID: "language", Trigger: ui.Button{Variant: ui.ButtonGhost, Label: w.msg().Language(), Icon: lucide.Languages}, Children: items}
+	if w.sample && !w.dirty() {
+		w.load(document{original: welcome(w.msg())}, true)
+	}
+	w.message("")
+}
+
+func savedLanguage(tag string) string {
+	if slices.Contains(locales.Catalog.Languages(), tag) {
+		return tag
+	}
+	return ""
 }
 
 func cliMessages() locales.Messages {

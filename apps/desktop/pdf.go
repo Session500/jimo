@@ -32,6 +32,7 @@ import (
 	gmhtml "github.com/yuin/goldmark/renderer/html"
 	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
+	"golang.org/x/text/unicode/norm"
 )
 
 //go:embed assets/fonts/OpenSans.ttf
@@ -94,8 +95,8 @@ func (printCode) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 func slug(title string) string {
 	var b strings.Builder
 	dash := false
-	for _, r := range strings.ToLower(title) {
-		if unicode.IsLetter(r) || unicode.IsNumber(r) || r == '_' {
+	for _, r := range strings.ToLower(norm.NFC.String(title)) {
+		if unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) || r == '_' {
 			if dash && b.Len() > 0 {
 				b.WriteByte('-')
 			}
@@ -136,7 +137,21 @@ func resolveID(ids []string, target string) int {
 			match = i
 		}
 	}
-	return match
+	if match >= 0 {
+		return match
+	}
+	// Older versions omitted combining marks from anchors.
+	for i, id := range ids {
+		if strings.Map(func(r rune) rune {
+			if unicode.IsMark(r) {
+				return -1
+			}
+			return r
+		}, id) == normalized {
+			return i
+		}
+	}
+	return -1
 }
 
 // Only embed raster images below the document directory. Never expose a file URL to the printer.
@@ -175,21 +190,6 @@ func printImage(file, src string) ([]byte, error) {
 		return nil, err
 	}
 	return []byte("data:image/" + kind + ";base64," + base64.StdEncoding.EncodeToString(data)), nil
-}
-
-func documentLanguage(src string) string {
-	for _, r := range src {
-		if unicode.Is(unicode.Hiragana, r) || unicode.Is(unicode.Katakana, r) {
-			return "ja"
-		}
-		if unicode.Is(unicode.Hangul, r) {
-			return "ko"
-		}
-	}
-	if strings.IndexFunc(src, func(r rune) bool { return unicode.Is(unicode.Han, r) }) >= 0 {
-		return "zh"
-	}
-	return "en"
 }
 
 func printDocument(title, file, source string) ([]byte, error) {
@@ -253,7 +253,7 @@ func printDocument(title, file, source string) ([]byte, error) {
 		}
 	}
 	var b bytes.Buffer
-	b.WriteString(`<!doctype html><html lang="` + documentLanguage(source) + `"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'"><title>`)
+	b.WriteString(`<!doctype html><html lang="` + prepareTypography(root, data) + `"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'"><title>`)
 	b.WriteString(html.EscapeString(title))
 	b.WriteString(`</title><style>@font-face{font-family:"Open Sans";font-weight:300 800;src:url(data:font/ttf;base64,`)
 	b.WriteString(base64.StdEncoding.EncodeToString(openSans))
