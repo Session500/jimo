@@ -4,6 +4,7 @@ import (
 	"jimo/apps/desktop/locales"
 
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,6 +17,8 @@ import (
 )
 
 type proof struct {
+	invalid     string
+	layout      pageLayout
 	title, path string
 	digest      [32]byte
 	data, image []byte
@@ -26,12 +29,19 @@ func (w *workspace) previewPDF() {
 	if w.pending || w.printing.GetUntracked() || w.preview.GetUntracked() != nil {
 		return
 	}
+	w.renderProof(savedLayout(w.cx))
+}
+func (w *workspace) renderProof(layout pageLayout) {
+	if w.printing.GetUntracked() || w.pending {
+		return
+	}
+	prev := w.preview.GetUntracked()
 	title := strings.TrimSuffix(w.name(), filepath.Ext(w.name()))
-	path, source, ctx := w.file.path, w.value(), w.cx.Context()
+	path, source, ctx := w.file.path, w.value(), w.ctx
 	w.printing.Set(true)
 	go func() {
-		content, err := printDocument(title, path, source)
-		p := &proof{title: title, path: path, digest: sha256.Sum256(content)}
+		content, err := printLayout(title, path, source, layout)
+		p := &proof{layout: layout, title: title, path: path, digest: sha256.Sum256(content)}
 		if err == nil {
 			p.data, err = printPDF(ctx, content)
 		}
@@ -40,22 +50,40 @@ func (w *workspace) previewPDF() {
 		}
 		w.cx.Post(func() {
 			w.printing.Set(false)
-			if err != nil {
-				w.report(err)
+			if w.preview.GetUntracked() != prev {
 				return
 			}
 			if path != w.file.path || source != w.value() {
 				w.message(w.msg().PreviewAgain())
 				return
 			}
+			if err != nil {
+				if link, ok := err.(*missingLink); ok && prev == nil {
+					w.missing.Set(link)
+				} else if prev == nil {
+					// Keep the layout controls accessible even when a saved
+					// paper size is too narrow for a different document.
+					p.invalid = describeError(w.msg(), err)
+					w.preview.Set(p)
+				} else {
+					w.report(err)
+				}
+				return
+			}
 			w.preview.Set(p)
+			if prev != nil {
+				b, _ := json.Marshal(layout)
+				if err := w.cx.Storage().SetItem(layoutKey, string(b)); err != nil {
+					w.report(err)
+				}
+			}
 		})
 	}()
 }
 
 func (w *workspace) turnPage(delta int) {
 	p := w.preview.GetUntracked()
-	if p == nil || p.page+delta < 0 || p.page+delta >= p.count {
+	if p == nil || w.printing.GetUntracked() || p.page+delta < 0 || p.page+delta >= p.count {
 		return
 	}
 	next := *p
@@ -63,7 +91,7 @@ func (w *workspace) turnPage(delta int) {
 	go func() {
 		img, _, err := pdfPage(p.data, next.page)
 		w.cx.Post(func() {
-			if w.preview.GetUntracked() != p {
+			if w.preview.GetUntracked() != p || w.printing.GetUntracked() {
 				return
 			}
 			if err != nil {
@@ -83,7 +111,7 @@ func (p *proof) check(file document, source string) error {
 			return errChanged
 		}
 	}
-	content, err := printDocument(p.title, file.path, source)
+	content, err := printLayout(p.title, file.path, source, p.layout)
 	if err != nil {
 		return err
 	}
@@ -95,7 +123,7 @@ func (p *proof) check(file document, source string) error {
 
 func (w *workspace) savePDF() {
 	p := w.preview.GetUntracked()
-	if p == nil || w.pending {
+	if p == nil || p.invalid != "" || w.pending || w.printing.GetUntracked() {
 		return
 	}
 	w.pending = true
@@ -127,15 +155,20 @@ func (w *workspace) pdfDialog() core.Node {
 			}
 		},
 		Style: core.Style{Width: core.Pt(766)},
-		Children: []core.Node{core.Dynamic(func(cx *core.Scope) core.Node {
+		Children: []core.Node{w.layoutControls(), core.Dynamic(func(cx *core.Scope) core.Node {
 			p := w.preview.Get()
 			if p == nil {
 				return nil
 			}
-			area := core.Style{Height: core.Pt(min(850, cx.Env().Window().Height-200)), Background: surface, Padding: core.All(8)}
+			area := core.Style{Height: core.Pt(min(850, cx.Env().Window().Height-244)), Background: surface, Padding: core.All(8)}
+			if p.invalid != "" {
+				return core.View{Style: area.Merge(core.Style{AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Padding: core.All(24)}), Children: []core.Node{
+					core.Text{TestID: "print-error", Content: p.invalid, Style: caption.Merge(core.Style{Color: body})},
+				}}
+			}
 			img := core.Image{Label: w.msg().PdfPage(), Source: core.ImageSource{Data: p.image}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}}
 			if zoom.Get() {
-				img.Style = core.Style{Width: core.Pct(100), AspectRatio: 595.0 / 842, FlexShrink: core.NoShrink}
+				img.Style = core.Style{Width: core.Pct(100), AspectRatio: p.layout.aspect(), FlexShrink: core.NoShrink}
 				return core.Scroll{Style: area, Children: []core.Node{img}}
 			}
 			return core.View{Style: area, Children: []core.Node{img}}
@@ -143,8 +176,11 @@ func (w *workspace) pdfDialog() core.Node {
 		Footer: []core.Node{
 			icon("pdf-prev", w.msg().PreviousPage(), "", lucide.ChevronLeft, func() { w.turnPage(-1) }),
 			core.Text{Style: caption, ContentFunc: func() string {
-				if p := w.preview.Get(); p != nil {
-					return fmt.Sprintf("%d / %d   ·   A4", p.page+1, p.count)
+				if w.printing.Get() {
+					return w.msg().Printing()
+				}
+				if p := w.preview.Get(); p != nil && p.invalid == "" {
+					return fmt.Sprintf("%d / %d   ·   %s", p.page+1, p.count, p.layout.size())
 				}
 				return ""
 			}},
@@ -156,6 +192,6 @@ func (w *workspace) pdfDialog() core.Node {
 				return icon("pdf-zoom", w.msg().ZoomIn(), "", lucide.ZoomIn, func() { zoom.Set(true) })
 			}), space(),
 			ui.Button{Text: w.msg().Cancel(), Variant: ui.ButtonSecondary, OnPress: closePreview},
-			ui.Button{Text: w.msg().SavePdf(), TestID: "pdf-save", OnPress: w.savePDF},
+			ui.Button{Text: w.msg().SavePdf(), TestID: "pdf-save", Disabled: func() bool { p := w.preview.Get(); return w.printing.Get() || p == nil || p.invalid != "" }, OnPress: w.savePDF},
 		}}
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"os"
@@ -32,7 +33,7 @@ func startEditor(req launchRequest) {
 		opts = append(opts, nsgo.LaunchFiles(func([]string) []string { return []string{path} }))
 		req.doc = nil
 	}
-	nsgo.Run(func(cx *core.Scope) core.Node { return editorRoot(cx, req) }, opts...)
+	nsgo.Run(func(cx *core.Scope) core.Node { return editorWithData(cx, req, cx.DataDir()) }, opts...)
 }
 
 func welcome(m locales.Messages) string {
@@ -41,6 +42,14 @@ func welcome(m locales.Messages) string {
 }
 
 type workspace struct {
+	missing                           *core.Signal[*missingLink]
+	ctx                               context.Context
+	recovery                          recoveryStore
+	reader                            *core.Signal[string]
+	typewriter                        *core.Signal[bool]
+	scroll                            *core.Ref
+	centerCancel                      func() bool
+	review                            *revisionReview
 	richRef                           rich.Ref
 	clips                             notebook
 	origin                            int
@@ -74,13 +83,18 @@ func root(cx *core.Scope) core.Node {
 	return editorRoot(cx, launchRequest{})
 }
 
-func editorRoot(cx *core.Scope, req launchRequest) core.Node {
-	w := &workspace{cx: cx, clips: newNotebook(cx), change: core.NewSignal[*comparison](cx, nil), comparing: core.NewSignal(cx, false), mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
+func editorRoot(cx *core.Scope, req launchRequest) core.Node { return editorWithData(cx, req, "") }
+func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
+	w := &workspace{cx: cx, ctx: cx.Context(), clips: newNotebook(cx), change: core.NewSignal[*comparison](cx, nil), comparing: core.NewSignal(cx, false), mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
 		preview: core.NewSignal[*proof](cx, nil), printing: core.NewSignal(cx, false),
 		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
 		replacement: core.NewSignal(cx, ""),
 		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
+	w.missing = core.NewSignal[*missingLink](cx, nil)
+	w.reader = core.NewSignal(cx, "")
+	w.typewriter = core.NewSignal(cx, false)
+	cx.SetScrollbars(w)
 	lang, _ := cx.Storage().GetItem(languageKey)
 	lang = savedLanguage(lang)
 	w.choosingLanguage = core.NewSignal(cx, false)
@@ -124,6 +138,8 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 		}
 		cx.SetTitle(name + " — " + locales.AppName(cx))
 	})
+	w.initRecovery(dir)
+	w.rememberFile()
 	w.watchFile()
 	cx.OnOpenFiles(func(paths []string) {
 		if len(paths) > 0 {
@@ -132,14 +148,14 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 	})
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
-			if w.pending || w.dirty() || w.clips.unsaved {
+			if !w.recovery.closed && (w.pending || w.needsDraft()) {
 				e.Cancel()
 				w.closeWindow(win.Close)
 			}
 		})
 	}
 	cx.OnQuitRequest(func(q *core.QuitRequest) {
-		if !q.Forced() && (w.pending || w.dirty() || w.clips.unsaved) {
+		if !q.Forced() && !w.recovery.closed && (w.pending || w.needsDraft()) {
 			q.Cancel()
 			w.closeWindow(cx.Quit)
 		}
@@ -170,7 +186,7 @@ func (w *workspace) bindShortcut(cx *core.Scope, key string, action func()) {
 func (w *workspace) shortcuts() map[string]func() {
 	cx := w.cx
 	return map[string]func(){
-		"mod+k": w.editLink, "mod+q": cx.RequestQuit,
+		"mod+shift+r": w.readOnly, "mod+alt+t": w.toggleTypewriter, "mod+k": w.editLink, "mod+q": cx.RequestQuit,
 		"mod+p":       w.previewPDF,
 		"mod+shift+e": func() { w.addClip(false) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
 		"mod+w": func() {
@@ -257,6 +273,7 @@ func (w *workspace) attach(m *manuscript) {
 	w.stop = m.Subscribe(func(st *rich.State, _ []*rich.Transaction) {
 		w.inTable.Set(m.IsActive("table", nil))
 		bump(w.revision)
+		w.centerCaret()
 		if prev != st.Doc {
 			prev = st.Doc
 			bump(w.content)
@@ -266,10 +283,14 @@ func (w *workspace) attach(m *manuscript) {
 
 func (w *workspace) load(d document, sample bool) {
 	w.origin++
+	w.review = nil
 	w.change.Set(nil)
+	w.missing.Set(nil)
+	w.reader.Set("")
 	w.comparing.Set(false)
 	w.preview.Set(nil)
 	w.file, w.raw, w.sample = d, d.original, sample
+	w.rememberFile()
 	w.message("")
 	w.searching.Set(false)
 	w.query.Set("")
@@ -429,6 +450,7 @@ func (w *workspace) write(as bool, next func()) {
 		}
 		bump(w.content)
 		w.change.Set(nil)
+		w.rememberFile()
 		w.message(w.msg().Saved())
 		if next != nil && !w.dirty() {
 			next()
@@ -470,19 +492,15 @@ func samePath(file, path string) bool {
 	b, f := os.Stat(file)
 	return path == file || e == nil && f == nil && os.SameFile(a, b)
 }
-func (w *workspace) export() {
-	name := strings.TrimSuffix(w.name(), filepath.Ext(w.name()))
-	data, err := exportHTML(name, w.value())
-	if err != nil {
-		w.report(err)
-		return
-	}
+func (w *workspace) saveHTML(name string, data []byte) {
+	w.pending = true
 	w.cx.SaveFile(core.SaveOptions{Name: name + ".html", Data: data, Accept: func(path string) error {
 		if w.sameFile(path) {
 			return issue(locales.Messages.NoOverwrite)
 		}
 		return nil
 	}}, func(saved bool, _ string, err error) {
+		w.pending = false
 		if err != nil {
 			w.report(err)
 		} else if saved {

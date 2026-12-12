@@ -8,10 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/ui"
-	"github.com/nsgo-dev/nsgo/ui/diff"
 )
 
 type location struct {
@@ -213,19 +211,20 @@ func relocated(before, after string, line int) int {
 }
 
 type comparison struct {
-	old, new string
+	old      string
+	incoming document
 	conflict bool
 }
 
 func (w *workspace) refresh(d document) {
 	if w.dirty() || w.source.GetUntracked() || !w.rich.State().Selection.Empty() {
-		w.change.Set(&comparison{w.value(), d.original, true})
+		w.change.Set(&comparison{w.value(), d, true})
 		return
 	}
 	line := relocated(w.file.original, d.original, w.readingLine())
 	old := w.file.original
 	w.load(d, false)
-	w.change.Set(&comparison{old, d.original, false})
+	w.change.Set(&comparison{old, d, false})
 	w.jump(line)
 	w.message(w.msg().Updated())
 }
@@ -269,7 +268,7 @@ func (w *workspace) watchFile() {
 		}
 		again := func() { w.cx.AfterFunc(1200*time.Millisecond, tick) }
 		path, id := w.file.path, w.origin
-		if path == "" || w.pending || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() {
+		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() {
 			again()
 			return
 		}
@@ -282,7 +281,7 @@ func (w *workspace) watchFile() {
 			d, err := readDocument(path)
 			w.cx.Post(func() {
 				defer again()
-				if err != nil || path != w.file.path || d.path != path || id != w.origin || w.pending {
+				if err != nil || path != w.file.path || d.path != path || id != w.origin || w.pending || w.comparing.GetUntracked() {
 					candidate = nil
 					return
 				}
@@ -318,43 +317,8 @@ func (w *workspace) changeBar(cx *core.Scope) core.Node {
 		}
 		return core.View{Style: row.Merge(core.Style{Padding: core.Symmetric(4, 16), Background: lavender}), Children: []core.Node{
 			core.Text{Content: label, Style: caption.Merge(core.Style{Color: body})}, space(),
-			ui.Button{TestID: "compare", Text: m.Compare(), Variant: ui.ButtonGhost, OnPress: func() { w.comparing.Set(true) }},
+			ui.Button{TestID: "compare", Text: m.Compare(), Variant: ui.ButtonGhost, OnPress: func() { w.compareDisk(c) }},
 			ui.Button{Text: m.Close(), Variant: ui.ButtonGhost, OnPress: func() { w.change.Set(nil) }},
 		}}
 	})
-}
-
-func (w *workspace) compareDialog() core.Node {
-	m := w.msg()
-	close := func() { w.comparing.Set(false) }
-	return ui.Dialog{TestID: "comparison", Title: m.Compare(), Open: w.comparing.Get, OnOpenChange: func(open bool, _ base.Reason) {
-		if !open {
-			close()
-		}
-	}, Style: core.Style{Width: core.Pt(960)},
-		Children: []core.Node{core.Dynamic(func(cx *core.Scope) core.Node {
-			c := w.change.Get()
-			if c == nil {
-				return nil
-			}
-			before, label := c.old, m.PreviousVersion()
-			if c.conflict {
-				before, label = w.value(), m.HereVersion()
-			}
-			return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
-				core.Text{Style: caption, Content: label + "   →   " + m.DiskVersion()},
-				diff.View{TestID: "disk-diff", OldValue: func() string { return before }, NewValue: func() string { return c.new }, Language: "markdown", SoftWrap: true, Style: core.Style{Height: core.Pt(min(570, cx.Env().Window().Height-230))}},
-			}}
-		})},
-		Footer: []core.Node{ui.Button{Text: m.Close(), Variant: ui.ButtonSecondary, OnPress: close}, space(),
-			core.Show{When: func() bool { c := w.change.Get(); return c != nil && c.conflict }, Then: func(*core.Scope) core.Node {
-				return core.View{Style: row, Children: []core.Node{
-					ui.Button{Text: m.SaveAs(), OnPress: func() { close(); w.saveAs() }},
-					ui.Button{Text: m.Reload(), Variant: ui.ButtonSecondary, OnPress: func() {
-						close()
-						w.guard(func() { w.open(w.file.path) })
-					}},
-				}}
-			}},
-		}}
 }

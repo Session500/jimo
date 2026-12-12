@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"encoding/json"
 	"github.com/nsgo-dev/nsgo/nsgotest"
 )
 
@@ -103,6 +104,25 @@ func TestPDFWorkflow(t *testing.T) {
 	app.WaitFor("id:pdf-fit", time.Second)
 	captureTest(t, app, "zoom")
 	app.Press("id:pdf-fit")
+	app.Press("id:paper-size")
+	app.WaitFor("text:A5", time.Second)
+	app.Press("text:A5")
+	wait := func(numbers bool) {
+		for range 150 {
+			app.Advance(100 * time.Millisecond)
+			var l pageLayout
+			saved, _ := app.Storage().GetItem(layoutKey)
+			if json.Unmarshal([]byte(saved), &l) == nil && l.Paper == "A5" && l.Numbers == numbers {
+				return
+			}
+			time.Sleep(60 * time.Millisecond)
+		}
+		t.Fatal("A5 preview did not settle", app.Alerts())
+	}
+	wait(false)
+	app.Press("id:page-numbers")
+	wait(true)
+	captureTest(t, app, "a5")
 	if nsgotest.Target() != "" {
 		return
 	}

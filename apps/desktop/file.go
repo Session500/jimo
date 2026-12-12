@@ -4,6 +4,7 @@ import (
 	"jimo/apps/desktop/locales"
 
 	"bytes"
+	"context"
 	"fmt"
 	"html"
 	"os"
@@ -108,15 +109,17 @@ func (d document) replace(data []byte) error {
 	return nil
 }
 
+var htmlPublisher = publication()
+
 func exportHTML(title, source string) ([]byte, error) {
 	data := []byte(source)
-	root := markdown.Parser().Parse(text.NewReader(data))
+	root := htmlPublisher.Parser().Parse(text.NewReader(data))
 	lang := prepareTypography(root, data)
 	var b bytes.Buffer
-	fmt.Fprintf(&b, `<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>body{max-width:46rem;margin:4rem auto;padding:0 2rem;font:17px/1.7 system-ui;color:#37352f;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate;text-align:left;background:#f6f5f4;border-radius:6px}pre{padding:1em;overflow:auto}blockquote{margin-inline-start:0;padding-inline-start:1em;border-inline-start:3px solid #c8c4be}table{border-collapse:collapse}td,th{border:1px solid #e5e3df;padding:.4em .8em}img{max-width:100%%}a{color:#0075de}</style><body>`, lang, html.EscapeString(title))
-	if err := markdown.Renderer().Render(&b, data, root); err != nil {
+	fmt.Fprintf(&b, `<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>body{max-width:46rem;margin:4rem auto;padding:0 2rem;font:17px/1.7 system-ui;color:#37352f;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate;text-align:left;background:#f6f5f4;border-radius:6px}pre{padding:1em;overflow:auto}blockquote{margin-inline-start:0;padding-inline-start:1em;border-inline-start:3px solid #c8c4be}table{border-collapse:collapse}td,th{border:1px solid #e5e3df;padding:.4em .8em}img{max-width:100%%}a{color:#0075de}%s</style><body>`, lang, html.EscapeString(title), typesetStyles)
+	if err := htmlPublisher.Renderer().Render(&b, data, root); err != nil {
 		return nil, err
 	}
 	b.WriteString("</body></html>")
-	return b.Bytes(), nil
+	return typeset(context.Background(), b.Bytes())
 }

@@ -16,9 +16,10 @@ import (
 	east "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 )
 
-var markdown = goldmark.New(goldmark.WithExtensions(extension.GFM))
+var markdown = goldmark.New(goldmark.WithExtensions(extension.GFM), goldmark.WithParserOptions(parser.WithInlineParsers(util.Prioritized(mathParser{}, 150))))
 
 type manuscript struct {
 	*rich.Session
@@ -46,7 +47,7 @@ func parse(source string, open func(string), extra ...rich.Extension) (*manuscri
 		if !enter {
 			return ast.WalkContinue, nil
 		}
-		if n.Kind() == ast.KindHTMLBlock || n.Kind() == ast.KindRawHTML {
+		if n.Kind() == formulaKind || n.Kind() == ast.KindHTMLBlock || n.Kind() == ast.KindRawHTML {
 			return ast.WalkStop, sourceOnly
 		}
 		if n.Parent() == root {

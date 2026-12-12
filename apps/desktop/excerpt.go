@@ -60,7 +60,7 @@ type excerpt struct {
 	line, from, to                int
 	version, disk                 [32]byte
 	origin                        int
-	archived                      bool
+	archived, resolved            bool
 }
 
 func textHash(s string) [32]byte { return sha256.Sum256([]byte(s)) }
@@ -164,7 +164,7 @@ func combine(items []excerpt, headings bool) string {
 			parts = append(parts, "## "+c.title)
 		}
 		parts = append(parts, c.body)
-		if note := strings.TrimSpace(c.note); note != "" {
+		if note := strings.TrimSpace(c.note); note != "" && !c.resolved {
 			parts = append(parts, "> "+strings.ReplaceAll(note, "\n", "\n> "))
 		}
 	}

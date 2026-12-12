@@ -181,6 +181,7 @@ func (w *workspace) sendClips(save bool) {
 	if !save {
 		w.copyText(string(data))
 		w.clips.unsaved = false
+		w.noteEdited()
 		w.clips.reviewing.Set(false)
 		return
 	}
@@ -204,6 +205,7 @@ func (w *workspace) sendClips(save bool) {
 			w.report(err)
 		} else if saved {
 			w.clips.unsaved = false
+			w.noteEdited()
 			w.clips.reviewing.Set(false)
 			w.message(w.msg().ClipDone())
 		}
@@ -214,20 +216,33 @@ func (w *workspace) closeWindow(close func()) {
 	if w.pending {
 		return
 	}
-	if !w.clips.unsaved {
-		w.guard(close)
+	discard := func() { w.finishDraft(false, close) }
+	if !w.clips.unsaved && !w.hasNotes() && w.proposal() == nil {
+		w.guard(discard)
 		return
 	}
 	m := w.msg()
+	title := m.CloseClips()
+	if w.proposal() != nil {
+		title = m.Compare()
+	}
+	actions := []core.AlertAction{{Label: m.KeepOld()}, {Label: m.Discard(), Role: core.AlertDestructive}, {Label: m.Cancel(), Role: core.AlertCancel}}
+	if w.recovery.path == "" {
+		actions[0].Label = m.ReviewClips()
+	}
 	w.pending = true
-	w.cx.ShowAlert(core.AlertConfig{Title: m.CloseClips(), Message: m.LoseClips(), Actions: []core.AlertAction{{Label: m.ReviewClips()}, {Label: m.Discard(), Role: core.AlertDestructive}, {Label: m.Cancel(), Role: core.AlertCancel}}}, func(choice int) {
+	w.cx.ShowAlert(core.AlertConfig{Title: title, Message: w.name(), Actions: actions}, func(choice int) {
 		w.pending = false
 		switch choice {
 		case 0:
-			w.showClips()
-			w.reviewClips()
+			if w.recovery.path != "" {
+				w.finishDraft(true, close)
+			} else {
+				w.showClips()
+				w.reviewClips()
+			}
 		case 1:
-			w.guard(func() { w.clips.unsaved = false; close() })
+			w.guard(discard)
 		}
 	})
 }
@@ -257,7 +272,8 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 		}},
 		core.Text{Content: c.body, MaxLines: 4, Style: core.Style{FontSize: 13, LineHeight: 20, Color: body}},
 		core.Text{Content: fmt.Sprintf("%s   ·   L%d", c.name, c.line+1), MaxLines: 1, Style: caption},
-		ui.Input{Label: m.Note(), TestID: id + "note", Placeholder: m.Note(), Value: func() string { return c.note }, OnChange: func(s string) { c.note = s; w.clips.items[i].note = s; w.clips.unsaved = true }},
+		ui.Input{Label: m.Note(), TestID: id + "note", Placeholder: m.Note(), Value: func() string { return c.note }, OnChange: func(s string) { c.note = s; w.clips.items[i].note = s; w.clips.unsaved = true; w.noteEdited() }},
+		ui.Checkbox{Text: m.Resolved(), TestID: id + "resolved", Checked: func() bool { return c.resolved }, OnChange: func(v bool) { w.clips.items[i].resolved = v; w.clipsChanged() }},
 	}
 	if w.clips.stale[i] {
 		parts = append(parts, core.Text{Content: m.Stale(), Style: caption.Merge(core.Style{Color: core.RGB(0x994516)})},
@@ -268,7 +284,7 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 					w.message(m.ClipEmpty())
 					return
 				}
-				replacement.note = c.note
+				replacement.note, replacement.resolved = c.note, c.resolved
 				w.clips.items[i] = replacement
 				w.clipsChanged()
 				w.checkClips()

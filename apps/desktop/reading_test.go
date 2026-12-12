@@ -187,6 +187,13 @@ func TestExternalChange(t *testing.T) {
 	update("# Third")
 	run()
 	app.Find("id:section-0 >> text:Local New")
+	app.Press("id:compare")
+	app.Press("id:review-perspective")
+	app.Press("text:Previous version → Current draft")
+	app.WaitFor("id:base-diff", time.Second)
+	captureTest(t, app, "conflict")
+	app.Key("escape")
+	app.Advance(350 * time.Millisecond)
 	app.Key("mod+s")
 	if len(app.Alerts()) == 0 {
 		t.Fatal("must guard against overwriting disk")

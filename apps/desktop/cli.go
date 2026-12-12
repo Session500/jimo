@@ -24,7 +24,7 @@ func usage() string {
   jimo [open] [--source] [--focus] [--line N] [--wait] FILE
   jimo new [--stdin] [FILE]
   jimo append FILE
-  jimo export FILE [-o FILE.html|FILE.pdf] [--pdf] [--force]
+  jimo export FILE [-o FILE.html|FILE.pdf] [--pdf] [--paper A4|A5|Letter] [--margin-mm 8..40] [--page-numbers] [--force]
   jimo outline FILE [--json]
   jimo stats FILE [--json]
   jimo --version
@@ -63,6 +63,7 @@ func runCLI(args []string, in io.Reader, out, errOut io.Writer, launch func(laun
 	var req launchRequest
 	var asJSON, force, stdin, pdf bool
 	var output string
+	var layout pageLayout
 	switch cmd {
 	case "open":
 		fs.BoolVar(&req.source, "source", false, "")
@@ -75,6 +76,9 @@ func runCLI(args []string, in io.Reader, out, errOut io.Writer, launch func(laun
 		fs.StringVar(&output, "o", "-", "")
 		fs.StringVar(&output, "output", "-", "")
 		fs.BoolVar(&pdf, "pdf", false, "")
+		fs.StringVar(&layout.Paper, "paper", "", "")
+		fs.IntVar(&layout.Margin, "margin-mm", 0, "")
+		fs.BoolVar(&layout.Numbers, "page-numbers", false, "")
 		fs.BoolVar(&force, "force", false, "")
 	case "stats", "outline":
 		fs.BoolVar(&asJSON, "json", false, "")
@@ -150,11 +154,18 @@ func runCLI(args []string, in io.Reader, out, errOut io.Writer, launch func(laun
 		}
 		var data []byte
 		if pdf || strings.EqualFold(filepath.Ext(output), ".pdf") {
-			data, err = printDocument(title, d.path, d.original)
+			layout.Paper = optionPaper(layout.Paper)
+			if !layout.valid() {
+				return invalid(m.PageInvalid())
+			}
+			data, err = printLayout(title, d.path, d.original, layout)
 			if err == nil {
 				data, err = printPDF(context.Background(), data)
 			}
 		} else {
+			if layout != (pageLayout{}) {
+				return invalid(m.PageInvalid())
+			}
 			data, err = exportHTML(title, d.original)
 		}
 		if err != nil {

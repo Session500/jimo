@@ -28,6 +28,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	east "github.com/yuin/goldmark/extension/ast"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer"
 	gmhtml "github.com/yuin/goldmark/renderer/html"
 	"github.com/yuin/goldmark/text"
@@ -41,18 +42,27 @@ var openSans []byte
 //go:embed print.css
 var printCSS string
 
-var printer = goldmark.New(goldmark.WithExtensions(extension.GFM),
+var printer = goldmark.New(goldmark.WithExtensions(extension.GFM, extension.Footnote), goldmark.WithParserOptions(parser.WithInlineParsers(util.Prioritized(mathParser{}, 150))),
 	goldmark.WithRendererOptions(gmhtml.WithHardWraps(), renderer.WithNodeRenderers(util.Prioritized(printCode{}, 100))))
 
 type printCode struct{}
 
 func (printCode) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
+	reg.Register(formulaKind, renderFormula)
 	reg.Register(ast.KindFencedCodeBlock, func(w util.BufWriter, src []byte, n ast.Node, enter bool) (ast.WalkStatus, error) {
 		if !enter {
 			return ast.WalkContinue, nil
 		}
 		block := n.(*ast.FencedCodeBlock)
 		code := strings.TrimSuffix(string(block.Lines().Value(src)), "\n")
+		switch strings.ToLower(string(block.Language(src))) {
+		case "mermaid":
+			renderJob(w, "mermaid", code)
+			return ast.WalkSkipChildren, nil
+		case "math", "latex", "tex":
+			renderJob(w, "display", code)
+			return ast.WalkSkipChildren, nil
+		}
 		if strings.Count(code, "\n") < 16 {
 			w.WriteString("<pre class=compact><code>")
 		} else {
@@ -156,6 +166,15 @@ func resolveID(ids []string, target string) int {
 
 // Only embed raster images below the document directory. Never expose a file URL to the printer.
 func printImage(file, src string) ([]byte, error) {
+	data, err := readImage(file, src)
+	if err != nil {
+		return nil, err
+	}
+	_, kind, _ := image.DecodeConfig(bytes.NewReader(data))
+	return []byte("data:image/" + kind + ";base64," + base64.StdEncoding.EncodeToString(data)), nil
+}
+
+func readImage(file, src string) ([]byte, error) {
 	u, err := url.Parse(src)
 	if err != nil || u.Scheme != "" || u.Host != "" || file == "" || !filepath.IsLocal(u.Path) {
 		return nil, issue(locales.Messages.LocalImage)
@@ -189,10 +208,20 @@ func printImage(file, src string) ([]byte, error) {
 	if _, _, err = image.Decode(bytes.NewReader(data)); err != nil {
 		return nil, err
 	}
-	return []byte("data:image/" + kind + ";base64," + base64.StdEncoding.EncodeToString(data)), nil
+	return data, nil
 }
 
 func printDocument(title, file, source string) ([]byte, error) {
+	return printLayout(title, file, source, pageLayout{})
+}
+
+func printLayout(title, file, source string, layout pageLayout) ([]byte, error) {
+	return renderDocument(title, file, source, layout, false)
+}
+func renderDocument(title, file, source string, layout pageLayout, reading bool) ([]byte, error) {
+	if !layout.valid() {
+		return nil, issue(locales.Messages.PageInvalid)
+	}
 	data := []byte(source)
 	root := printer.Parser().Parse(text.NewReader(data))
 	var titles []string
@@ -238,6 +267,10 @@ func printDocument(title, file, source string) ([]byte, error) {
 		h.SetAttributeString("id", []byte(ids[i]))
 	}
 	for _, l := range links {
+		if reading && !bytes.HasPrefix(l.Destination, []byte("#")) {
+			l.Destination = nil
+			continue
+		}
 		u, err := url.Parse(string(l.Destination))
 		if err != nil {
 			return nil, &problem{message: locales.Messages.LinkInvalid, detail: string(l.Text(data))}
@@ -245,7 +278,11 @@ func printDocument(title, file, source string) ([]byte, error) {
 		if bytes.HasPrefix(l.Destination, []byte("#")) {
 			i := resolveID(ids, u.Fragment)
 			if i < 0 {
-				return nil, &problem{message: locales.Messages.TargetMissing, detail: string(l.Destination)}
+				if reading {
+					l.Destination = nil
+					continue
+				}
+				return nil, locateMissingLink(source, l.Pos(), string(l.Destination), ids, titles)
 			}
 			l.Destination = []byte("#" + ids[i])
 		} else if u.Scheme != "http" && u.Scheme != "https" && u.Scheme != "mailto" {
@@ -257,7 +294,7 @@ func printDocument(title, file, source string) ([]byte, error) {
 	b.WriteString(html.EscapeString(title))
 	b.WriteString(`</title><style>@font-face{font-family:"Open Sans";font-weight:300 800;src:url(data:font/ttf;base64,`)
 	b.WriteString(base64.StdEncoding.EncodeToString(openSans))
-	b.WriteString(")}\n" + printCSS + "</style><body>")
+	b.WriteString(")}\n" + layout.css() + printCSS + typesetStyles + "</style><body>")
 	if err := printer.Renderer().Render(&b, data, root); err != nil {
 		return nil, err
 	}
@@ -277,8 +314,24 @@ func browserPath() (string, error) {
 	return "", issue(locales.Messages.NeedChrome)
 }
 
-func printPDF(ctx context.Context, content []byte) ([]byte, error) {
+func localChrome(ctx context.Context, dir string, content []byte, options ...string) (*exec.Cmd, error) {
 	browser, err := browserPath()
+	if err != nil {
+		return nil, err
+	}
+	path := filepath.Join(dir, "print.html")
+	if err = os.WriteFile(path, content, 0600); err != nil {
+		return nil, err
+	}
+	args := []string{"--headless", "--no-first-run", "--no-default-browser-check",
+		"--disable-background-networking", "--disable-extensions", "--disable-sync", "--disable-component-update",
+		"--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + filepath.Join(dir, "profile")}
+	args = append(args, options...)
+	return exec.CommandContext(ctx, browser, append(args, (&url.URL{Scheme: "file", Path: filepath.ToSlash(path)}).String())...), nil
+}
+
+func printPDF(ctx context.Context, content []byte) ([]byte, error) {
+	content, err := typeset(ctx, content)
 	if err != nil {
 		return nil, err
 	}
@@ -287,18 +340,16 @@ func printPDF(ctx context.Context, content []byte) ([]byte, error) {
 		return nil, err
 	}
 	defer os.RemoveAll(dir)
-	path := filepath.Join(dir, "print.html")
-	if err := os.WriteFile(path, content, 0600); err != nil {
-		return nil, err
-	}
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
+	if err := checkPrintWidth(ctx, dir, content); err != nil {
+		return nil, err
+	}
 	out := filepath.Join(dir, "print.pdf")
-	cmd := exec.CommandContext(ctx, browser, "--headless", "--no-first-run", "--no-default-browser-check",
-		"--disable-background-networking", "--disable-extensions", "--disable-sync", "--disable-component-update",
-		"--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir="+filepath.Join(dir, "profile"),
-		"--generate-pdf-document-outline", "--export-tagged-pdf", "--no-pdf-header-footer",
-		"--print-to-pdf="+out, (&url.URL{Scheme: "file", Path: filepath.ToSlash(path)}).String())
+	cmd, err := localChrome(ctx, dir, content, "--generate-pdf-document-outline", "--export-tagged-pdf", "--no-pdf-header-footer", "--print-to-pdf="+out)
+	if err != nil {
+		return nil, err
+	}
 	if err = cmd.Run(); err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()

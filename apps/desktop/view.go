@@ -52,7 +52,7 @@ func (w *workspace) toolbarMenu(cx *core.Scope, menu ui.Menu) ui.Menu {
 }
 
 func (w *workspace) view() core.Node {
-	return core.View{Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
+	return core.View{OnFileDrop: w.dropFiles, TestID: "workspace", Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
 		core.Show{When: func() bool { return !w.focus.Get() }, Then: w.toolbar},
 		core.Show{When: func() bool { return w.change.Get() != nil }, Then: w.changeBar},
 		core.Show{When: w.searching.Get, Then: w.searchBar},
@@ -63,7 +63,7 @@ func (w *workspace) view() core.Node {
 		}},
 		w.status(),
 		w.linkDialog(),
-		w.pdfDialog(), w.clipsDialog(), w.compareDialog(), w.languageDialog(),
+		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.compareDialog(), w.languageDialog(),
 	}}
 }
 
@@ -73,18 +73,27 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 	side.Disabled = w.source.Get
 	m := w.msg()
 	menu := ui.Menu{Align: core.AlignEnd, Label: w.msg().File(), TestID: "file-menu", Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: w.msg().File()}, Children: []core.Node{
+		ui.MenuItem{Text: m.ReadingView(), Icon: lucide.BookOpen, TestID: "reader-menu", Shortcut: "mod+shift+r", OnSelect: w.readOnly},
+		w.recentMenu(),
 		ui.MenuItem{Text: m.PasteDocument(), Icon: lucide.Clipboard, OnSelect: w.pasteDocument},
 		ui.MenuItem{Text: w.msg().SaveAs(), Icon: lucide.SaveAll, Shortcut: "mod+shift+s", OnSelect: w.saveAs},
 		ui.MenuItem{Text: w.msg().ExportPdf(), Icon: lucide.FileDown, Shortcut: "mod+p", OnSelect: w.previewPDF},
 		ui.MenuItem{Text: w.msg().ExportHtml(), Icon: lucide.FileDown, OnSelect: w.export},
 		ui.MenuSeparator{},
-		ui.MenuItem{Text: m.CopyMarkdown(), Icon: lucide.Copy, Shortcut: "mod+shift+c", OnSelect: w.copyMarkdown},
-		ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, OnSelect: func() { w.copyText(w.capture(true).body) }},
-		ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.copyCode},
-		ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(false) }},
-		ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: func() { w.addClip(true) }},
+		ui.Submenu{Text: m.Compare(), TestID: "compare-menu", Icon: lucide.GitCompare, Children: []core.Node{
+			ui.MenuItem{Text: m.CompareFile(), TestID: "compare-file", OnSelect: w.pickReview},
+			ui.MenuItem{Text: m.CompareClipboard(), TestID: "compare-clipboard", OnSelect: w.clipboardReview},
+		}},
+		ui.Submenu{Text: m.CopyMarkdown(), Icon: lucide.Copy, Children: []core.Node{
+			ui.MenuItem{Text: m.CopyMarkdown(), Icon: lucide.Copy, Shortcut: "mod+shift+c", OnSelect: w.copyMarkdown},
+			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, OnSelect: func() { w.copyText(w.capture(true).body) }},
+			ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.copyCode}}},
+		ui.Submenu{Text: m.Clips(), Icon: lucide.BookmarkPlus, Children: []core.Node{
+			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(false) }},
+			ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: func() { w.addClip(true) }}}},
 		ui.MenuSeparator{},
 		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.goBack},
+		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
 		ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.toggleFocus},
 	}}
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
@@ -207,21 +216,25 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 	w.mount.Get()
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
 	if w.source.GetUntracked() {
-		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
+		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
 			OnChange: func(v string) { w.raw = v; bump(w.content) },
 			Search:   func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	}
+	writingScroll.Provide(cx, true)
 	panel.MaxWidth = core.Pt(840)
 	panel.WritingDirection = core.WritingAuto
 	panel.LayoutDirection = core.DirectionLTR
-	return richview.View{Editor: w.rich.Session, Ref: &w.richRef, BubbleMenu: w.selectionActions, BubbleMenuOffset: 6, Label: w.msg().Body(), TestID: "writing", Placeholder: w.msg().Placeholder(), Style: panel, Styles: writingStyles(),
+	return richview.View{Editor: w.rich.Session, Ref: &w.richRef, BubbleMenu: w.selectionActions, BubbleMenuOffset: 6, Label: w.msg().Body(), TestID: "writing", Placeholder: w.msg().Placeholder(), Style: panel, StylesFunc: func() rich.Styles {
+		style := writingStyles()
+		if w.typewriter.Get() {
+			pad := cx.Env().Window().Height/2 - 36
+			style.Content.Padding.Top, style.Content.Padding.Bottom = pad, pad
+		}
+		return style
+	},
 		NodeViews: map[string]rich.NodeView{"image": w.image, "inlineImage": w.image,
 			"blockquote": directedBlock, "bulletList": directedBlock, "orderedList": directedBlock, "taskList": directedBlock, "table": directedBlock},
-		OnPasteFiles: func(paths []string) {
-			for _, p := range paths {
-				w.addImage(p)
-			}
-		},
+		OnPasteFiles: w.addImages,
 	}
 }
 
