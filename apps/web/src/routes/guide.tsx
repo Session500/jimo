@@ -3,9 +3,10 @@ import { getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/r
 import { ArrowRight, Search } from 'lucide-react'
 import { useState } from 'react'
 import { DownloadLink, useRelease, Command } from '../shared'
+import { pageHead } from '../seo'
 
 export const Route = createFileRoute('/guide')({
-  head: () => ({ meta: [{ title: '使用指南 · 即墨 Jimo' }] }),
+  head: () => pageHead('guide/', '安装与快捷键指南 · 即墨 Jimo', '在 Apple Silicon Mac 上下载、校验和安装即墨，开始第一篇 Markdown 文稿，并查询保存、查找、切换源码和专注模式的快捷键。'),
   component: Guide,
 })
 
@@ -38,14 +39,14 @@ function Shortcuts() {
 }
 
 function Guide() {
-  const { file, sums, tag } = useRelease()
+  const { file, sums, tag, notarizationVerified } = useRelease()
   return <main className="doc">
     <h1>使用指南</h1>
     <p className="intro">即墨 {tag} · macOS · Apple Silicon</p>
     <DownloadLink/>
     <section>
       <h2>安装即墨</h2>
-      <p>安装包使用临时签名，未经 Apple 公证。macOS 可能会阻止应用启动。请先核实来源和文件完整性。</p>
+      {notarizationVerified && <p>此版本由 YLDM Co., Ltd. 使用 Developer ID 签名，已通过 Apple 公证。团队 ID 为 <code>LXCL4Z68GU</code>。</p>}
       <p>将压缩包和 <a href={sums}>SHA256SUMS</a> 下载到同一目录。在该目录打开终端，运行校验命令。</p>
       <Command text="shasum -a 256 -c SHA256SUMS"/>
       <p>确认 <code>{file}</code> 显示 <code>OK</code> 后解压，将 Jimo.app 拖入「应用程序」。</p>

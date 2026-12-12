@@ -11,8 +11,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: '即墨 Jimo · 原生 Markdown 编辑器' },
-      { name: 'description', content: '即墨是一款基于 NSGo 的 macOS 原生 Markdown 编辑器，支持即时排版、源码编辑、专注写作与命令行操作。' },
+      { name: 'theme-color', content: '#ffffff' },
     ],
     links: [{ rel: 'icon', href: logo }, { rel: 'stylesheet', href: styles }],
   }),

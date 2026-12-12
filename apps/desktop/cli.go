@@ -15,7 +15,7 @@ import (
 	"github.com/yuin/goldmark/text"
 )
 
-const version = "0.2.0"
+const version = "0.2.1"
 
 func usage() string {
 	m := cliMessages()

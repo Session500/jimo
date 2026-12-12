@@ -5,8 +5,12 @@ import { ArrowRight, ChevronRight, CodeXml, Feather, Maximize2, PenLine, Scan, S
 import { useRef } from 'react'
 import { DownloadLink, useRelease } from '../shared'
 import { repo } from '../product'
+import { pageHead } from '../seo'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  head: () => pageHead('', '即墨 Jimo · macOS 原生 Markdown 编辑器', '即墨是一款基于 NSGo 的 macOS 原生 Markdown 编辑器。即时排版、源码和专注模式随时切换，也可通过命令行导出 HTML、提取大纲和统计字数。'),
+  component: Home,
+})
 
 const modes = [
   { name: '写作', icon: PenLine, image: 'writing', caption: '边写边排版，用大纲跳转到任意章节。' },
@@ -48,7 +52,7 @@ function Preview() {
 }
 
 function Home() {
-  const { tag } = useRelease()
+  const { tag, notarizationVerified } = useRelease()
   return <main>
     <section className="hero">
       <img className="landscape" alt="" src={import.meta.env.BASE_URL + 'ink-landscape.webp'}/>
@@ -59,7 +63,7 @@ function Home() {
         <DownloadLink/>
         <Link className="button" to="/guide/">快速上手<ArrowRight size={17}/></Link>
       </div>
-      <p className="note">Apple Silicon · 临时签名，未经 Apple 公证</p>
+      <p className="note">Apple Silicon{notarizationVerified && ' · Developer ID 签名 · Apple 已公证'}</p>
     </section>
     <Preview/>
     <section className="terminal">
