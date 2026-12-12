@@ -1,0 +1,19 @@
+name: Jimo
+id: dev.nsgo.jimo
+version: 0.2.0
+icon: {png: assets/Icon.png}
+
+dev:
+  target: native
+
+build:
+  output: dist
+  targets: [macos_arm64]
+
+file_types:
+  - name: Markdown
+    id: net.daringfireball.markdown
+    extensions: [md, markdown, mdown]
+    mime: [text/markdown]
+    conforms: [public.plain-text]
+    role: editor
