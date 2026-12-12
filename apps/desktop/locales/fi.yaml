@@ -105,6 +105,7 @@ changed: "Tiedosto on muuttunut levyllä. Tallenna kopio säilyttääkseen molem
 pageInvalid: "Virheellinen sivunumero"
 previewFailed: "PDF-esikatselu saatavilla ei ole"
 sourceOnly: "Avattu lähtemoodissa säilyttääkseen tukemattoman muotoilun."
+clearSelection: "Vaihda tilaa poistamalla valinta."
 noTitle: "Nimetön otsikko"
 image: "Kuva"
 clips: "Otteet"

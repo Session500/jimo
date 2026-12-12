@@ -105,6 +105,7 @@ changed: "File berubah di disk. Simpan salinan untuk mempertahankan kedua versi.
 pageInvalid: "Nomor halaman tidak valid"
 previewFailed: "Pratinjau PDF tidak tersedia"
 sourceOnly: "Dibuka dalam mode sumber untuk mempertahankan format yang tidak didukung."
+clearSelection: "Batalkan pilihan untuk beralih mode."
 noTitle: "Judul tanpa judul"
 image: "Gambar"
 clips: "Kutipan"

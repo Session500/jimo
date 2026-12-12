@@ -105,6 +105,7 @@ changed: "Fail muutus diskil. Salvesta koopia, et säilitada mõlemat versiooni.
 pageInvalid: "Vigane lehe number"
 previewFailed: "PDF eelvaade saadaval ei ole"
 sourceOnly: "Avatud allikarežiimis, et säilitada toetamata formaati."
+clearSelection: "Režiimi vahetamiseks tühista valik."
 noTitle: "Tiitliteta pealkiri"
 image: "Pilt"
 clips: "Väljavõtted"

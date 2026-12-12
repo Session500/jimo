@@ -105,6 +105,7 @@ changed: "磁盘上的文件已更改。请另存为新文件，避免覆盖外�
 pageInvalid: "PDF 页码无效"
 previewFailed: "PDF 预览不可用"
 sourceOnly: "文档含有富文本模式无法保留的内容，已使用源码模式。"
+clearSelection: "请先取消选中，再切换模式。"
 noTitle: "无标题"
 image: "图片"
 clips: "摘录"

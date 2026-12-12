@@ -105,6 +105,7 @@ changed: "Faila izmaiņas uz diska. Saglabāt kopiju, lai saglabātu abas versij
 pageInvalid: "Nederīgs lapas numurs"
 previewFailed: "PDF priekšskats nepieejams"
 sourceOnly: "Atvērts avota režīmā, lai saglabātu nesaprotamu formātējumu."
+clearSelection: "Lai mainītu režīmu, atceliet atlasi."
 noTitle: "Nevadota vadotne"
 image: "Attēls"
 clips: "Fragmenti"

@@ -105,6 +105,7 @@ changed: "El archivo ha cambiado en el disco. Guarda una copia para conservar am
 pageInvalid: "Número de página no válido"
 previewFailed: "Vista previa del PDF no disponible"
 sourceOnly: "Se abrió en modo fuente para conservar el formato no compatible."
+clearSelection: "Anula la selección para cambiar de modo."
 noTitle: "Título sin nombre"
 image: "Imagen"
 clips: "Extractos"

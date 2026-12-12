@@ -23,6 +23,7 @@ var markdown = goldmark.New(goldmark.WithExtensions(extension.GFM), goldmark.Wit
 
 type manuscript struct {
 	*rich.Session
+	pair                   *modeSelection
 	base                   *rich.Node
 	source                 string
 	blocks                 map[*rich.Node]string
@@ -182,19 +183,20 @@ func (m *manuscript) sourceLine() int {
 	return lines[i]
 }
 
-func (m *manuscript) moveToLine(line int) {
-	st := m.State()
-	lines := m.lines()
-	i, _ := slices.BinarySearch(lines, line+1)
-	i = max(0, i-1)
-	if len(lines) == 0 || i == st.Selection.HeadPos().Index(0) {
-		return
-	}
+func (m *manuscript) selectionAtLine(line int) rich.Selection {
+	doc := m.State().Doc
+	i, _ := slices.BinarySearch(m.lines(), line+1)
 	pos := 0
-	for _, n := range st.Doc.Content.Content[:i] {
+	for _, n := range doc.Content.Content[:max(0, i-1)] {
 		pos += n.NodeSize()
 	}
-	if sel := rich.SelectionFindFrom(st.Doc.Resolve(pos), 1, false); sel != nil {
+	return rich.SelectionFindFrom(doc.Resolve(pos), 1, false)
+}
+
+func (m *manuscript) moveToLine(line int) {
+	st := m.State()
+	sel := m.selectionAtLine(line)
+	if sel != nil && sel.HeadPos().Index(0) != st.Selection.HeadPos().Index(0) {
 		m.Dispatch(st.Tr().SetSelection(sel).ScrollIntoView())
 	}
 }

@@ -105,6 +105,7 @@ changed: "Filen endret på skive. Lagre en kopi for å beholde begge versjonene.
 pageInvalid: "Ugyldig sideantall"
 previewFailed: "PDF-foreside tilgjengelig ikke"
 sourceOnly: "Åpnet i kildemodus for å bevare u støttede formatering."
+clearSelection: "Opphev markeringen for å bytte modus."
 noTitle: "Utitlet overskrift"
 image: "Bilde"
 clips: "Utdrag"

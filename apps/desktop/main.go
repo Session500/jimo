@@ -277,6 +277,9 @@ func (w *workspace) attach(m *manuscript) {
 		w.inTable.Set(m.IsActive("table", nil))
 		bump(w.revision)
 		w.centerCaret()
+		if m.pair != nil && !m.pair.matches(st) {
+			m.pair = nil
+		}
 		if prev != st.Doc {
 			prev = st.Doc
 			nextDepth := rich.UndoDepth(st)
@@ -313,36 +316,64 @@ func (w *workspace) load(d document, sample bool) {
 }
 
 func (w *workspace) toggleSource() {
-	w.edits.typing = time.Time{}
-	line := 0
-	if w.source.GetUntracked() {
-		if sels := w.code.Selections(); len(sels) > 0 {
-			line = sels[len(sels)-1].Head.Line
+	if !w.source.GetUntracked() {
+		sel, ok := w.rich.sourceSelection()
+		if !ok {
+			w.message(w.msg().ClearSelection())
+			return
 		}
-		if w.rich == nil || w.rich.value() != w.raw {
-			m, err := parse(w.raw, w.openURL, w.editorShortcuts())
-			if err != nil {
-				w.report(err)
-				return
-			}
-			w.attach(m)
+		if w.rich.pair == nil {
+			w.rich.pair = &modeSelection{body: w.rich.State().Selection, source: sel}
 		}
-		w.rich.moveToLine(line)
-		w.source.Set(false)
-	} else {
-		w.rich.Dispatch(rich.CloseHistory(w.rich.State().Tr()))
-		w.raw = w.rich.value()
-		line = w.rich.sourceLine()
-		w.source.Set(true)
-		w.cx.Post(func() {
-			p := editor.Position{Line: line}
-			w.code.SetSelections([]editor.Selection{{Head: p, Anchor: p}})
-		})
+		w.showSource(sel)
+		return
 	}
+	sels := w.code.Selections()
+	if len(sels) != 1 {
+		w.message(w.msg().ClearSelection())
+		return
+	}
+	if w.rich == nil || w.rich.value() != w.raw {
+		m, err := parse(w.raw, w.openURL, w.editorShortcuts())
+		if err != nil {
+			w.report(err)
+			return
+		}
+		w.attach(m)
+	}
+	if !w.rich.restoreSelection(sels[0]) {
+		w.message(w.msg().ClearSelection())
+		return
+	}
+	w.edits.typing = time.Time{}
+	w.source.Set(false)
 	bump(w.mount)
 	bump(w.content)
 	w.focusEditor()
 }
+
+// Review and link navigation bring their own source destination.
+func (w *workspace) showSource(sel editor.Selection) {
+	w.edits.typing = time.Time{}
+	w.rich.Dispatch(rich.CloseHistory(w.rich.State().Tr()))
+	w.raw = w.rich.value()
+	w.source.Set(true)
+	bump(w.mount)
+	bump(w.content)
+	mount := w.mount.GetUntracked()
+	w.cx.Post(func() {
+		if w.mount.GetUntracked() == mount && w.source.GetUntracked() {
+			w.code.SetSelections([]editor.Selection{sel})
+		}
+	})
+	w.focusEditor()
+}
+
+func (w *workspace) showSourceLine(line int) {
+	p := editor.Position{Line: line}
+	w.showSource(editor.Selection{Anchor: p, Head: p})
+}
+
 func (w *workspace) toggleFocus() { w.focus.Set(!w.focus.GetUntracked()); w.focusEditor() }
 func (w *workspace) toggleOutline() {
 	if w.clips.visible.GetUntracked() {

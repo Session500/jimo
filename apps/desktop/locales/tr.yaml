@@ -105,6 +105,7 @@ changed: "Dosya disk üzerinde değişti. Her iki sürümü korumak için bir ko
 pageInvalid: "Geçersiz sayfa numarası"
 previewFailed: "PDF önizlemesi kullanılamıyor"
 sourceOnly: "Desteklenmeyen biçimlendirmeyi korumak için kaynak modda açıldı."
+clearSelection: "Mod değiştirmek için seçimi kaldırın."
 noTitle: "Başlıksız başlık"
 image: "Resim"
 clips: "Alıntılar"

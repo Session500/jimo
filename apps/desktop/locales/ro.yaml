@@ -105,6 +105,7 @@ changed: "Fișul s-a schimbat pe disc. Salvează o copie pentru a păstra ambele
 pageInvalid: "Număr de pagină invalid"
 previewFailed: "Previzualizarea PDF indisponibilă"
 sourceOnly: "Deschis în modul sursă pentru a păstra formatarea ne suportată."
+clearSelection: "Anulați selecția pentru a schimba modul."
 noTitle: "Titlu fără titlu"
 image: "Imagine"
 clips: "Fragmente"

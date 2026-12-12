@@ -73,9 +73,11 @@ func (w *workspace) copyText(s string) {
 
 func (w *workspace) copyMarkdown() {
 	if w.source.GetUntracked() {
-		if s := w.code.SelectedText(); s != "" {
-			w.copyText(s)
-			return
+		for _, sel := range w.code.Selections() {
+			if sel.Anchor != sel.Head {
+				w.copyText(w.code.SelectedText())
+				return
+			}
 		}
 	} else if !w.rich.State().Selection.Empty() {
 		w.copyText(w.rich.selectionMarkdown())

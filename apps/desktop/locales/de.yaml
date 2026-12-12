@@ -105,6 +105,7 @@ changed: "Die Datei wurde auf dem Datenträger geändert. Eine Kopie sichern, um
 pageInvalid: "Ungültige Seitennummer"
 previewFailed: "PDF-Vorschau nicht verfügbar"
 sourceOnly: "Im Quelltextmodus geöffnet, um nicht unterstützte Formatierung zu erhalten."
+clearSelection: "Hebe die Auswahl auf, um den Modus zu wechseln."
 noTitle: "Unbenannte Überschrift"
 image: "Bild"
 clips: "Auszüge"

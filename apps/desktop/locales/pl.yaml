@@ -105,6 +105,7 @@ changed: "Plik został zmieniony na dysku. Zapisz kopię, aby zachować obie wer
 pageInvalid: "Nieprawidłowy numer strony"
 previewFailed: "Podgląd PDF niedostępny"
 sourceOnly: "Otwarto w trybie źródłowym, aby zachować nieobsługiwane formatowanie."
+clearSelection: "Usuń zaznaczenie, aby zmienić tryb."
 noTitle: "Pusty nagłówek"
 image: "Obraz"
 clips: "Wybrane fragmenty"

@@ -105,6 +105,7 @@ changed: "Datoteka se promijenila na disku. Sačuvaj kopiju kako bi se zadržale
 pageInvalid: "Nevaljan broj stranice"
 previewFailed: "Pregled PDF-a nedostupan"
 sourceOnly: "Otvoren u načinu izvora kako bi se očuvali nekompatibilni formati."
+clearSelection: "Poništite odabir za promjenu načina rada."
 noTitle: "Naslov bez naziva"
 image: "Slika"
 clips: "Isječci"

@@ -89,9 +89,10 @@ func (w *workspace) linkRepairDialog() core.Node {
 					return
 				}
 				if !w.source.GetUntracked() {
-					w.toggleSource()
+					w.showSourceLine(l.line)
+				} else {
+					w.jump(l.line)
 				}
-				w.jump(l.line)
 			}},
 		}}
 }

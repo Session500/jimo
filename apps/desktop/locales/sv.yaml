@@ -105,6 +105,7 @@ changed: "Filen har ändrats på disken. Spara en kopia för att behålla båda 
 pageInvalid: "Ogiltig sidanummer"
 previewFailed: "PDF-forespelning tillgänglig ej"
 sourceOnly: "Öppad i källläge för att bevara osupporterad formatering."
+clearSelection: "Avmarkera för att byta läge."
 noTitle: "Titlövad rubrik"
 image: "Bild"
 clips: "Utdrag"

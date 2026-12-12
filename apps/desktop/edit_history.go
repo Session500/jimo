@@ -181,9 +181,7 @@ func (w *workspace) stepHistory(redo bool) {
 }
 
 func (w *workspace) restoreEdit(next string, at int) {
-	line := strings.Count(next[:at], "\n")
-	column := units(next[strings.LastIndexByte(next[:at], '\n')+1 : at])
-	caret := editor.Position{Line: line, Column: column}
+	caret := sourcePosition(next, at)
 	if w.source.GetUntracked() {
 		w.code.SetValueOutsideHistory(next)
 		w.code.ClearHistory()
@@ -194,7 +192,7 @@ func (w *workspace) restoreEdit(next string, at int) {
 	w.raw = next
 	w.attach(m)
 	if err == nil {
-		m.moveToLine(line)
+		m.restoreSelection(editor.Selection{Anchor: caret, Head: caret})
 	} else {
 		// Older source revisions may be impossible to represent as rich text.
 		w.source.Set(true)

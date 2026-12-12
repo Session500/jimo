@@ -105,6 +105,7 @@ changed: "Le fichier a changé sur le disque. Enregistrez une copie pour conserv
 pageInvalid: "Numéro de page non valide"
 previewFailed: "Aperçu PDF indisponible"
 sourceOnly: "Ouverture en mode source pour préserver la mise en forme non prise en charge."
+clearSelection: "Désélectionnez le texte pour changer de mode."
 noTitle: "Titre sans nom"
 image: "Image"
 clips: "Extraits"

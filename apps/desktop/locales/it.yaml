@@ -105,6 +105,7 @@ changed: "Il file è stato modificato sul disco. Salva una copia per conservare 
 pageInvalid: "Numero di pagina non valido"
 previewFailed: "Anteprima PDF non disponibile"
 sourceOnly: "Aperto in modalità sorgente per preservare il formato non supportato."
+clearSelection: "Annulla la selezione per cambiare modalità."
 noTitle: "Titolo senza nome"
 image: "Immagine"
 clips: "Estratti"
