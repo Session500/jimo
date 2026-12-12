@@ -14,6 +14,14 @@ The new translations are machine-assisted. Corrections from native speakers are 
 - After an automatic reload, the right side contains the previous version. Tick a change to bring it back. If you have edits, the right side contains the incoming file. You can inspect either side against the shared previous version. Jimo rechecks both files before applying, and checks disk contents again before saving. Use **Save As** to retain both versions.
 - Drop a local Markdown file into the editor to open it. Save a new document before attaching images. For a PNG, JPEG or GIF outside its folder Jimo asks before copying it beside the document. It reuses identical images and chooses a new name on collision. Undoing an insertion leaves the copied image on disk.
 
+### Review a copy
+
+Open **Review Markdown** in the Clips pane. Edit the text for this handoff without changing the original files, notes or collected excerpts. Use the arrows to step through warnings and the jump button to select a target or go to the line that uses it. You can supply a missing definition, remove the reference, or keep a relative path and deliver the file yourself.
+
+Jimo checks the combined Markdown, including headings and unresolved notes. It flags local file and image references, missing heading targets, missing footnotes and simple explicit reference links such as `[manual][guide]`, and duplicate definitions. It skips code examples. It does not open linked files, fetch URLs, include attachments or infer whether a standalone `[word]` was meant to reference another document. Look over any private text or paths you selected before sharing.
+
+**Copy** (⌘⇧C) and **Save As** (⌘S or ⌘⇧S inside this dialog) use the edited copy. If a source changes, review the snapshot before trying again. Canceling the file picker keeps your edits. The temporary copy is discarded after delivery or explicit dismissal. It is excluded from crash recovery. Original clips remain available.
+
 ## Local recovery
 
 Undo history stays in memory for the current document and resets when you open, reload or create a document. Jimo keeps up to 500 edits within a 32 MiB change budget, always retaining the latest edit. Restoring syntax that requires source mode opens that view automatically.

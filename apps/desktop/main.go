@@ -149,14 +149,14 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 	})
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
-			if !w.recovery.closed && (w.pending || w.needsDraft()) {
+			if !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
 				e.Cancel()
 				w.closeWindow(win.Close)
 			}
 		})
 	}
 	cx.OnQuitRequest(func(q *core.QuitRequest) {
-		if !q.Forced() && !w.recovery.closed && (w.pending || w.needsDraft()) {
+		if !q.Forced() && !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
 			q.Cancel()
 			w.closeWindow(cx.Quit)
 		}

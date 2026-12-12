@@ -1,30 +1,26 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
 
-	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
-	codeview "github.com/nsgo-dev/nsgo/ui/editor"
-	"jimo/apps/desktop/locales"
 )
 
 type notebook struct {
-	items                        []excerpt
-	visible, headings, reviewing *core.Signal[bool]
-	revision                     *core.Signal[int]
-	unsaved                      bool
-	stale                        map[int]bool
+	items             []excerpt
+	visible, headings *core.Signal[bool]
+	reviewing         *core.Signal[*clipDraft]
+	revision          *core.Signal[int]
+	unsaved           bool
+	stale             map[int]bool
 }
 
 func newNotebook(cx *core.Scope) notebook {
-	return notebook{visible: core.NewSignal(cx, false), headings: core.NewSignal(cx, true), reviewing: core.NewSignal(cx, false), revision: core.NewSignal(cx, 0)}
+	return notebook{visible: core.NewSignal(cx, false), headings: core.NewSignal(cx, true), reviewing: core.NewSignal[*clipDraft](cx, nil), revision: core.NewSignal(cx, 0)}
 }
 
 func (w *workspace) line() int {
@@ -126,7 +122,7 @@ func (w *workspace) addClip(whole bool) {
 }
 
 // All open and closed sources are checked again just before handing off Markdown.
-func (w *workspace) checkClips() bool {
+func (w *workspace) staleClips() map[int]bool {
 	stale := map[int]bool{}
 	disks := map[string][32]byte{}
 	current := textHash(w.value())
@@ -155,10 +151,14 @@ func (w *workspace) checkClips() bool {
 			}
 		}
 	}
+	return stale
+}
+
+func (w *workspace) checkClips() bool {
+	stale := w.staleClips()
 	w.clips.stale = stale
 	bump(w.clips.revision)
 	if len(stale) > 0 {
-		w.clips.reviewing.Set(false)
 		w.showClips()
 		w.message(w.msg().Stale())
 		return false
@@ -166,54 +166,12 @@ func (w *workspace) checkClips() bool {
 	return true
 }
 
-func (w *workspace) reviewClips() {
-	if len(w.clips.items) > 0 && w.checkClips() {
-		w.message("")
-		w.clips.reviewing.Set(true)
-	}
-}
-
-func (w *workspace) sendClips(save bool) {
-	if w.pending || len(w.clips.items) == 0 || !w.checkClips() {
-		return
-	}
-	data := []byte(combine(w.clips.items, w.clips.headings.GetUntracked()))
-	if !save {
-		w.copyText(string(data))
-		w.clips.unsaved = false
-		w.noteEdited()
-		w.clips.reviewing.Set(false)
-		return
-	}
-	w.pending = true
-	w.cx.SaveFile(core.SaveOptions{Name: w.msg().ClipFile(), Data: data, Accept: func(path string) error {
-		if w.sameFile(path) || !strings.EqualFold(filepath.Ext(path), ".md") {
-			return issue(locales.Messages.ChooseName)
-		}
-		for _, c := range w.clips.items {
-			if c.path != "" && samePath(c.path, path) {
-				return issue(locales.Messages.NoOverwrite)
-			}
-		}
-		if !w.checkClips() || !bytes.Equal(data, []byte(combine(w.clips.items, w.clips.headings.GetUntracked()))) {
-			return issue(locales.Messages.CheckAgain)
-		}
-		return nil
-	}}, func(saved bool, _ string, err error) {
-		w.pending = false
-		if err != nil {
-			w.report(err)
-		} else if saved {
-			w.clips.unsaved = false
-			w.noteEdited()
-			w.clips.reviewing.Set(false)
-			w.message(w.msg().ClipDone())
-		}
-	})
-}
-
 func (w *workspace) closeWindow(close func()) {
 	if w.pending {
+		return
+	}
+	if w.clips.editingCopy() {
+		w.dismissClipReview(func() { w.closeWindow(close) })
 		return
 	}
 	discard := func() { w.finishDraft(false, close) }
@@ -326,21 +284,4 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 		}},
 		ui.Button{TestID: "review-clips", Text: m.Preview(), OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); return len(w.clips.items) == 0 }},
 	}}
-}
-
-func (w *workspace) clipsDialog() core.Node {
-	m := w.msg()
-	close := func() { w.clips.reviewing.Set(false) }
-	return ui.Dialog{Title: m.Preview(), TestID: "clips-preview", Open: w.clips.reviewing.Get, OnOpenChange: func(open bool, _ base.Reason) {
-		if !open {
-			close()
-		}
-	},
-		Style: core.Style{Width: core.Pt(710)}, Children: []core.Node{core.Dynamic(func(cx *core.Scope) core.Node {
-			out := combine(w.clips.items, w.clips.headings.Get())
-			return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
-				codeview.Editor{Label: m.Clips(), TestID: "clips-text", DefaultValue: out, ReadOnly: true, Language: "markdown", SoftWrap: true, Style: core.Style{Height: core.Pt(min(500, cx.Env().Window().Height-240))}},
-				core.Show{When: func() bool { return strings.Contains(out, "](") || strings.Contains(out, "[^") }, Then: func(*core.Scope) core.Node { return core.Text{Content: m.Dependency(), Style: caption} }},
-			}}
-		})}, Footer: []core.Node{ui.Button{Text: m.Cancel(), Variant: ui.ButtonGhost, OnPress: close}, space(), ui.Button{TestID: "clips-save", Text: m.SaveAs(), Variant: ui.ButtonSecondary, OnPress: func() { w.sendClips(true) }}, ui.Button{TestID: "clips-copy", Text: m.Copy(), OnPress: func() { w.sendClips(false) }}}}
 }
