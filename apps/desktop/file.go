@@ -1,8 +1,9 @@
 package main
 
 import (
+	"jimo/apps/desktop/locales"
+
 	"bytes"
-	"errors"
 	"fmt"
 	"html"
 	"os"
@@ -36,7 +37,7 @@ func readDocument(path string) (document, error) {
 
 func decodeDocument(name string, data []byte) (document, error) {
 	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
-		return document{}, errors.New("请选择 UTF-8 编码的文本文件")
+		return document{}, issue(locales.Messages.UtfOnly)
 	}
 	raw := string(data)
 	d := document{path: name, disk: data, bom: strings.HasPrefix(raw, "\ufeff"), crlf: strings.Contains(raw, "\r\n")}
@@ -57,7 +58,7 @@ func (d document) encode(source string) []byte {
 	return []byte(source)
 }
 
-var errChanged = errors.New("磁盘上的文件已更改。请另存为新文件，避免覆盖外部修改。")
+var errChanged = issue(locales.Messages.Changed)
 
 func (d *document) save(source string) error {
 	data := d.encode(source)

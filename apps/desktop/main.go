@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -36,9 +35,21 @@ func startEditor(req launchRequest) {
 	nsgo.Run(func(cx *core.Scope) core.Node { return editorRoot(cx, req) }, opts...)
 }
 
-const welcome = "# 写作手记\n\n把想法写下来，再慢慢整理。选中一段文字，试试 **加粗**、*斜体* 或 `行内代码`。\n\n## 从一行开始\n\n在行首输入 `#` 和空格创建标题。左侧大纲会跟着标题更新，点一下就能跳转。\n\n> 好的初稿，给下一次修改留出空间。\n\n## 今天的清单\n\n- [x] 记下第一个想法\n- [ ] 补一段具体的例子\n- [ ] 读一遍，删去多余的词\n\n## 常用操作\n\n| 操作 | macOS | Windows / Linux |\n| --- | --- | --- |\n| 新建文档 | ⌘ N | Ctrl N |\n| 切换源码 | ⌘ / | Ctrl / |\n| 保存 | ⌘ S | Ctrl S |\n"
+func welcome(m locales.Messages) string {
+	return fmt.Sprintf("# %s\n\n%s\n\n## %s\n\n%s\n\n> %s\n\n## %s\n\n- [x] %s\n- [ ] %s\n- [ ] %s\n\n## %s\n\n| %s | macOS | Windows / Linux |\n| --- | --- | --- |\n| %s | ⌘ N | Ctrl N |\n| %s | ⌘ / | Ctrl / |\n| %s | ⌘ S | Ctrl S |\n| %s | ⌘ P | Ctrl P |\n",
+		m.WelcomeTitle(), m.WelcomeBody(), m.WelcomeStart(), m.WelcomeHow(), m.WelcomeClips(), m.WelcomeList(), m.WelcomeRead(), m.WelcomeClip(), m.WelcomePdf(), m.Shortcuts(), m.Action(), m.NewFile(), m.SourceMode(), m.Save(), m.PdfTitle())
+}
 
 type workspace struct {
+	richRef                           rich.Ref
+	clips                             notebook
+	origin                            int
+	history                           []location
+	change                            *core.Signal[*comparison]
+	comparing                         *core.Signal[bool]
+	language                          *core.Signal[string]
+	preview                           *core.Signal[*proof]
+	printing                          *core.Signal[bool]
 	editorArea                        core.Ref
 	linking, inTable                  *core.Signal[bool]
 	href                              *core.Signal[string]
@@ -63,13 +74,19 @@ func root(cx *core.Scope) core.Node {
 }
 
 func editorRoot(cx *core.Scope, req launchRequest) core.Node {
-	w := &workspace{cx: cx, mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
+	w := &workspace{cx: cx, clips: newNotebook(cx), change: core.NewSignal[*comparison](cx, nil), comparing: core.NewSignal(cx, false), mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
+		preview: core.NewSignal[*proof](cx, nil), printing: core.NewSignal(cx, false),
 		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
 		replacement: core.NewSignal(cx, ""),
 		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
+	lang, _ := cx.Storage().GetItem(languageKey)
+	w.language = core.NewSignal(cx, lang)
+	if lang != "" {
+		cx.SetLocale(lang)
+	}
 	if req.doc == nil {
-		w.load(document{original: welcome}, true)
+		w.load(document{original: welcome(w.msg())}, true)
 	} else {
 		w.load(*req.doc, false)
 		if req.doc.path == "" {
@@ -100,10 +117,11 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 		w.content.Get()
 		name := w.name()
 		if w.dirty() {
-			name += " · 未保存"
+			name += " · " + w.msg().Unsaved()
 		}
 		cx.SetTitle(name + " — " + locales.AppName(cx))
 	})
+	w.watchFile()
 	cx.OnOpenFiles(func(paths []string) {
 		if len(paths) > 0 {
 			w.guard(func() { w.open(paths[0]) })
@@ -111,23 +129,25 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 	})
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
-			if w.pending || w.dirty() {
+			if w.pending || w.dirty() || w.clips.unsaved {
 				e.Cancel()
-				w.guard(win.Close)
+				w.closeWindow(win.Close)
 			}
 		})
 	}
 	cx.OnQuitRequest(func(q *core.QuitRequest) {
-		if !q.Forced() && (w.pending || w.dirty()) {
+		if !q.Forced() && (w.pending || w.dirty() || w.clips.unsaved) {
 			q.Cancel()
-			w.guard(cx.Quit)
+			w.closeWindow(cx.Quit)
 		}
 	})
 	for key, action := range map[string]func(){
 		"mod+k": w.editLink, "mod+q": cx.RequestQuit,
+		"mod+p":       w.previewPDF,
+		"mod+shift+e": func() { w.addClip(false) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
 		"mod+w": func() {
 			if win := cx.CurrentWindow(); win != nil {
-				w.guard(win.Close)
+				w.closeWindow(win.Close)
 			} else {
 				cx.RequestQuit()
 			}
@@ -147,7 +167,10 @@ func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 			w.toggleFocus()
 		}
 	})
-	return w.view()
+	return core.Dynamic(func(cx *core.Scope) core.Node {
+		cx.Env().Language()
+		return core.Func(func(*core.Scope) core.Node { return w.view() })
+	})
 }
 
 func (w *workspace) name() string {
@@ -155,9 +178,9 @@ func (w *workspace) name() string {
 		return filepath.Base(w.file.path)
 	}
 	if w.sample {
-		return "写作手记.md"
+		return w.msg().WelcomeFile()
 	}
-	return "未命名.md"
+	return w.msg().Untitled() + ".md"
 }
 
 func (w *workspace) value() string {
@@ -176,7 +199,7 @@ func (w *workspace) message(s string) {
 	w.stopNotice = w.cx.AfterFunc(6*time.Second, func() { w.notice.Set("") })
 }
 func (w *workspace) report(err error) {
-	w.cx.ShowAlert(core.AlertConfig{Title: "操作未完成", Message: err.Error()}, func(int) {})
+	w.cx.ShowAlert(core.AlertConfig{Title: w.msg().Failed(), Message: describeError(w.msg(), err)}, func(int) {})
 }
 func (w *workspace) focusEditor() {
 	w.cx.Post(func() {
@@ -210,6 +233,10 @@ func (w *workspace) attach(m *manuscript) {
 }
 
 func (w *workspace) load(d document, sample bool) {
+	w.origin++
+	w.change.Set(nil)
+	w.comparing.Set(false)
+	w.preview.Set(nil)
 	w.file, w.raw, w.sample = d, d.original, sample
 	w.message("")
 	w.searching.Set(false)
@@ -217,7 +244,7 @@ func (w *workspace) load(d document, sample bool) {
 	m, err := parse(w.raw, w.openURL)
 	w.attach(m)
 	if err != nil {
-		w.message(err.Error())
+		w.message(describeError(w.msg(), err))
 	}
 	w.source.Set(err != nil)
 	bump(w.content)
@@ -254,11 +281,22 @@ func (w *workspace) toggleSource() {
 	bump(w.content)
 	w.focusEditor()
 }
-func (w *workspace) toggleFocus()   { w.focus.Set(!w.focus.GetUntracked()); w.focusEditor() }
-func (w *workspace) toggleOutline() { w.sidebar.Set(!w.sidebar.GetUntracked()) }
+func (w *workspace) toggleFocus() { w.focus.Set(!w.focus.GetUntracked()); w.focusEditor() }
+func (w *workspace) toggleOutline() {
+	if w.clips.visible.GetUntracked() {
+		w.clips.visible.Set(false)
+		w.sidebar.Set(true)
+		return
+	}
+	w.sidebar.Set(!w.sidebar.GetUntracked())
+}
 
 func (w *workspace) openURL(href string) {
 	u, err := url.Parse(href)
+	if err == nil && markdownLink(u) {
+		w.follow(u)
+		return
+	}
 	if err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != "" {
 		w.cx.OpenURL(href, nil)
 	}
@@ -285,8 +323,8 @@ func (w *workspace) editLink() {
 func (w *workspace) setLink() {
 	href := strings.TrimSpace(w.href.GetUntracked())
 	u, err := url.Parse(href)
-	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
-		w.message("请输入完整的 HTTP 或 HTTPS 链接")
+	if err != nil || !markdownLink(u) && (u.Host == "" || (u.Scheme != "https" && u.Scheme != "http")) {
+		w.message(w.msg().InvalidLink())
 		return
 	}
 	href = strings.NewReplacer("(", "%28", ")", "%29").Replace(u.String())
@@ -308,7 +346,7 @@ func (w *workspace) guard(next func()) {
 		return
 	}
 	w.pending = true
-	w.cx.ShowAlert(core.AlertConfig{Title: "保存对“" + w.name() + "”的修改？", Message: "不保存将丢失本次修改。", Actions: []core.AlertAction{{Label: "保存"}, {Label: "不保存", Role: core.AlertDestructive}, {Label: "取消", Role: core.AlertCancel}}}, func(choice int) {
+	w.cx.ShowAlert(core.AlertConfig{Title: w.msg().SaveChanges(w.name()), Message: w.msg().LostChanges(), Actions: []core.AlertAction{{Label: w.msg().Save()}, {Label: w.msg().Discard(), Role: core.AlertDestructive}, {Label: w.msg().Cancel(), Role: core.AlertCancel}}}, func(choice int) {
 		w.pending = false
 		switch choice {
 		case 0:
@@ -319,13 +357,14 @@ func (w *workspace) guard(next func()) {
 	})
 }
 
-func (w *workspace) newFile() { w.guard(func() { w.load(document{}, false) }) }
+func (w *workspace) newFile() { w.guard(func() { w.history = nil; w.load(document{}, false) }) }
 func (w *workspace) open(path string) {
 	d, err := readDocument(path)
 	if err != nil {
 		w.report(err)
 		return
 	}
+	w.history = nil
 	w.load(d, false)
 }
 func (w *workspace) pick() {
@@ -357,7 +396,8 @@ func (w *workspace) write(as bool, next func()) {
 			return
 		}
 		bump(w.content)
-		w.message("已保存")
+		w.change.Set(nil)
+		w.message(w.msg().Saved())
 		if next != nil && !w.dirty() {
 			next()
 		}
@@ -370,7 +410,7 @@ func (w *workspace) write(as bool, next func()) {
 	data := w.file.encode(src)
 	w.cx.SaveFile(core.SaveOptions{Name: w.name(), Data: data, Accept: func(path string) error {
 		if w.sameFile(path) {
-			return errors.New("请选用其他文件名，或使用保存。")
+			return issue(locales.Messages.ChooseName)
 		}
 		return nil
 	}}, func(saved bool, path string, err error) {
@@ -388,12 +428,15 @@ func (w *workspace) write(as bool, next func()) {
 	})
 }
 func (w *workspace) sameFile(path string) bool {
-	if w.file.path == "" {
+	return samePath(w.file.path, path)
+}
+func samePath(file, path string) bool {
+	if file == "" {
 		return false
 	}
 	a, e := os.Stat(path)
-	b, f := os.Stat(w.file.path)
-	return path == w.file.path || e == nil && f == nil && os.SameFile(a, b)
+	b, f := os.Stat(file)
+	return path == file || e == nil && f == nil && os.SameFile(a, b)
 }
 func (w *workspace) export() {
 	name := strings.TrimSuffix(w.name(), filepath.Ext(w.name()))
@@ -404,14 +447,14 @@ func (w *workspace) export() {
 	}
 	w.cx.SaveFile(core.SaveOptions{Name: name + ".html", Data: data, Accept: func(path string) error {
 		if w.sameFile(path) {
-			return errors.New("不能覆盖当前文档")
+			return issue(locales.Messages.NoOverwrite)
 		}
 		return nil
 	}}, func(saved bool, _ string, err error) {
 		if err != nil {
 			w.report(err)
 		} else if saved {
-			w.message("已导出 HTML")
+			w.message(w.msg().HtmlDone())
 		}
 	})
 }
@@ -461,10 +504,10 @@ func (w *workspace) matchCount() string {
 		return ""
 	}
 	if w.source.Get() {
-		return fmt.Sprintf("%d 处", w.result.Get().Count)
+		return w.msg().Hits(w.result.Get().Count)
 	}
 	w.content.Get()
-	return fmt.Sprintf("%d 处", len(matches(w.rich.State().Doc, q)))
+	return w.msg().Hits(len(matches(w.rich.State().Doc, q)))
 }
 
 func (w *workspace) replace(all bool) {

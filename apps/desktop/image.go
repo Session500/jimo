@@ -37,7 +37,7 @@ func (w *workspace) addImage(path string) {
 	}
 	src := (&url.URL{Path: filepath.ToSlash(path)}).String()
 	src = strings.NewReplacer("(", "%28", ")", "%29").Replace(src)
-	w.rich.RunNamed("setImage", rich.Attrs{"src": src, "alt": "图片"})
+	w.rich.RunNamed("setImage", rich.Attrs{"src": src, "alt": w.msg().Image()})
 	w.rich.Focus()
 }
 

@@ -3,19 +3,297 @@
 package locales
 
 import (
+	baselocales "github.com/nsgo-dev/nsgo/base/locales"
+	textviewlocales "github.com/nsgo-dev/nsgo/base/textview/locales"
 	"github.com/nsgo-dev/nsgo/core"
+	desktoplocales "github.com/nsgo-dev/nsgo/desktop/locales"
 	"github.com/nsgo-dev/nsgo/i18n"
+	mobilelocales "github.com/nsgo-dev/nsgo/mobile/locales"
+	updaterlocales "github.com/nsgo-dev/nsgo/updater/locales"
+	"maps"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // Source is the language the messages are written in.
 const Source = "en"
 
-// Catalog holds the messages' languages: en, the source, zh-Hans, zh-Hant, and those other packages supply.
-var Catalog = i18n.NewCatalog("en", "zh-Hans", "zh-Hant")
+// Catalog holds the messages' languages: en, the source, ja, zh-Hans, zh-Hant, and those other packages supply.
+var Catalog = i18n.NewCatalog("en", "ja", "zh-Hans", "zh-Hant")
 
 // The catalog's languages are the app's: those it shows.
 func init() {
 	i18n.SetApp(Catalog)
+}
+
+// The messages this package supplies to others.
+func init() {
+	baselocales.Supply("zh-Hant", baselocales.Translation{
+		Texts: map[string]string{
+			"diffExpandAll":             "全部展開",
+			"diffStage":                 "暫存",
+			"diffDiscardChanges":        "還原更改…",
+			"collapseMerge":             "收合合併",
+			"expandMerge":               "展開合併",
+			"colorHue":                  "色相",
+			"colorAlpha":                "不透明度",
+			"colorSaturationBrightness": "飽和度與亮度",
+			"colorHex":                  "十六進位色碼",
+			"colorEyeDropper":           "從螢幕取色",
+			"colorFormat":               "顏色格式",
+			"colorCopy":                 "複製顏色",
+			"colorRed":                  "紅色",
+			"colorGreen":                "綠色",
+			"colorBlue":                 "藍色",
+			"colorHueDegrees":           "色相角度",
+			"colorSaturationPercent":    "飽和度百分比",
+			"colorBrightnessPercent":    "亮度百分比",
+			"colorLightnessPercent":     "明度百分比",
+			"colorOpacityPercent":       "不透明度百分比",
+			"calendarPrevious":          "上個月",
+			"calendarNext":              "下個月",
+			"listClear":                 "清除",
+			"listNothingFound":          "找不到結果",
+			"listSearch":                "搜尋",
+			"commandSearch":             "搜尋指令",
+			"commandSearchPlaceholder":  "搜尋指令…",
+			"commandNoMatches":          "找不到相符的指令",
+			"commandLoading":            "載入中…",
+			"commandList":               "指令",
+			"breadcrumbsMore":           "更多",
+			"emojiPicker":               "表情符號選擇器",
+			"emojiSearch":               "搜尋表情符號",
+			"emojiSearchPlaceholder":    "搜尋表情符號…",
+			"emojiNoMatches":            "找不到相符的表情符號",
+			"emojiCategories":           "表情符號分類",
+			"emojiSkinTone":             "膚色",
+			"emojiSkinToneDefault":      "預設膚色",
+			"emojiSkinToneLight":        "淺膚色",
+			"emojiSkinToneMediumLight":  "較淺膚色",
+			"emojiSkinToneMedium":       "中等膚色",
+			"emojiSkinToneMediumDark":   "較深膚色",
+			"emojiSkinToneDark":         "深膚色",
+			"emojiCategoryRecent":       "最近使用",
+			"emojiCategorySmileys":      "笑臉與情感",
+			"emojiCategoryPeople":       "人物與身體",
+			"emojiCategoryAnimals":      "動物與自然",
+			"emojiCategoryFood":         "食物與飲料",
+			"emojiCategoryTravel":       "旅行與地點",
+			"emojiCategoryActivities":   "活動",
+			"emojiCategoryObjects":      "物品",
+			"emojiCategorySymbols":      "符號",
+			"emojiCategoryFlags":        "旗幟",
+		},
+		SortBy: func(column string) string {
+			return "依" + column + "排序"
+		},
+		DiffUnchangedLines: func(n int) string {
+			return i18n.FormatNumber("zh-Hant", float64(n)) + " 行未修改"
+		},
+		CalendarMonth: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "yMMMM"})
+		},
+		CalendarMonthName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "MMM"})
+		},
+		CalendarWeekday: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "EEEEE"})
+		},
+		CalendarWeekdayName: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "EEEE"})
+		},
+		CalendarDay: func(hc string, d time.Time) string {
+			msgs := Messages{hc: hc}
+			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
+		},
+		FlowLabel: func(nodes int, edges int) string {
+			return i18n.FormatNumber("zh-Hant", float64(nodes)) + " 個節點，" + i18n.FormatNumber("zh-Hant", float64(edges)) + " 條邊"
+		},
+		RatingValue: func(value string, max_ int) string {
+			return value + " 星（滿分 " + i18n.FormatNumber("zh-Hant", float64(max_)) + " 星）"
+		},
+		ListResults: func(n int) string {
+			var b strings.Builder
+			switch {
+			case n == 0:
+				b.WriteString("無結果")
+			default:
+				switch i18n.Cardinal("zh-Hant", float64(n)) {
+				default:
+					b.WriteString(i18n.FormatNumber("zh-Hant", float64(n)))
+					b.WriteString(" 個結果")
+				}
+			}
+			return b.String()
+		},
+	})
+	textviewlocales.Supply("zh-Hant", textviewlocales.Translation{
+		Texts: map[string]string{
+			"alertNote":      "備註",
+			"alertTip":       "提示",
+			"alertImportant": "重要",
+			"alertWarning":   "警告",
+			"alertCaution":   "注意",
+		},
+	})
+	desktoplocales.Supply("zh-Hant", desktoplocales.Translation{
+		Texts: map[string]string{
+			"edit":                           "編輯",
+			"window":                         "視窗",
+			"about":                          "關於",
+			"hide":                           "隱藏",
+			"hideOthers":                     "隱藏其他",
+			"showAll":                        "全部顯示",
+			"quit":                           "結束",
+			"undo":                           "還原",
+			"redo":                           "重做",
+			"cut":                            "剪下",
+			"copy":                           "複製",
+			"paste":                          "貼上",
+			"delete":                         "刪除",
+			"selectAll":                      "全選",
+			"minimize":                       "最小化",
+			"zoom":                           "縮放",
+			"toggleFullScreen":               "切換全螢幕",
+			"enterFullScreen":                "進入全螢幕",
+			"exitFullScreen":                 "離開全螢幕",
+			"close":                          "關閉",
+			"cancel":                         "取消",
+			"ok":                             "好",
+			"scanCode":                       "掃描條碼",
+			"takePhoto":                      "拍照",
+			"guideDragHint":                  "拖移",
+			"permissionAccessibility":        "輔助使用",
+			"permissionDeviceControl":        "裝置控制與資料存取",
+			"permissionScreenRecording":      "螢幕錄製",
+			"permissionScreenAudioRecording": "螢幕與系統音訊錄製",
+			"permissionInputMonitoring":      "輸入監控",
+			"permissionFullDiskAccess":       "完整磁碟存取權",
+			"permissionAppManagement":        "App 管理",
+			"permissionDeveloperTools":       "開發者工具",
+			"permissionBluetooth":            "藍牙",
+			"permissionMediaLibrary":         "媒體與 Apple Music",
+			"authSessionDone":                "現在可以關閉此頁面並返回應用程式。",
+			"pasteAndMatchStyle":             "貼上並符合樣式",
+			"startSpeaking":                  "開始朗讀",
+			"stopSpeaking":                   "停止朗讀",
+			"bringAllToFront":                "將所有視窗移到最前面",
+			"checkForUpdates":                "檢查更新…",
+			"services":                       "服務",
+			"help":                           "輔助說明",
+			"roleLink":                       "連結",
+			"roleTab":                        "標籤頁",
+			"roleSearchBox":                  "搜尋框",
+			"roleStatus":                     "狀態",
+			"roleMenu":                       "選單",
+			"roleMenuItem":                   "選單項目",
+			"roleDialog":                     "對話框",
+			"roleAlert":                      "提示",
+			"roleTable":                      "表格",
+			"roleGrid":                       "格線",
+			"roleRow":                        "列",
+			"roleColumnHeader":               "欄標題",
+			"roleCell":                       "儲存格",
+			"roleTreeGrid":                   "樹狀格線",
+			"roleRowHeader":                  "列標題",
+			"roleSpinButton":                 "微調按鈕",
+			"roleListBox":                    "列表框",
+			"roleOption":                     "選項",
+			"roleComboBox":                   "組合框",
+			"roleGroup":                      "群組",
+			"roleRegion":                     "區域",
+			"roleNavigation":                 "導覽",
+			"roleTree":                       "樹狀檢視",
+			"roleTreeItem":                   "樹狀項目",
+			"roleToolbar":                    "工具列",
+			"statePartiallyChecked":          "部分選取",
+			"stateExpanded":                  "已展開",
+			"stateCollapsed":                 "已收合",
+			"statePressed":                   "已按下",
+			"stateBusy":                      "忙碌",
+			"spokenSeparator":                "，",
+			"keyEnter":                       "Return",
+			"keyEscape":                      "Esc",
+			"keyTab":                         "Tab",
+			"keyBackspace":                   "退格",
+			"keyDelete":                      "刪除",
+			"keyHome":                        "Home",
+			"keyEnd":                         "End",
+			"keyPageUp":                      "PgUp",
+			"keyPageDown":                    "PgDn",
+			"keySpace":                       "空格",
+		},
+		AboutApp: func(app string) string {
+			return "關於 " + app
+		},
+		HideApp: func(app string) string {
+			return "隱藏 " + app
+		},
+		QuitApp: func(app string) string {
+			return "結束 " + app
+		},
+		GuideDrag: func(app string, permission string) string {
+			return "將 " + app + " 拖到上方列表以允許「" + permission + "」。"
+		},
+		RoleHeadingLevel: func(level string) string {
+			return "第 " + level + " 層標題"
+		},
+		StateLevel: func(level string) string {
+			return "第 " + level + " 層"
+		},
+	})
+	mobilelocales.Supply("zh-Hant", mobilelocales.Translation{
+		Texts: map[string]string{
+			"tabBadgeNew":   "有新內容",
+			"shareTooLarge": "分享的內容太多，請減少數量或縮小項目。",
+			"shareDone":     "完成",
+			"shareCancel":   "取消",
+		},
+		ShareSaved: func(app string) string {
+			return "已儲存。開啟 " + app + " 即可繼續。"
+		},
+		ShareFailed: func(app string) string {
+			return app + " 未收到這些內容，請重新分享。"
+		},
+	})
+	updaterlocales.Supply("zh-Hant", updaterlocales.Translation{
+		Texts: map[string]string{
+			"update":             "更新",
+			"later":              "稍後",
+			"upToDate":           "已是最新版本",
+			"updateError":        "無法檢查更新",
+			"updateErrorMessage": "檢查更新時發生錯誤，請稍後再試。",
+			"installError":       "無法安裝更新",
+			"openPage":           "開啟網頁",
+			"ok":                 "好",
+			"updateDevelopment":  "這是開發版本，不會自行更新。",
+			"updateChannel":      "此版本由發行管道更新，無法在應用程式內更新。",
+		},
+		UpdateAvailable: func(app string) string {
+			return app + " 有新版本可用"
+		},
+		UpdateAvailableMessage: func(app string, version string, current string) string {
+			return app + " " + version + " 現已推出，目前的版本是 " + current + "。"
+		},
+		UpdateReadyMessage: func(app string) string {
+			return app + " 的新版本已就緒，重新啟動即可使用。"
+		},
+		UpToDateMessage: func(app string, version string) string {
+			return app + " " + version + " 是目前最新的版本。"
+		},
+		InstallErrorMessage: func(app string, version string) string {
+			return app + " " + version + " 下載或安裝失敗，請前往網頁取得。"
+		},
+		UpdateStore: func(store string) string {
+			return "此應用程式由 " + store + " 安裝並負責更新。"
+		},
+	})
 }
 
 // Messages say the messages in one language, their times in the hour
@@ -44,21 +322,189 @@ func For(cx *core.Scope) Messages {
 // Parameters names the parameters of each message that has some, by
 // its method, for code that calls the messages by name, such as a
 // binding that declares them to another language.
-var Parameters = map[string][]string{}
+var Parameters = map[string][]string{
+	"SaveChanges": {"name"},
+	"Hits":        {"n"},
+	"Characters":  {"n"},
+	"CliStats":    {"lines", "chars", "heads"},
+}
 
 // Translation is a language's messages another package supplies:
 // those without arguments in Texts, by key, and a function for each
 // of the others; a key or a field left out leaves the message to the
 // catalog.
 type Translation struct {
-	Texts map[string]string
+	Texts       map[string]string
+	SaveChanges func(name string) string
+	Hits        func(n int) string
+	Characters  func(n int) string
+	CliStats    func(lines string, chars string, heads string) string
 }
 
-var supplied = map[string]Translation{}
+var supplyMu sync.Mutex
+
+var supplied atomic.Pointer[map[string]Translation]
 
 // The indexes of the messages without arguments in the tables.
 const (
 	textAppName = iota
+	textLanguage
+	textLanguageSystem
+	textLanguageName
+	textUnsaved
+	textWelcomeFile
+	textUntitled
+	textFailed
+	textInvalidLink
+	textLostChanges
+	textSave
+	textDiscard
+	textCancel
+	textSaved
+	textChooseName
+	textNoOverwrite
+	textHtmlDone
+	textDocumentOutline
+	textFile
+	textSaveAs
+	textExportPdf
+	textExportHtml
+	textCopyMarkdown
+	textMarkdownCopied
+	textFocusMode
+	textNewFile
+	textOpen
+	textFind
+	textHeadingOne
+	textHeadingTwo
+	textBold
+	textItalic
+	textStrike
+	textInlineCode
+	textEditLink
+	textBulletList
+	textOrderedList
+	textTasks
+	textQuote
+	textCodeBlock
+	textInsertTable
+	textInsertImage
+	textEditTable
+	textRowAfter
+	textColumnAfter
+	textDeleteRow
+	textDeleteColumn
+	textDeleteTable
+	textLinkAddress
+	textRemoveLink
+	textApply
+	textOutline
+	textNoHeadings
+	textSourceLabel
+	textBody
+	textPlaceholder
+	textPrevHit
+	textNextHit
+	textReplaceWith
+	textReplace
+	textReplaceAll
+	textCloseFind
+	textExitFocus
+	textBackToEditor
+	textSourceMode
+	textPreviewAgain
+	textProofOutdated
+	textPdfName
+	textPdfDone
+	textPdfTitle
+	textPdfPage
+	textPreviousPage
+	textNextPage
+	textSavePdf
+	textPrinting
+	textLocalImage
+	textImageSize
+	textImageFormat
+	textRawHtml
+	textImageFailed
+	textLinkInvalid
+	textTargetMissing
+	textLinkUnsupported
+	textNeedChrome
+	textChromeFailed
+	textPdfInvalid
+	textUtfOnly
+	textChanged
+	textPageInvalid
+	textPreviewFailed
+	textSourceOnly
+	textNoTitle
+	textImage
+	textClips
+	textAddClip
+	textSectionClip
+	textCopySection
+	textCopyCode
+	textClipHint
+	textClipEmpty
+	textCopied
+	textAlreadyAdded
+	textIncludeTitles
+	textPreview
+	textCopy
+	textMoveUp
+	textMoveDown
+	textRemove
+	textReturnSource
+	textNote
+	textKeepOld
+	textReplaceClip
+	textStale
+	textSnapshot
+	textSourceGone
+	textCloseClips
+	textReviewClips
+	textLoseClips
+	textClipFile
+	textClipDone
+	textDependency
+	textPasteDocument
+	textReturnBack
+	textUpdated
+	textExternalChange
+	textCompare
+	textDiskVersion
+	textHereVersion
+	textReload
+	textClose
+	textCheckAgain
+	textWelcomeTitle
+	textWelcomeBody
+	textWelcomeStart
+	textWelcomeHow
+	textWelcomeClips
+	textWelcomeList
+	textWelcomeRead
+	textWelcomeClip
+	textWelcomePdf
+	textShortcuts
+	textAction
+	textCliHeading
+	textCliRead
+	textCliWindow
+	textCliWrite
+	textCliOutput
+	textCliLiteral
+	textCliError
+	textCliPath
+	textCliOutputPath
+	textCliLine
+	textCliRegular
+	textCliConflict
+	textZoomIn
+	textZoomOut
+	textPreviousVersion
+	textClipRow
 	numTexts
 )
 
@@ -66,24 +512,223 @@ const (
 // index, by which Supply reads a Translation's Texts.
 var keyOfText = [numTexts]string{
 	"appName",
+	"language",
+	"languageSystem",
+	"languageName",
+	"unsaved",
+	"welcomeFile",
+	"untitled",
+	"failed",
+	"invalidLink",
+	"lostChanges",
+	"save",
+	"discard",
+	"cancel",
+	"saved",
+	"chooseName",
+	"noOverwrite",
+	"htmlDone",
+	"documentOutline",
+	"file",
+	"saveAs",
+	"exportPdf",
+	"exportHtml",
+	"copyMarkdown",
+	"markdownCopied",
+	"focusMode",
+	"newFile",
+	"open",
+	"find",
+	"headingOne",
+	"headingTwo",
+	"bold",
+	"italic",
+	"strike",
+	"inlineCode",
+	"editLink",
+	"bulletList",
+	"orderedList",
+	"tasks",
+	"quote",
+	"codeBlock",
+	"insertTable",
+	"insertImage",
+	"editTable",
+	"rowAfter",
+	"columnAfter",
+	"deleteRow",
+	"deleteColumn",
+	"deleteTable",
+	"linkAddress",
+	"removeLink",
+	"apply",
+	"outline",
+	"noHeadings",
+	"sourceLabel",
+	"body",
+	"placeholder",
+	"prevHit",
+	"nextHit",
+	"replaceWith",
+	"replace",
+	"replaceAll",
+	"closeFind",
+	"exitFocus",
+	"backToEditor",
+	"sourceMode",
+	"previewAgain",
+	"proofOutdated",
+	"pdfName",
+	"pdfDone",
+	"pdfTitle",
+	"pdfPage",
+	"previousPage",
+	"nextPage",
+	"savePdf",
+	"printing",
+	"localImage",
+	"imageSize",
+	"imageFormat",
+	"rawHtml",
+	"imageFailed",
+	"linkInvalid",
+	"targetMissing",
+	"linkUnsupported",
+	"needChrome",
+	"chromeFailed",
+	"pdfInvalid",
+	"utfOnly",
+	"changed",
+	"pageInvalid",
+	"previewFailed",
+	"sourceOnly",
+	"noTitle",
+	"image",
+	"clips",
+	"addClip",
+	"sectionClip",
+	"copySection",
+	"copyCode",
+	"clipHint",
+	"clipEmpty",
+	"copied",
+	"alreadyAdded",
+	"includeTitles",
+	"preview",
+	"copy",
+	"moveUp",
+	"moveDown",
+	"remove",
+	"returnSource",
+	"note",
+	"keepOld",
+	"replaceClip",
+	"stale",
+	"snapshot",
+	"sourceGone",
+	"closeClips",
+	"reviewClips",
+	"loseClips",
+	"clipFile",
+	"clipDone",
+	"dependency",
+	"pasteDocument",
+	"returnBack",
+	"updated",
+	"externalChange",
+	"compare",
+	"diskVersion",
+	"hereVersion",
+	"reload",
+	"close",
+	"checkAgain",
+	"welcomeTitle",
+	"welcomeBody",
+	"welcomeStart",
+	"welcomeHow",
+	"welcomeClips",
+	"welcomeList",
+	"welcomeRead",
+	"welcomeClip",
+	"welcomePdf",
+	"shortcuts",
+	"action",
+	"cliHeading",
+	"cliRead",
+	"cliWindow",
+	"cliWrite",
+	"cliOutput",
+	"cliLiteral",
+	"cliError",
+	"cliPath",
+	"cliOutputPath",
+	"cliLine",
+	"cliRegular",
+	"cliConflict",
+	"zoomIn",
+	"zoomOut",
+	"previousVersion",
+	"clipRow",
 }
 
 // textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts("Jimo",
+var textsEn = i18n.NewTexts("JimoLanguageSystem defaultEnglishUnsavedWriting notes.mdUntitledCould not complete actionEnter a web address, a heading link or a relative Markdown path.Unsaved changes will be lost.SaveDiscardCancelSavedChoose another name or use Save.Cannot overwrite the current documentHTML exportedDocument outlineFileSave As…Export PDF…Export HTML…Copy as MarkdownMarkdown copiedFocus modeNewOpen…FindHeading 1Heading 2BoldItalicStrikethroughInline codeEdit linkBulleted listNumbered listTask listQuoteCode blockInsert tableInsert image…Edit tableInsert row belowInsert column to the rightDelete rowDelete columnDelete tableLink addressRemove linkApplyOutlineNo headings yetMarkdown sourceBodyStart writing…Previous matchNext matchReplace withReplaceReplace allClose searchExit focus modeEditorSourceContent changed. Preview again.Text or images changed. Preview again before exporting.Choose a different .pdf filePDF exportedExport PDFPDF pagePrevious pageNext pageSave PDF…Preparing PDF…PDF supports PNG, JPEG and GIF files inside the document folder.Unreadable image or larger than 16 MBInvalid image or more than 40 megapixelsReplace raw HTML with Markdown before printing.Could not embed imageInvalid linkHeading not foundThis link cannot be included in a PDFPDF export requires local Chrome or Chromium. Set JIMO_CHROME to its executable if needed.Chrome could not printIncomplete PDF. Check Chrome and the temporary directory.Choose a UTF-8 text fileThe file changed on disk. Save a copy to keep both versions.Invalid page numberPDF preview unavailableOpened in source mode to preserve unsupported formatting.Untitled headingImageClipsAdd clipClip sectionCopy sectionCopy codeSelect text or place the cursor in a paragraph, table row or code block.Select text or a single data row first.CopiedAlready in clipsInclude headingsReview MarkdownCopyMove upMove downRemoveGo to sourceAdd a note…Keep snapshotUse current selectionSource changed. Check this clip.Using saved excerptThe original draft is no longer open.Keep your clips before closing?Review clipsClips are temporary. Closing this window clears them.Clips.mdClips savedCheck link and image destinations before sharing.Open from ClipboardGo backReloaded from diskFile changed on diskCompareOn diskCurrent draftLoad disk versionCloseSource changed again. Review before copying.Writing notesCapture an idea and refine it as you read. Select some text and try **bold**, *italic* or `inline code`.Start with a lineType `#` and a space at the start of a line for a heading. Use the outline to jump to a section.Place the cursor in a table row and press ⌘⇧E to clip it with its header.Try it outRead through the draftClip one useful paragraphPreview the PDFShortcutsActionJimo · Markdown editorRun with no arguments to open the editor. Use - for stdin with open, export, outline or stats.Open reuses the current window. --source, --focus, --line (from 1), --wait or stdin open a separate window and wait.new opens a blank document or creates a file at the given path. --stdin reads initial text. append adds stdin without an extra newline.export defaults to stdout. --force replaces existing output. Use --pdf or a .pdf path for PDF via local Chrome or Chromium.Use jimo open -- FILE for filenames starting with a dash or matching a command.Run jimo --help for usage.Specify a file pathSpecify an output pathLine must be greater than zeroCan only overwrite regular filesCannot overwrite input fileFit widthFit pagePrevious versionClip this row",
 	[]uint16{
-		4,
+		4, 8, 14, 7, 7, 16, 8, 25, 64, 29, 4, 7, 6, 5, 32, 37,
+		13, 16, 4, 10, 13, 14, 16, 15, 10, 3, 7, 4, 9, 9, 4, 6,
+		13, 11, 9, 13, 13, 9, 5, 10, 12, 15, 10, 16, 26, 10, 13, 12,
+		12, 11, 5, 7, 15, 15, 4, 16, 14, 10, 12, 7, 11, 12, 15, 6,
+		6, 31, 55, 28, 12, 10, 8, 13, 9, 11, 16, 64, 37, 40, 47, 21,
+		12, 17, 37, 90, 22, 57, 24, 60, 19, 23, 57, 16, 5, 5, 8, 12,
+		12, 9, 72, 39, 6, 16, 16, 15, 4, 7, 9, 6, 12, 13, 13, 21,
+		32, 19, 37, 31, 12, 53, 8, 11, 49, 19, 7, 18, 20, 7, 7, 13,
+		17, 5, 44, 13, 104, 17, 96, 77, 10, 22, 25, 15, 9, 6, 23, 94,
+		116, 135, 123, 79, 26, 19, 22, 30, 32, 27, 9, 8, 16, 13,
+	})
+
+// textsJa are the messages without arguments in ja.
+var textsJa = i18n.NewTexts("Jimo言語システム設定に従う日本語未保存執筆ノート.md無題操作を完了できませんでしたURL、見出しへのリンク、または Markdown の相対パスを入力してください保存していない変更は失われます。保存保存しないキャンセル保存しました別のファイル名を選ぶか、保存を使ってください。現在の書類は上書きできませんHTML を書き出しましたアウトラインファイル別名で保存…PDF に書き出す…HTML に書き出す…Markdown としてコピーMarkdown をコピーしました集中モード新規開く…検索見出し 1見出し 2太字斜体取り消し線インラインコードリンクを編集箇条書き番号付きリストタスクリスト引用コードブロック表を挿入画像を挿入…表を編集下に行を挿入右に列を挿入行を削除列を削除表を削除リンク先リンクを削除適用目次見出しがありませんMarkdown ソース本文書き始めましょう…前の一致次の一致置換後の文字列置換すべて置換検索を閉じる集中モードを終了編集に戻るソース内容が変わりました。もう一度プレビューしてください。本文または画像が変わりました。書き出す前に再度プレビューしてください。別の PDF ファイルを選択してくださいPDF を書き出しましたPDF に書き出すPDF ページ前のページ次のページPDF を保存…PDF を作成中…PDF では書類のフォルダ内の PNG、JPEG、GIF 画像のみ使用できます。画像を読み込めないか、16 MB を超えています画像が無効か 4000 万画素を超えています印刷する前に生の HTML を Markdown に置き換えてください。画像を埋め込めません無効なリンク見出しが見つかりませんこのリンクを PDF に含めることはできませんPDF の書き出しには Chrome または Chromium が必要です。JIMO_CHROME で実行ファイルを指定できます。Chrome で印刷できませんでしたPDF が不完全です。Chrome と一時フォルダを確認してください。UTF-8 テキストファイルを選択してくださいディスク上のファイルが変更されました。両方を残すには別名で保存してください。無効なページ番号PDF をプレビューできません未対応の書式を保持するためソースモードで開きました。無題の見出し画像抜粋抜粋に追加この節を抜粋この節をコピーコードをコピーテキストを選択するか、段落・表の行・コード内にカーソルを置きます。テキストを選択するか、データ行をクリックしてください。コピーしましたすでに追加済みです見出しを含める内容を確認コピー上に移動下に移動削除原文へメモを追加…元の抜粋を使う選択内容で置き換える原文が変わりました。抜粋を確認してください。元の抜粋を保持未保存の原稿は閉じられました。閉じる前に抜粋を保存しますか？抜粋を確認このウィンドウを閉じると抜粋が消えます。抜粋.md抜粋を保存しました共有前にリンク先と画像を確認してください。クリップボードから開く戻るディスクから再読み込みしました外部で変更されました比較ディスク上現在の下書きディスクから読み込む閉じる原文が再び変更されました。もう一度確認してください。執筆ノート思いついたことを書き留め、読み返しながら整えましょう。文字を選んで **太字**、*斜体*、`インラインコード` を試してください。一行から始める行頭に `#` とスペースを入力すると見出しになります。目次をクリックして移動できます。表の行にカーソルを置き、⌘⇧E で見出し行と一緒に抜粋できます。試してみましょう下書きを読み返す必要な段落を抜粋するPDF をプレビューするショートカット操作Jimo · Markdown エディタ引数なしでエディタを開きます。open、export、outline、stats は - で標準入力を読み込みます。通常は既存のウィンドウを使用。--source、--focus、--line（1 から）、--wait または標準入力では別ウィンドウを開き、閉じるまで待ちます。new は空の書類を開き、パス指定時はファイルを作成します。--stdin は初期テキストを読み込みます。append は改行を追加せずに標準入力を追記します。export は標準出力に書き出します。--force は既存ファイルを上書きします。--pdf または .pdf の出力先でローカルの Chrome または Chromium を使用します。ファイル名がコマンドと同じ場合やハイフンから始まる場合は jimo open -- FILE を使用してください。jimo --help を参照してくださいファイルパスを指定してください出力先を指定してください行番号は 1 以上にしてください通常ファイルのみ上書きできます入力ファイルは上書きできません幅に合わせるページ全体更新前この行を抜粋",
+	[]uint16{
+		4, 6, 27, 9, 9, 18, 6, 39, 94, 48, 6, 15, 15, 18, 69, 42,
+		29, 18, 12, 18, 22, 23, 27, 33, 15, 6, 9, 6, 11, 11, 6, 6,
+		15, 24, 18, 12, 21, 18, 6, 21, 12, 18, 12, 18, 18, 12, 12, 12,
+		12, 18, 6, 6, 27, 18, 6, 27, 12, 12, 21, 6, 15, 18, 24, 15,
+		9, 78, 105, 50, 28, 19, 13, 15, 15, 16, 19, 88, 60, 54, 76, 30,
+		18, 33, 59, 127, 40, 83, 57, 114, 24, 37, 78, 18, 6, 6, 15, 18,
+		21, 21, 99, 81, 21, 27, 21, 15, 9, 12, 12, 6, 9, 18, 21, 30,
+		66, 21, 45, 45, 15, 60, 9, 27, 63, 33, 6, 45, 30, 6, 15, 18,
+		30, 9, 78, 15, 178, 21, 122, 92, 24, 24, 30, 28, 21, 6, 29, 122,
+		183, 202, 198, 133, 39, 45, 36, 42, 45, 45, 18, 15, 9, 18,
 	})
 
 // textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts("即墨",
+var textsZhHans = i18n.NewTexts("即墨界面语言跟随系统简体中文未保存写作手记.md未命名操作未完成请输入网址、标题锚点或 Markdown 相对路径不保存将丢失本次修改。保存不保存取消已保存请选用其他文件名，或使用保存。不能覆盖当前文档已导出 HTML文档大纲文件另存为…导出 PDF…导出 HTML…复制 Markdown已复制 Markdown专注模式新建打开…查找一级标题二级标题粗体斜体删除线行内代码编辑链接无序列表有序列表任务列表引用代码块插入表格插入图片…编辑表格在下方插入行在右侧插入列删除当前行删除当前列删除表格链接地址移除链接确定大纲暂无标题Markdown 源码正文开始写作…上一处下一处替换为替换当前全部替换关闭查找退出专注返回写作源码内容已变化，请重新预览正文或图片已变化，请重新预览后导出请另选 PDF 文件名已导出 PDF导出 PDFPDF 页面上一页下一页保存 PDF…正在排版…PDF 仅支持文档目录内的 PNG、JPEG 和 GIF 图片图片无法读取或大于 16 MB图片格式无效或超过 4000 万像素文档中有原始 HTML，无法安全排印。请先改用 Markdown 语法。无法嵌入图片链接格式有误未找到文内链接目标链接无法随 PDF 交付，请检查导出 PDF 需要本机 Chrome 或 Chromium。可用 JIMO_CHROME 指定可执行文件。Chrome 排版失败未生成完整的 PDF，请检查 Chrome 版本和临时目录请选择 UTF-8 编码的文本文件磁盘上的文件已更改。请另存为新文件，避免覆盖外部修改。PDF 页码无效PDF 预览不可用文档含有富文本模式无法保留的内容，已使用源码模式。无标题图片摘录加入摘录摘录本节复制本节复制代码选中文字，或将光标放在段落、表格行、代码块中。请先选择文字，或点入表格数据行。已复制这段已在摘录中附带标题查看内容复制上移下移移除回到原文补充意见…保留摘录版本用当前选区替换原文已变化，请核对摘录。已确认保留旧版未保存的原稿已关闭。关闭前要保存摘录吗？查看摘录摘录只保存在当前窗口，关闭后会清空。摘录.md摘录已保存发送前请检查链接地址和图片是否可用。从剪贴板打开返回上次位置已载入磁盘新版本外部程序已修改文档对照磁盘版本当前草稿载入磁盘版本关闭来源再次变化，请重新核对。写作手记把想法写下来，再慢慢整理。选中一段文字，试试 **加粗**、*斜体* 或 `行内代码`。从一行开始在行首输入 `#` 和空格创建标题。在左侧大纲中点一下就能跳转。点进下方表格的一行，按 ⌘⇧E，连同表头一起摘录。今天的清单通读一遍草稿摘录一段有用的内容预览 PDF常用操作操作即墨 Jimo · Markdown 编辑器不带参数启动编辑器。open、export、outline 和 stats 支持用 - 表示标准输入。普通打开优先使用已有窗口。--source 源码、--focus 专注、--line 行号（从 1 开始）、--wait 或管道输入使用独立窗口，等待关闭。new 打开空白文档，指定路径时只创建文件。--stdin 从标准输入读取初始内容。append 追加标准输入，不另加换行。export 默认写入标准输出，--force 允许替换已有输出文件。路径以 .pdf 结尾或指定 --pdf 时使用本机 Chrome 或 Chromium 导出 PDF。文件名与命令同名或以连字符开头时，使用 jimo open -- FILE。请运行 jimo --help请指定文件路径请指定输出文件路径行号必须大于 0只能覆盖普通文件不能覆盖输入文件适合宽度整页预览更新前摘录当前行",
 	[]uint16{
-		6,
+		6, 12, 12, 12, 9, 15, 9, 15, 55, 33, 6, 9, 6, 9, 45, 24,
+		14, 12, 6, 12, 13, 14, 15, 18, 12, 6, 9, 6, 12, 12, 6, 6,
+		9, 12, 12, 12, 12, 12, 6, 9, 12, 15, 12, 18, 18, 15, 15, 12,
+		12, 12, 6, 6, 12, 15, 6, 15, 9, 9, 9, 12, 12, 12, 12, 12,
+		6, 33, 51, 23, 13, 10, 10, 9, 9, 13, 15, 57, 33, 42, 78, 18,
+		18, 27, 38, 89, 19, 63, 37, 81, 16, 19, 75, 9, 6, 6, 12, 12,
+		12, 12, 69, 48, 9, 21, 12, 12, 6, 6, 6, 6, 12, 15, 18, 21,
+		36, 21, 30, 30, 12, 54, 9, 15, 54, 18, 18, 24, 27, 6, 12, 12,
+		18, 6, 39, 12, 110, 15, 86, 71, 15, 18, 27, 10, 12, 6, 33, 97,
+		166, 148, 161, 78, 21, 21, 27, 20, 24, 24, 12, 12, 9, 15,
 	})
 
 // textsZhHant are the messages without arguments in zh-Hant.
-var textsZhHant = i18n.NewTexts("即墨",
+var textsZhHant = i18n.NewTexts("即墨介面語言跟隨系統繁體中文未儲存寫作手記.md未命名操作未完成請輸入網址、標題錨點或 Markdown 相對路徑未儲存的修改將會遺失。儲存不儲存取消已儲存請另選檔案名稱，或使用儲存。無法覆寫目前的文件已匯出 HTML文件大綱檔案另存新檔…匯出 PDF…匯出 HTML…複製 Markdown已複製 Markdown專注模式新增開啟…尋找一級標題二級標題粗體斜體刪除線行內程式碼編輯連結項目符號清單編號清單工作清單引用程式碼區塊插入表格插入圖片…編輯表格在下方插入列在右側插入欄刪除目前的列刪除目前的欄刪除表格連結網址移除連結確定大綱尚無標題Markdown 原始碼內文開始寫作…上一處下一處取代為取代目前項目全部取代關閉尋找離開專注模式返回編輯原始碼內容已變更，請重新預覽內文或圖片已變更，請重新預覽後匯出請另選 PDF 檔名已匯出 PDF匯出 PDFPDF 頁面上一頁下一頁儲存 PDF…正在排版…PDF 僅支援文件資料夾內的 PNG、JPEG 和 GIF 圖片圖片無法讀取或大於 16 MB圖片格式無效或超過 4000 萬像素請先將原始 HTML 改為 Markdown 語法再列印。無法嵌入圖片連結格式有誤找不到文件內連結目標此連結無法隨 PDF 匯出匯出 PDF 需要本機 Chrome 或 Chromium。可用 JIMO_CHROME 指定執行檔。Chrome 排版失敗未產生完整 PDF，請檢查 Chrome 版本及暫存資料夾請選擇 UTF-8 編碼的文字檔磁碟上的檔案已變更。請另存新檔以保留兩個版本。PDF 頁碼無效無法預覽 PDF已使用原始碼模式，保留不支援的格式。無標題圖片摘錄加入摘錄摘錄本節複製本節複製程式碼選取文字，或將游標放在段落、表格列或程式碼區塊中。請先選取文字，或點選表格資料列。已複製這段已在摘錄中附上標題檢視內容複製上移下移移除返回原文補充意見…保留摘錄版本以目前選取範圍取代原文已變更，請核對摘錄。已確認保留舊版未儲存的原稿已關閉。關閉前要儲存摘錄嗎？檢視摘錄摘錄只保存在目前的視窗，關閉後會清空。摘錄.md摘錄已儲存傳送前請檢查連結和圖片是否可用。從剪貼簿開啟返回上一個位置已載入磁碟新版本檔案已在外部修改比對磁碟版本目前草稿載入磁碟版本關閉來源再次變更，請重新核對。寫作手記先記下想法，再慢慢整理。選取一段文字，試試 **粗體**、*斜體* 或 `行內程式碼`。從一行開始在行首輸入 `#` 和空格建立標題。點選左側大綱即可跳轉。點選下方表格中的一列，按 ⌘⇧E 連同表頭一起摘錄。今天的清單通讀一次草稿摘錄一段有用的內容預覽 PDF常用操作操作即墨 Jimo · Markdown 編輯器不帶參數即可開啟編輯器。open、export、outline 和 stats 可用 - 表示標準輸入。預設沿用目前視窗。--source 原始碼、--focus 專注、--line 行號（從 1 開始）、--wait 或管道輸入會另開視窗，等待關閉。new 開啟空白文件，指定路徑時只建立檔案。--stdin 從標準輸入讀取內容。append 附加標準輸入，不另加換行。export 預設寫入標準輸出。--force 允許覆寫輸出。副檔名 .pdf 或 --pdf 會使用本機 Chrome 或 Chromium 匯出 PDF。若檔名和指令相同或以連字號開頭，請使用 jimo open -- FILE。請執行 jimo --help請指定檔案路徑請指定輸出路徑行號必須大於 0僅可覆寫一般檔案無法覆寫輸入檔案符合寬度整頁預覽更新前摘錄目前列",
 	[]uint16{
-		6,
+		6, 12, 12, 12, 9, 15, 9, 15, 55, 33, 6, 9, 6, 9, 42, 27,
+		14, 12, 6, 15, 13, 14, 15, 18, 12, 6, 9, 6, 12, 12, 6, 6,
+		9, 15, 12, 18, 12, 12, 6, 15, 12, 15, 12, 18, 18, 18, 18, 12,
+		12, 12, 6, 6, 12, 18, 6, 15, 9, 9, 9, 18, 12, 12, 18, 12,
+		9, 33, 51, 20, 13, 10, 10, 9, 9, 13, 15, 60, 33, 42, 55, 18,
+		18, 30, 29, 83, 19, 63, 34, 69, 16, 16, 54, 9, 6, 6, 12, 12,
+		12, 15, 75, 48, 9, 21, 12, 12, 6, 6, 6, 6, 12, 15, 18, 27,
+		36, 21, 30, 30, 12, 57, 9, 15, 48, 18, 21, 24, 24, 6, 12, 12,
+		18, 6, 39, 12, 110, 15, 77, 72, 15, 18, 27, 10, 12, 6, 33, 100,
+		154, 142, 137, 78, 21, 21, 21, 20, 24, 24, 12, 12, 9, 15,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -92,6 +737,8 @@ func texts(lang string) *i18n.Texts {
 	switch lang {
 	case "en":
 		return textsEn
+	case "ja":
+		return textsJa
 	case "zh-Hans":
 		return textsZhHans
 	case "zh-Hant":
@@ -102,7 +749,7 @@ func texts(lang string) *i18n.Texts {
 
 // suppliedTexts are the messages without arguments other packages
 // supply, by language and index.
-var suppliedTexts = map[string]*[numTexts]string{}
+var suppliedTexts atomic.Pointer[map[string]*[numTexts]string]
 
 // text says the message without arguments at i in the language of msgs,
 // else of the languages it falls back to, else of the source.
@@ -112,9 +759,12 @@ func (msgs Messages) text(i int) string {
 	if i18n.IsPseudo(msgs.lang) {
 		return i18n.Pseudo(msgs.lang, textsEn.At(i))
 	}
+	st := suppliedTexts.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if t := suppliedTexts[lang]; t != nil && t[i] != "" {
-			return t[i]
+		if st != nil {
+			if t := (*st)[lang]; t != nil && t[i] != "" {
+				return t[i]
+			}
 		}
 		if lang == "" {
 			return textsEn.At(i)
@@ -139,19 +789,56 @@ func textFor(cx *core.Scope, i int) string {
 // nsgo writes the calls, in the package that supplies them, which runs
 // them as it initializes.
 func Supply(lang string, t Translation) {
+	supplyMu.Lock()
+	defer supplyMu.Unlock()
 	if len(t.Texts) > 0 {
-		st := suppliedTexts[lang]
-		if st == nil {
-			st = new([numTexts]string)
-			suppliedTexts[lang] = st
+		next := map[string]*[numTexts]string{}
+		if old := suppliedTexts.Load(); old != nil {
+			next = make(map[string]*[numTexts]string, len(*old)+1)
+			maps.Copy(next, *old)
+		}
+		var st [numTexts]string
+		if prev := next[lang]; prev != nil {
+			st = *prev
 		}
 		for i, key := range keyOfText {
 			if s, ok := t.Texts[key]; ok {
 				st[i] = s
 			}
 		}
+		next[lang] = &st
+		suppliedTexts.Store(&next)
 	}
+	next := map[string]Translation{}
+	if old := supplied.Load(); old != nil {
+		next = make(map[string]Translation, len(*old)+1)
+		maps.Copy(next, *old)
+	}
+	s := next[lang]
+	if t.SaveChanges != nil {
+		s.SaveChanges = t.SaveChanges
+	}
+	if t.Hits != nil {
+		s.Hits = t.Hits
+	}
+	if t.Characters != nil {
+		s.Characters = t.Characters
+	}
+	if t.CliStats != nil {
+		s.CliStats = t.CliStats
+	}
+	next[lang] = s
+	supplied.Store(&next)
 	Catalog.Add(lang)
+}
+
+// arg is what an argument wrote, marked in the source's message for a
+// pseudo locale.
+func (msgs Messages) arg(s string) string {
+	if msgs.mark {
+		return i18n.Arg(s)
+	}
+	return s
 }
 
 // AppName says "Jimo"
@@ -160,3 +847,1228 @@ func AppName(cx *core.Scope) string { return textFor(cx, textAppName) }
 
 // AppName is the package's AppName in the language of msgs.
 func (msgs Messages) AppName() string { return msgs.text(textAppName) }
+
+// Language says "Language"
+// in the language the app shows under cx.
+func Language(cx *core.Scope) string { return textFor(cx, textLanguage) }
+
+// Language is the package's Language in the language of msgs.
+func (msgs Messages) Language() string { return msgs.text(textLanguage) }
+
+// LanguageSystem says "System default"
+// in the language the app shows under cx.
+func LanguageSystem(cx *core.Scope) string { return textFor(cx, textLanguageSystem) }
+
+// LanguageSystem is the package's LanguageSystem in the language of msgs.
+func (msgs Messages) LanguageSystem() string { return msgs.text(textLanguageSystem) }
+
+// LanguageName says "English"
+// in the language the app shows under cx.
+func LanguageName(cx *core.Scope) string { return textFor(cx, textLanguageName) }
+
+// LanguageName is the package's LanguageName in the language of msgs.
+func (msgs Messages) LanguageName() string { return msgs.text(textLanguageName) }
+
+// Unsaved says "Unsaved"
+// in the language the app shows under cx.
+func Unsaved(cx *core.Scope) string { return textFor(cx, textUnsaved) }
+
+// Unsaved is the package's Unsaved in the language of msgs.
+func (msgs Messages) Unsaved() string { return msgs.text(textUnsaved) }
+
+// WelcomeFile says "Writing notes.md"
+// in the language the app shows under cx.
+func WelcomeFile(cx *core.Scope) string { return textFor(cx, textWelcomeFile) }
+
+// WelcomeFile is the package's WelcomeFile in the language of msgs.
+func (msgs Messages) WelcomeFile() string { return msgs.text(textWelcomeFile) }
+
+// Untitled says "Untitled"
+// in the language the app shows under cx.
+func Untitled(cx *core.Scope) string { return textFor(cx, textUntitled) }
+
+// Untitled is the package's Untitled in the language of msgs.
+func (msgs Messages) Untitled() string { return msgs.text(textUntitled) }
+
+// Failed says "Could not complete action"
+// in the language the app shows under cx.
+func Failed(cx *core.Scope) string { return textFor(cx, textFailed) }
+
+// Failed is the package's Failed in the language of msgs.
+func (msgs Messages) Failed() string { return msgs.text(textFailed) }
+
+// InvalidLink says "Enter a web address, a heading link or a relative Markdown path."
+// in the language the app shows under cx.
+func InvalidLink(cx *core.Scope) string { return textFor(cx, textInvalidLink) }
+
+// InvalidLink is the package's InvalidLink in the language of msgs.
+func (msgs Messages) InvalidLink() string { return msgs.text(textInvalidLink) }
+
+// SaveChanges says "Save changes to “{name}”?"
+// in the language the app shows under cx.
+func SaveChanges(cx *core.Scope, name string) string { return For(cx).SaveChanges(name) }
+
+// SaveChanges is the package's SaveChanges in the language of msgs.
+func (msgs Messages) SaveChanges(name string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SaveChanges(name))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].SaveChanges; f != nil {
+				return f(name)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return "Save changes to “" + msgs.arg(name) + "”?"
+		case "ja":
+			return "「" + name + "」の変更を保存しますか？"
+		case "zh-Hans":
+			return "保存对“" + name + "”的修改？"
+		case "zh-Hant":
+			return "儲存對「" + name + "」的修改？"
+		}
+	}
+}
+
+// LostChanges says "Unsaved changes will be lost."
+// in the language the app shows under cx.
+func LostChanges(cx *core.Scope) string { return textFor(cx, textLostChanges) }
+
+// LostChanges is the package's LostChanges in the language of msgs.
+func (msgs Messages) LostChanges() string { return msgs.text(textLostChanges) }
+
+// Save says "Save"
+// in the language the app shows under cx.
+func Save(cx *core.Scope) string { return textFor(cx, textSave) }
+
+// Save is the package's Save in the language of msgs.
+func (msgs Messages) Save() string { return msgs.text(textSave) }
+
+// Discard says "Discard"
+// in the language the app shows under cx.
+func Discard(cx *core.Scope) string { return textFor(cx, textDiscard) }
+
+// Discard is the package's Discard in the language of msgs.
+func (msgs Messages) Discard() string { return msgs.text(textDiscard) }
+
+// Cancel says "Cancel"
+// in the language the app shows under cx.
+func Cancel(cx *core.Scope) string { return textFor(cx, textCancel) }
+
+// Cancel is the package's Cancel in the language of msgs.
+func (msgs Messages) Cancel() string { return msgs.text(textCancel) }
+
+// Saved says "Saved"
+// in the language the app shows under cx.
+func Saved(cx *core.Scope) string { return textFor(cx, textSaved) }
+
+// Saved is the package's Saved in the language of msgs.
+func (msgs Messages) Saved() string { return msgs.text(textSaved) }
+
+// ChooseName says "Choose another name or use Save."
+// in the language the app shows under cx.
+func ChooseName(cx *core.Scope) string { return textFor(cx, textChooseName) }
+
+// ChooseName is the package's ChooseName in the language of msgs.
+func (msgs Messages) ChooseName() string { return msgs.text(textChooseName) }
+
+// NoOverwrite says "Cannot overwrite the current document"
+// in the language the app shows under cx.
+func NoOverwrite(cx *core.Scope) string { return textFor(cx, textNoOverwrite) }
+
+// NoOverwrite is the package's NoOverwrite in the language of msgs.
+func (msgs Messages) NoOverwrite() string { return msgs.text(textNoOverwrite) }
+
+// HtmlDone says "HTML exported"
+// in the language the app shows under cx.
+func HtmlDone(cx *core.Scope) string { return textFor(cx, textHtmlDone) }
+
+// HtmlDone is the package's HtmlDone in the language of msgs.
+func (msgs Messages) HtmlDone() string { return msgs.text(textHtmlDone) }
+
+// Hits says "{n, number} found"
+// in the language the app shows under cx.
+func Hits(cx *core.Scope, n int) string { return For(cx).Hits(n) }
+
+// Hits is the package's Hits in the language of msgs.
+func (msgs Messages) Hits(n int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.Hits(n))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].Hits; f != nil {
+				return f(n)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return msgs.arg(i18n.FormatNumber("en", float64(n))) + " found"
+		case "ja":
+			return i18n.FormatNumber("ja", float64(n)) + " 件"
+		case "zh-Hans":
+			return i18n.FormatNumber("zh-Hans", float64(n)) + " 处"
+		case "zh-Hant":
+			return i18n.FormatNumber("zh-Hant", float64(n)) + " 處"
+		}
+	}
+}
+
+// DocumentOutline says "Document outline"
+// in the language the app shows under cx.
+func DocumentOutline(cx *core.Scope) string { return textFor(cx, textDocumentOutline) }
+
+// DocumentOutline is the package's DocumentOutline in the language of msgs.
+func (msgs Messages) DocumentOutline() string { return msgs.text(textDocumentOutline) }
+
+// File says "File"
+// in the language the app shows under cx.
+func File(cx *core.Scope) string { return textFor(cx, textFile) }
+
+// File is the package's File in the language of msgs.
+func (msgs Messages) File() string { return msgs.text(textFile) }
+
+// SaveAs says "Save As…"
+// in the language the app shows under cx.
+func SaveAs(cx *core.Scope) string { return textFor(cx, textSaveAs) }
+
+// SaveAs is the package's SaveAs in the language of msgs.
+func (msgs Messages) SaveAs() string { return msgs.text(textSaveAs) }
+
+// ExportPdf says "Export PDF…"
+// in the language the app shows under cx.
+func ExportPdf(cx *core.Scope) string { return textFor(cx, textExportPdf) }
+
+// ExportPdf is the package's ExportPdf in the language of msgs.
+func (msgs Messages) ExportPdf() string { return msgs.text(textExportPdf) }
+
+// ExportHtml says "Export HTML…"
+// in the language the app shows under cx.
+func ExportHtml(cx *core.Scope) string { return textFor(cx, textExportHtml) }
+
+// ExportHtml is the package's ExportHtml in the language of msgs.
+func (msgs Messages) ExportHtml() string { return msgs.text(textExportHtml) }
+
+// CopyMarkdown says "Copy as Markdown"
+// in the language the app shows under cx.
+func CopyMarkdown(cx *core.Scope) string { return textFor(cx, textCopyMarkdown) }
+
+// CopyMarkdown is the package's CopyMarkdown in the language of msgs.
+func (msgs Messages) CopyMarkdown() string { return msgs.text(textCopyMarkdown) }
+
+// MarkdownCopied says "Markdown copied"
+// in the language the app shows under cx.
+func MarkdownCopied(cx *core.Scope) string { return textFor(cx, textMarkdownCopied) }
+
+// MarkdownCopied is the package's MarkdownCopied in the language of msgs.
+func (msgs Messages) MarkdownCopied() string { return msgs.text(textMarkdownCopied) }
+
+// FocusMode says "Focus mode"
+// in the language the app shows under cx.
+func FocusMode(cx *core.Scope) string { return textFor(cx, textFocusMode) }
+
+// FocusMode is the package's FocusMode in the language of msgs.
+func (msgs Messages) FocusMode() string { return msgs.text(textFocusMode) }
+
+// NewFile says "New"
+// in the language the app shows under cx.
+func NewFile(cx *core.Scope) string { return textFor(cx, textNewFile) }
+
+// NewFile is the package's NewFile in the language of msgs.
+func (msgs Messages) NewFile() string { return msgs.text(textNewFile) }
+
+// Open says "Open…"
+// in the language the app shows under cx.
+func Open(cx *core.Scope) string { return textFor(cx, textOpen) }
+
+// Open is the package's Open in the language of msgs.
+func (msgs Messages) Open() string { return msgs.text(textOpen) }
+
+// Find says "Find"
+// in the language the app shows under cx.
+func Find(cx *core.Scope) string { return textFor(cx, textFind) }
+
+// Find is the package's Find in the language of msgs.
+func (msgs Messages) Find() string { return msgs.text(textFind) }
+
+// HeadingOne says "Heading 1"
+// in the language the app shows under cx.
+func HeadingOne(cx *core.Scope) string { return textFor(cx, textHeadingOne) }
+
+// HeadingOne is the package's HeadingOne in the language of msgs.
+func (msgs Messages) HeadingOne() string { return msgs.text(textHeadingOne) }
+
+// HeadingTwo says "Heading 2"
+// in the language the app shows under cx.
+func HeadingTwo(cx *core.Scope) string { return textFor(cx, textHeadingTwo) }
+
+// HeadingTwo is the package's HeadingTwo in the language of msgs.
+func (msgs Messages) HeadingTwo() string { return msgs.text(textHeadingTwo) }
+
+// Bold says "Bold"
+// in the language the app shows under cx.
+func Bold(cx *core.Scope) string { return textFor(cx, textBold) }
+
+// Bold is the package's Bold in the language of msgs.
+func (msgs Messages) Bold() string { return msgs.text(textBold) }
+
+// Italic says "Italic"
+// in the language the app shows under cx.
+func Italic(cx *core.Scope) string { return textFor(cx, textItalic) }
+
+// Italic is the package's Italic in the language of msgs.
+func (msgs Messages) Italic() string { return msgs.text(textItalic) }
+
+// Strike says "Strikethrough"
+// in the language the app shows under cx.
+func Strike(cx *core.Scope) string { return textFor(cx, textStrike) }
+
+// Strike is the package's Strike in the language of msgs.
+func (msgs Messages) Strike() string { return msgs.text(textStrike) }
+
+// InlineCode says "Inline code"
+// in the language the app shows under cx.
+func InlineCode(cx *core.Scope) string { return textFor(cx, textInlineCode) }
+
+// InlineCode is the package's InlineCode in the language of msgs.
+func (msgs Messages) InlineCode() string { return msgs.text(textInlineCode) }
+
+// EditLink says "Edit link"
+// in the language the app shows under cx.
+func EditLink(cx *core.Scope) string { return textFor(cx, textEditLink) }
+
+// EditLink is the package's EditLink in the language of msgs.
+func (msgs Messages) EditLink() string { return msgs.text(textEditLink) }
+
+// BulletList says "Bulleted list"
+// in the language the app shows under cx.
+func BulletList(cx *core.Scope) string { return textFor(cx, textBulletList) }
+
+// BulletList is the package's BulletList in the language of msgs.
+func (msgs Messages) BulletList() string { return msgs.text(textBulletList) }
+
+// OrderedList says "Numbered list"
+// in the language the app shows under cx.
+func OrderedList(cx *core.Scope) string { return textFor(cx, textOrderedList) }
+
+// OrderedList is the package's OrderedList in the language of msgs.
+func (msgs Messages) OrderedList() string { return msgs.text(textOrderedList) }
+
+// Tasks says "Task list"
+// in the language the app shows under cx.
+func Tasks(cx *core.Scope) string { return textFor(cx, textTasks) }
+
+// Tasks is the package's Tasks in the language of msgs.
+func (msgs Messages) Tasks() string { return msgs.text(textTasks) }
+
+// Quote says "Quote"
+// in the language the app shows under cx.
+func Quote(cx *core.Scope) string { return textFor(cx, textQuote) }
+
+// Quote is the package's Quote in the language of msgs.
+func (msgs Messages) Quote() string { return msgs.text(textQuote) }
+
+// CodeBlock says "Code block"
+// in the language the app shows under cx.
+func CodeBlock(cx *core.Scope) string { return textFor(cx, textCodeBlock) }
+
+// CodeBlock is the package's CodeBlock in the language of msgs.
+func (msgs Messages) CodeBlock() string { return msgs.text(textCodeBlock) }
+
+// InsertTable says "Insert table"
+// in the language the app shows under cx.
+func InsertTable(cx *core.Scope) string { return textFor(cx, textInsertTable) }
+
+// InsertTable is the package's InsertTable in the language of msgs.
+func (msgs Messages) InsertTable() string { return msgs.text(textInsertTable) }
+
+// InsertImage says "Insert image…"
+// in the language the app shows under cx.
+func InsertImage(cx *core.Scope) string { return textFor(cx, textInsertImage) }
+
+// InsertImage is the package's InsertImage in the language of msgs.
+func (msgs Messages) InsertImage() string { return msgs.text(textInsertImage) }
+
+// EditTable says "Edit table"
+// in the language the app shows under cx.
+func EditTable(cx *core.Scope) string { return textFor(cx, textEditTable) }
+
+// EditTable is the package's EditTable in the language of msgs.
+func (msgs Messages) EditTable() string { return msgs.text(textEditTable) }
+
+// RowAfter says "Insert row below"
+// in the language the app shows under cx.
+func RowAfter(cx *core.Scope) string { return textFor(cx, textRowAfter) }
+
+// RowAfter is the package's RowAfter in the language of msgs.
+func (msgs Messages) RowAfter() string { return msgs.text(textRowAfter) }
+
+// ColumnAfter says "Insert column to the right"
+// in the language the app shows under cx.
+func ColumnAfter(cx *core.Scope) string { return textFor(cx, textColumnAfter) }
+
+// ColumnAfter is the package's ColumnAfter in the language of msgs.
+func (msgs Messages) ColumnAfter() string { return msgs.text(textColumnAfter) }
+
+// DeleteRow says "Delete row"
+// in the language the app shows under cx.
+func DeleteRow(cx *core.Scope) string { return textFor(cx, textDeleteRow) }
+
+// DeleteRow is the package's DeleteRow in the language of msgs.
+func (msgs Messages) DeleteRow() string { return msgs.text(textDeleteRow) }
+
+// DeleteColumn says "Delete column"
+// in the language the app shows under cx.
+func DeleteColumn(cx *core.Scope) string { return textFor(cx, textDeleteColumn) }
+
+// DeleteColumn is the package's DeleteColumn in the language of msgs.
+func (msgs Messages) DeleteColumn() string { return msgs.text(textDeleteColumn) }
+
+// DeleteTable says "Delete table"
+// in the language the app shows under cx.
+func DeleteTable(cx *core.Scope) string { return textFor(cx, textDeleteTable) }
+
+// DeleteTable is the package's DeleteTable in the language of msgs.
+func (msgs Messages) DeleteTable() string { return msgs.text(textDeleteTable) }
+
+// LinkAddress says "Link address"
+// in the language the app shows under cx.
+func LinkAddress(cx *core.Scope) string { return textFor(cx, textLinkAddress) }
+
+// LinkAddress is the package's LinkAddress in the language of msgs.
+func (msgs Messages) LinkAddress() string { return msgs.text(textLinkAddress) }
+
+// RemoveLink says "Remove link"
+// in the language the app shows under cx.
+func RemoveLink(cx *core.Scope) string { return textFor(cx, textRemoveLink) }
+
+// RemoveLink is the package's RemoveLink in the language of msgs.
+func (msgs Messages) RemoveLink() string { return msgs.text(textRemoveLink) }
+
+// Apply says "Apply"
+// in the language the app shows under cx.
+func Apply(cx *core.Scope) string { return textFor(cx, textApply) }
+
+// Apply is the package's Apply in the language of msgs.
+func (msgs Messages) Apply() string { return msgs.text(textApply) }
+
+// Outline says "Outline"
+// in the language the app shows under cx.
+func Outline(cx *core.Scope) string { return textFor(cx, textOutline) }
+
+// Outline is the package's Outline in the language of msgs.
+func (msgs Messages) Outline() string { return msgs.text(textOutline) }
+
+// NoHeadings says "No headings yet"
+// in the language the app shows under cx.
+func NoHeadings(cx *core.Scope) string { return textFor(cx, textNoHeadings) }
+
+// NoHeadings is the package's NoHeadings in the language of msgs.
+func (msgs Messages) NoHeadings() string { return msgs.text(textNoHeadings) }
+
+// SourceLabel says "Markdown source"
+// in the language the app shows under cx.
+func SourceLabel(cx *core.Scope) string { return textFor(cx, textSourceLabel) }
+
+// SourceLabel is the package's SourceLabel in the language of msgs.
+func (msgs Messages) SourceLabel() string { return msgs.text(textSourceLabel) }
+
+// Body says "Body"
+// in the language the app shows under cx.
+func Body(cx *core.Scope) string { return textFor(cx, textBody) }
+
+// Body is the package's Body in the language of msgs.
+func (msgs Messages) Body() string { return msgs.text(textBody) }
+
+// Placeholder says "Start writing…"
+// in the language the app shows under cx.
+func Placeholder(cx *core.Scope) string { return textFor(cx, textPlaceholder) }
+
+// Placeholder is the package's Placeholder in the language of msgs.
+func (msgs Messages) Placeholder() string { return msgs.text(textPlaceholder) }
+
+// PrevHit says "Previous match"
+// in the language the app shows under cx.
+func PrevHit(cx *core.Scope) string { return textFor(cx, textPrevHit) }
+
+// PrevHit is the package's PrevHit in the language of msgs.
+func (msgs Messages) PrevHit() string { return msgs.text(textPrevHit) }
+
+// NextHit says "Next match"
+// in the language the app shows under cx.
+func NextHit(cx *core.Scope) string { return textFor(cx, textNextHit) }
+
+// NextHit is the package's NextHit in the language of msgs.
+func (msgs Messages) NextHit() string { return msgs.text(textNextHit) }
+
+// ReplaceWith says "Replace with"
+// in the language the app shows under cx.
+func ReplaceWith(cx *core.Scope) string { return textFor(cx, textReplaceWith) }
+
+// ReplaceWith is the package's ReplaceWith in the language of msgs.
+func (msgs Messages) ReplaceWith() string { return msgs.text(textReplaceWith) }
+
+// Replace says "Replace"
+// in the language the app shows under cx.
+func Replace(cx *core.Scope) string { return textFor(cx, textReplace) }
+
+// Replace is the package's Replace in the language of msgs.
+func (msgs Messages) Replace() string { return msgs.text(textReplace) }
+
+// ReplaceAll says "Replace all"
+// in the language the app shows under cx.
+func ReplaceAll(cx *core.Scope) string { return textFor(cx, textReplaceAll) }
+
+// ReplaceAll is the package's ReplaceAll in the language of msgs.
+func (msgs Messages) ReplaceAll() string { return msgs.text(textReplaceAll) }
+
+// CloseFind says "Close search"
+// in the language the app shows under cx.
+func CloseFind(cx *core.Scope) string { return textFor(cx, textCloseFind) }
+
+// CloseFind is the package's CloseFind in the language of msgs.
+func (msgs Messages) CloseFind() string { return msgs.text(textCloseFind) }
+
+// ExitFocus says "Exit focus mode"
+// in the language the app shows under cx.
+func ExitFocus(cx *core.Scope) string { return textFor(cx, textExitFocus) }
+
+// ExitFocus is the package's ExitFocus in the language of msgs.
+func (msgs Messages) ExitFocus() string { return msgs.text(textExitFocus) }
+
+// Characters says "{n, number} chars"
+// in the language the app shows under cx.
+func Characters(cx *core.Scope, n int) string { return For(cx).Characters(n) }
+
+// Characters is the package's Characters in the language of msgs.
+func (msgs Messages) Characters(n int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.Characters(n))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].Characters; f != nil {
+				return f(n)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return msgs.arg(i18n.FormatNumber("en", float64(n))) + " chars"
+		case "ja":
+			return i18n.FormatNumber("ja", float64(n)) + " 文字"
+		case "zh-Hans":
+			return i18n.FormatNumber("zh-Hans", float64(n)) + " 字"
+		case "zh-Hant":
+			return i18n.FormatNumber("zh-Hant", float64(n)) + " 字"
+		}
+	}
+}
+
+// BackToEditor says "Editor"
+// in the language the app shows under cx.
+func BackToEditor(cx *core.Scope) string { return textFor(cx, textBackToEditor) }
+
+// BackToEditor is the package's BackToEditor in the language of msgs.
+func (msgs Messages) BackToEditor() string { return msgs.text(textBackToEditor) }
+
+// SourceMode says "Source"
+// in the language the app shows under cx.
+func SourceMode(cx *core.Scope) string { return textFor(cx, textSourceMode) }
+
+// SourceMode is the package's SourceMode in the language of msgs.
+func (msgs Messages) SourceMode() string { return msgs.text(textSourceMode) }
+
+// PreviewAgain says "Content changed. Preview again."
+// in the language the app shows under cx.
+func PreviewAgain(cx *core.Scope) string { return textFor(cx, textPreviewAgain) }
+
+// PreviewAgain is the package's PreviewAgain in the language of msgs.
+func (msgs Messages) PreviewAgain() string { return msgs.text(textPreviewAgain) }
+
+// ProofOutdated says "Text or images changed. Preview again before exporting."
+// in the language the app shows under cx.
+func ProofOutdated(cx *core.Scope) string { return textFor(cx, textProofOutdated) }
+
+// ProofOutdated is the package's ProofOutdated in the language of msgs.
+func (msgs Messages) ProofOutdated() string { return msgs.text(textProofOutdated) }
+
+// PdfName says "Choose a different .pdf file"
+// in the language the app shows under cx.
+func PdfName(cx *core.Scope) string { return textFor(cx, textPdfName) }
+
+// PdfName is the package's PdfName in the language of msgs.
+func (msgs Messages) PdfName() string { return msgs.text(textPdfName) }
+
+// PdfDone says "PDF exported"
+// in the language the app shows under cx.
+func PdfDone(cx *core.Scope) string { return textFor(cx, textPdfDone) }
+
+// PdfDone is the package's PdfDone in the language of msgs.
+func (msgs Messages) PdfDone() string { return msgs.text(textPdfDone) }
+
+// PdfTitle says "Export PDF"
+// in the language the app shows under cx.
+func PdfTitle(cx *core.Scope) string { return textFor(cx, textPdfTitle) }
+
+// PdfTitle is the package's PdfTitle in the language of msgs.
+func (msgs Messages) PdfTitle() string { return msgs.text(textPdfTitle) }
+
+// PdfPage says "PDF page"
+// in the language the app shows under cx.
+func PdfPage(cx *core.Scope) string { return textFor(cx, textPdfPage) }
+
+// PdfPage is the package's PdfPage in the language of msgs.
+func (msgs Messages) PdfPage() string { return msgs.text(textPdfPage) }
+
+// PreviousPage says "Previous page"
+// in the language the app shows under cx.
+func PreviousPage(cx *core.Scope) string { return textFor(cx, textPreviousPage) }
+
+// PreviousPage is the package's PreviousPage in the language of msgs.
+func (msgs Messages) PreviousPage() string { return msgs.text(textPreviousPage) }
+
+// NextPage says "Next page"
+// in the language the app shows under cx.
+func NextPage(cx *core.Scope) string { return textFor(cx, textNextPage) }
+
+// NextPage is the package's NextPage in the language of msgs.
+func (msgs Messages) NextPage() string { return msgs.text(textNextPage) }
+
+// SavePdf says "Save PDF…"
+// in the language the app shows under cx.
+func SavePdf(cx *core.Scope) string { return textFor(cx, textSavePdf) }
+
+// SavePdf is the package's SavePdf in the language of msgs.
+func (msgs Messages) SavePdf() string { return msgs.text(textSavePdf) }
+
+// Printing says "Preparing PDF…"
+// in the language the app shows under cx.
+func Printing(cx *core.Scope) string { return textFor(cx, textPrinting) }
+
+// Printing is the package's Printing in the language of msgs.
+func (msgs Messages) Printing() string { return msgs.text(textPrinting) }
+
+// LocalImage says "PDF supports PNG, JPEG and GIF files inside the document folder."
+// in the language the app shows under cx.
+func LocalImage(cx *core.Scope) string { return textFor(cx, textLocalImage) }
+
+// LocalImage is the package's LocalImage in the language of msgs.
+func (msgs Messages) LocalImage() string { return msgs.text(textLocalImage) }
+
+// ImageSize says "Unreadable image or larger than 16 MB"
+// in the language the app shows under cx.
+func ImageSize(cx *core.Scope) string { return textFor(cx, textImageSize) }
+
+// ImageSize is the package's ImageSize in the language of msgs.
+func (msgs Messages) ImageSize() string { return msgs.text(textImageSize) }
+
+// ImageFormat says "Invalid image or more than 40 megapixels"
+// in the language the app shows under cx.
+func ImageFormat(cx *core.Scope) string { return textFor(cx, textImageFormat) }
+
+// ImageFormat is the package's ImageFormat in the language of msgs.
+func (msgs Messages) ImageFormat() string { return msgs.text(textImageFormat) }
+
+// RawHtml says "Replace raw HTML with Markdown before printing."
+// in the language the app shows under cx.
+func RawHtml(cx *core.Scope) string { return textFor(cx, textRawHtml) }
+
+// RawHtml is the package's RawHtml in the language of msgs.
+func (msgs Messages) RawHtml() string { return msgs.text(textRawHtml) }
+
+// ImageFailed says "Could not embed image"
+// in the language the app shows under cx.
+func ImageFailed(cx *core.Scope) string { return textFor(cx, textImageFailed) }
+
+// ImageFailed is the package's ImageFailed in the language of msgs.
+func (msgs Messages) ImageFailed() string { return msgs.text(textImageFailed) }
+
+// LinkInvalid says "Invalid link"
+// in the language the app shows under cx.
+func LinkInvalid(cx *core.Scope) string { return textFor(cx, textLinkInvalid) }
+
+// LinkInvalid is the package's LinkInvalid in the language of msgs.
+func (msgs Messages) LinkInvalid() string { return msgs.text(textLinkInvalid) }
+
+// TargetMissing says "Heading not found"
+// in the language the app shows under cx.
+func TargetMissing(cx *core.Scope) string { return textFor(cx, textTargetMissing) }
+
+// TargetMissing is the package's TargetMissing in the language of msgs.
+func (msgs Messages) TargetMissing() string { return msgs.text(textTargetMissing) }
+
+// LinkUnsupported says "This link cannot be included in a PDF"
+// in the language the app shows under cx.
+func LinkUnsupported(cx *core.Scope) string { return textFor(cx, textLinkUnsupported) }
+
+// LinkUnsupported is the package's LinkUnsupported in the language of msgs.
+func (msgs Messages) LinkUnsupported() string { return msgs.text(textLinkUnsupported) }
+
+// NeedChrome says "PDF export requires local Chrome or Chromium. Set JIMO_CHROME to its executable if needed."
+// in the language the app shows under cx.
+func NeedChrome(cx *core.Scope) string { return textFor(cx, textNeedChrome) }
+
+// NeedChrome is the package's NeedChrome in the language of msgs.
+func (msgs Messages) NeedChrome() string { return msgs.text(textNeedChrome) }
+
+// ChromeFailed says "Chrome could not print"
+// in the language the app shows under cx.
+func ChromeFailed(cx *core.Scope) string { return textFor(cx, textChromeFailed) }
+
+// ChromeFailed is the package's ChromeFailed in the language of msgs.
+func (msgs Messages) ChromeFailed() string { return msgs.text(textChromeFailed) }
+
+// PdfInvalid says "Incomplete PDF. Check Chrome and the temporary directory."
+// in the language the app shows under cx.
+func PdfInvalid(cx *core.Scope) string { return textFor(cx, textPdfInvalid) }
+
+// PdfInvalid is the package's PdfInvalid in the language of msgs.
+func (msgs Messages) PdfInvalid() string { return msgs.text(textPdfInvalid) }
+
+// UtfOnly says "Choose a UTF-8 text file"
+// in the language the app shows under cx.
+func UtfOnly(cx *core.Scope) string { return textFor(cx, textUtfOnly) }
+
+// UtfOnly is the package's UtfOnly in the language of msgs.
+func (msgs Messages) UtfOnly() string { return msgs.text(textUtfOnly) }
+
+// Changed says "The file changed on disk. Save a copy to keep both versions."
+// in the language the app shows under cx.
+func Changed(cx *core.Scope) string { return textFor(cx, textChanged) }
+
+// Changed is the package's Changed in the language of msgs.
+func (msgs Messages) Changed() string { return msgs.text(textChanged) }
+
+// PageInvalid says "Invalid page number"
+// in the language the app shows under cx.
+func PageInvalid(cx *core.Scope) string { return textFor(cx, textPageInvalid) }
+
+// PageInvalid is the package's PageInvalid in the language of msgs.
+func (msgs Messages) PageInvalid() string { return msgs.text(textPageInvalid) }
+
+// PreviewFailed says "PDF preview unavailable"
+// in the language the app shows under cx.
+func PreviewFailed(cx *core.Scope) string { return textFor(cx, textPreviewFailed) }
+
+// PreviewFailed is the package's PreviewFailed in the language of msgs.
+func (msgs Messages) PreviewFailed() string { return msgs.text(textPreviewFailed) }
+
+// SourceOnly says "Opened in source mode to preserve unsupported formatting."
+// in the language the app shows under cx.
+func SourceOnly(cx *core.Scope) string { return textFor(cx, textSourceOnly) }
+
+// SourceOnly is the package's SourceOnly in the language of msgs.
+func (msgs Messages) SourceOnly() string { return msgs.text(textSourceOnly) }
+
+// NoTitle says "Untitled heading"
+// in the language the app shows under cx.
+func NoTitle(cx *core.Scope) string { return textFor(cx, textNoTitle) }
+
+// NoTitle is the package's NoTitle in the language of msgs.
+func (msgs Messages) NoTitle() string { return msgs.text(textNoTitle) }
+
+// Image says "Image"
+// in the language the app shows under cx.
+func Image(cx *core.Scope) string { return textFor(cx, textImage) }
+
+// Image is the package's Image in the language of msgs.
+func (msgs Messages) Image() string { return msgs.text(textImage) }
+
+// Clips says "Clips"
+// in the language the app shows under cx.
+func Clips(cx *core.Scope) string { return textFor(cx, textClips) }
+
+// Clips is the package's Clips in the language of msgs.
+func (msgs Messages) Clips() string { return msgs.text(textClips) }
+
+// AddClip says "Add clip"
+// in the language the app shows under cx.
+func AddClip(cx *core.Scope) string { return textFor(cx, textAddClip) }
+
+// AddClip is the package's AddClip in the language of msgs.
+func (msgs Messages) AddClip() string { return msgs.text(textAddClip) }
+
+// SectionClip says "Clip section"
+// in the language the app shows under cx.
+func SectionClip(cx *core.Scope) string { return textFor(cx, textSectionClip) }
+
+// SectionClip is the package's SectionClip in the language of msgs.
+func (msgs Messages) SectionClip() string { return msgs.text(textSectionClip) }
+
+// CopySection says "Copy section"
+// in the language the app shows under cx.
+func CopySection(cx *core.Scope) string { return textFor(cx, textCopySection) }
+
+// CopySection is the package's CopySection in the language of msgs.
+func (msgs Messages) CopySection() string { return msgs.text(textCopySection) }
+
+// CopyCode says "Copy code"
+// in the language the app shows under cx.
+func CopyCode(cx *core.Scope) string { return textFor(cx, textCopyCode) }
+
+// CopyCode is the package's CopyCode in the language of msgs.
+func (msgs Messages) CopyCode() string { return msgs.text(textCopyCode) }
+
+// ClipHint says "Select text or place the cursor in a paragraph, table row or code block."
+// in the language the app shows under cx.
+func ClipHint(cx *core.Scope) string { return textFor(cx, textClipHint) }
+
+// ClipHint is the package's ClipHint in the language of msgs.
+func (msgs Messages) ClipHint() string { return msgs.text(textClipHint) }
+
+// ClipEmpty says "Select text or a single data row first."
+// in the language the app shows under cx.
+func ClipEmpty(cx *core.Scope) string { return textFor(cx, textClipEmpty) }
+
+// ClipEmpty is the package's ClipEmpty in the language of msgs.
+func (msgs Messages) ClipEmpty() string { return msgs.text(textClipEmpty) }
+
+// Copied says "Copied"
+// in the language the app shows under cx.
+func Copied(cx *core.Scope) string { return textFor(cx, textCopied) }
+
+// Copied is the package's Copied in the language of msgs.
+func (msgs Messages) Copied() string { return msgs.text(textCopied) }
+
+// AlreadyAdded says "Already in clips"
+// in the language the app shows under cx.
+func AlreadyAdded(cx *core.Scope) string { return textFor(cx, textAlreadyAdded) }
+
+// AlreadyAdded is the package's AlreadyAdded in the language of msgs.
+func (msgs Messages) AlreadyAdded() string { return msgs.text(textAlreadyAdded) }
+
+// IncludeTitles says "Include headings"
+// in the language the app shows under cx.
+func IncludeTitles(cx *core.Scope) string { return textFor(cx, textIncludeTitles) }
+
+// IncludeTitles is the package's IncludeTitles in the language of msgs.
+func (msgs Messages) IncludeTitles() string { return msgs.text(textIncludeTitles) }
+
+// Preview says "Review Markdown"
+// in the language the app shows under cx.
+func Preview(cx *core.Scope) string { return textFor(cx, textPreview) }
+
+// Preview is the package's Preview in the language of msgs.
+func (msgs Messages) Preview() string { return msgs.text(textPreview) }
+
+// Copy says "Copy"
+// in the language the app shows under cx.
+func Copy(cx *core.Scope) string { return textFor(cx, textCopy) }
+
+// Copy is the package's Copy in the language of msgs.
+func (msgs Messages) Copy() string { return msgs.text(textCopy) }
+
+// MoveUp says "Move up"
+// in the language the app shows under cx.
+func MoveUp(cx *core.Scope) string { return textFor(cx, textMoveUp) }
+
+// MoveUp is the package's MoveUp in the language of msgs.
+func (msgs Messages) MoveUp() string { return msgs.text(textMoveUp) }
+
+// MoveDown says "Move down"
+// in the language the app shows under cx.
+func MoveDown(cx *core.Scope) string { return textFor(cx, textMoveDown) }
+
+// MoveDown is the package's MoveDown in the language of msgs.
+func (msgs Messages) MoveDown() string { return msgs.text(textMoveDown) }
+
+// Remove says "Remove"
+// in the language the app shows under cx.
+func Remove(cx *core.Scope) string { return textFor(cx, textRemove) }
+
+// Remove is the package's Remove in the language of msgs.
+func (msgs Messages) Remove() string { return msgs.text(textRemove) }
+
+// ReturnSource says "Go to source"
+// in the language the app shows under cx.
+func ReturnSource(cx *core.Scope) string { return textFor(cx, textReturnSource) }
+
+// ReturnSource is the package's ReturnSource in the language of msgs.
+func (msgs Messages) ReturnSource() string { return msgs.text(textReturnSource) }
+
+// Note says "Add a note…"
+// in the language the app shows under cx.
+func Note(cx *core.Scope) string { return textFor(cx, textNote) }
+
+// Note is the package's Note in the language of msgs.
+func (msgs Messages) Note() string { return msgs.text(textNote) }
+
+// KeepOld says "Keep snapshot"
+// in the language the app shows under cx.
+func KeepOld(cx *core.Scope) string { return textFor(cx, textKeepOld) }
+
+// KeepOld is the package's KeepOld in the language of msgs.
+func (msgs Messages) KeepOld() string { return msgs.text(textKeepOld) }
+
+// ReplaceClip says "Use current selection"
+// in the language the app shows under cx.
+func ReplaceClip(cx *core.Scope) string { return textFor(cx, textReplaceClip) }
+
+// ReplaceClip is the package's ReplaceClip in the language of msgs.
+func (msgs Messages) ReplaceClip() string { return msgs.text(textReplaceClip) }
+
+// Stale says "Source changed. Check this clip."
+// in the language the app shows under cx.
+func Stale(cx *core.Scope) string { return textFor(cx, textStale) }
+
+// Stale is the package's Stale in the language of msgs.
+func (msgs Messages) Stale() string { return msgs.text(textStale) }
+
+// Snapshot says "Using saved excerpt"
+// in the language the app shows under cx.
+func Snapshot(cx *core.Scope) string { return textFor(cx, textSnapshot) }
+
+// Snapshot is the package's Snapshot in the language of msgs.
+func (msgs Messages) Snapshot() string { return msgs.text(textSnapshot) }
+
+// SourceGone says "The original draft is no longer open."
+// in the language the app shows under cx.
+func SourceGone(cx *core.Scope) string { return textFor(cx, textSourceGone) }
+
+// SourceGone is the package's SourceGone in the language of msgs.
+func (msgs Messages) SourceGone() string { return msgs.text(textSourceGone) }
+
+// CloseClips says "Keep your clips before closing?"
+// in the language the app shows under cx.
+func CloseClips(cx *core.Scope) string { return textFor(cx, textCloseClips) }
+
+// CloseClips is the package's CloseClips in the language of msgs.
+func (msgs Messages) CloseClips() string { return msgs.text(textCloseClips) }
+
+// ReviewClips says "Review clips"
+// in the language the app shows under cx.
+func ReviewClips(cx *core.Scope) string { return textFor(cx, textReviewClips) }
+
+// ReviewClips is the package's ReviewClips in the language of msgs.
+func (msgs Messages) ReviewClips() string { return msgs.text(textReviewClips) }
+
+// LoseClips says "Clips are temporary. Closing this window clears them."
+// in the language the app shows under cx.
+func LoseClips(cx *core.Scope) string { return textFor(cx, textLoseClips) }
+
+// LoseClips is the package's LoseClips in the language of msgs.
+func (msgs Messages) LoseClips() string { return msgs.text(textLoseClips) }
+
+// ClipFile says "Clips.md"
+// in the language the app shows under cx.
+func ClipFile(cx *core.Scope) string { return textFor(cx, textClipFile) }
+
+// ClipFile is the package's ClipFile in the language of msgs.
+func (msgs Messages) ClipFile() string { return msgs.text(textClipFile) }
+
+// ClipDone says "Clips saved"
+// in the language the app shows under cx.
+func ClipDone(cx *core.Scope) string { return textFor(cx, textClipDone) }
+
+// ClipDone is the package's ClipDone in the language of msgs.
+func (msgs Messages) ClipDone() string { return msgs.text(textClipDone) }
+
+// Dependency says "Check link and image destinations before sharing."
+// in the language the app shows under cx.
+func Dependency(cx *core.Scope) string { return textFor(cx, textDependency) }
+
+// Dependency is the package's Dependency in the language of msgs.
+func (msgs Messages) Dependency() string { return msgs.text(textDependency) }
+
+// PasteDocument says "Open from Clipboard"
+// in the language the app shows under cx.
+func PasteDocument(cx *core.Scope) string { return textFor(cx, textPasteDocument) }
+
+// PasteDocument is the package's PasteDocument in the language of msgs.
+func (msgs Messages) PasteDocument() string { return msgs.text(textPasteDocument) }
+
+// ReturnBack says "Go back"
+// in the language the app shows under cx.
+func ReturnBack(cx *core.Scope) string { return textFor(cx, textReturnBack) }
+
+// ReturnBack is the package's ReturnBack in the language of msgs.
+func (msgs Messages) ReturnBack() string { return msgs.text(textReturnBack) }
+
+// Updated says "Reloaded from disk"
+// in the language the app shows under cx.
+func Updated(cx *core.Scope) string { return textFor(cx, textUpdated) }
+
+// Updated is the package's Updated in the language of msgs.
+func (msgs Messages) Updated() string { return msgs.text(textUpdated) }
+
+// ExternalChange says "File changed on disk"
+// in the language the app shows under cx.
+func ExternalChange(cx *core.Scope) string { return textFor(cx, textExternalChange) }
+
+// ExternalChange is the package's ExternalChange in the language of msgs.
+func (msgs Messages) ExternalChange() string { return msgs.text(textExternalChange) }
+
+// Compare says "Compare"
+// in the language the app shows under cx.
+func Compare(cx *core.Scope) string { return textFor(cx, textCompare) }
+
+// Compare is the package's Compare in the language of msgs.
+func (msgs Messages) Compare() string { return msgs.text(textCompare) }
+
+// DiskVersion says "On disk"
+// in the language the app shows under cx.
+func DiskVersion(cx *core.Scope) string { return textFor(cx, textDiskVersion) }
+
+// DiskVersion is the package's DiskVersion in the language of msgs.
+func (msgs Messages) DiskVersion() string { return msgs.text(textDiskVersion) }
+
+// HereVersion says "Current draft"
+// in the language the app shows under cx.
+func HereVersion(cx *core.Scope) string { return textFor(cx, textHereVersion) }
+
+// HereVersion is the package's HereVersion in the language of msgs.
+func (msgs Messages) HereVersion() string { return msgs.text(textHereVersion) }
+
+// Reload says "Load disk version"
+// in the language the app shows under cx.
+func Reload(cx *core.Scope) string { return textFor(cx, textReload) }
+
+// Reload is the package's Reload in the language of msgs.
+func (msgs Messages) Reload() string { return msgs.text(textReload) }
+
+// Close says "Close"
+// in the language the app shows under cx.
+func Close(cx *core.Scope) string { return textFor(cx, textClose) }
+
+// Close is the package's Close in the language of msgs.
+func (msgs Messages) Close() string { return msgs.text(textClose) }
+
+// CheckAgain says "Source changed again. Review before copying."
+// in the language the app shows under cx.
+func CheckAgain(cx *core.Scope) string { return textFor(cx, textCheckAgain) }
+
+// CheckAgain is the package's CheckAgain in the language of msgs.
+func (msgs Messages) CheckAgain() string { return msgs.text(textCheckAgain) }
+
+// WelcomeTitle says "Writing notes"
+// in the language the app shows under cx.
+func WelcomeTitle(cx *core.Scope) string { return textFor(cx, textWelcomeTitle) }
+
+// WelcomeTitle is the package's WelcomeTitle in the language of msgs.
+func (msgs Messages) WelcomeTitle() string { return msgs.text(textWelcomeTitle) }
+
+// WelcomeBody says "Capture an idea and refine it as you read. Select some text and try **bold**, *italic* or `inline code`."
+// in the language the app shows under cx.
+func WelcomeBody(cx *core.Scope) string { return textFor(cx, textWelcomeBody) }
+
+// WelcomeBody is the package's WelcomeBody in the language of msgs.
+func (msgs Messages) WelcomeBody() string { return msgs.text(textWelcomeBody) }
+
+// WelcomeStart says "Start with a line"
+// in the language the app shows under cx.
+func WelcomeStart(cx *core.Scope) string { return textFor(cx, textWelcomeStart) }
+
+// WelcomeStart is the package's WelcomeStart in the language of msgs.
+func (msgs Messages) WelcomeStart() string { return msgs.text(textWelcomeStart) }
+
+// WelcomeHow says "Type `#` and a space at the start of a line for a heading. Use the outline to jump to a section."
+// in the language the app shows under cx.
+func WelcomeHow(cx *core.Scope) string { return textFor(cx, textWelcomeHow) }
+
+// WelcomeHow is the package's WelcomeHow in the language of msgs.
+func (msgs Messages) WelcomeHow() string { return msgs.text(textWelcomeHow) }
+
+// WelcomeClips says "Place the cursor in a table row and press ⌘⇧E to clip it with its header."
+// in the language the app shows under cx.
+func WelcomeClips(cx *core.Scope) string { return textFor(cx, textWelcomeClips) }
+
+// WelcomeClips is the package's WelcomeClips in the language of msgs.
+func (msgs Messages) WelcomeClips() string { return msgs.text(textWelcomeClips) }
+
+// WelcomeList says "Try it out"
+// in the language the app shows under cx.
+func WelcomeList(cx *core.Scope) string { return textFor(cx, textWelcomeList) }
+
+// WelcomeList is the package's WelcomeList in the language of msgs.
+func (msgs Messages) WelcomeList() string { return msgs.text(textWelcomeList) }
+
+// WelcomeRead says "Read through the draft"
+// in the language the app shows under cx.
+func WelcomeRead(cx *core.Scope) string { return textFor(cx, textWelcomeRead) }
+
+// WelcomeRead is the package's WelcomeRead in the language of msgs.
+func (msgs Messages) WelcomeRead() string { return msgs.text(textWelcomeRead) }
+
+// WelcomeClip says "Clip one useful paragraph"
+// in the language the app shows under cx.
+func WelcomeClip(cx *core.Scope) string { return textFor(cx, textWelcomeClip) }
+
+// WelcomeClip is the package's WelcomeClip in the language of msgs.
+func (msgs Messages) WelcomeClip() string { return msgs.text(textWelcomeClip) }
+
+// WelcomePdf says "Preview the PDF"
+// in the language the app shows under cx.
+func WelcomePdf(cx *core.Scope) string { return textFor(cx, textWelcomePdf) }
+
+// WelcomePdf is the package's WelcomePdf in the language of msgs.
+func (msgs Messages) WelcomePdf() string { return msgs.text(textWelcomePdf) }
+
+// Shortcuts says "Shortcuts"
+// in the language the app shows under cx.
+func Shortcuts(cx *core.Scope) string { return textFor(cx, textShortcuts) }
+
+// Shortcuts is the package's Shortcuts in the language of msgs.
+func (msgs Messages) Shortcuts() string { return msgs.text(textShortcuts) }
+
+// Action says "Action"
+// in the language the app shows under cx.
+func Action(cx *core.Scope) string { return textFor(cx, textAction) }
+
+// Action is the package's Action in the language of msgs.
+func (msgs Messages) Action() string { return msgs.text(textAction) }
+
+// CliHeading says "Jimo · Markdown editor"
+// in the language the app shows under cx.
+func CliHeading(cx *core.Scope) string { return textFor(cx, textCliHeading) }
+
+// CliHeading is the package's CliHeading in the language of msgs.
+func (msgs Messages) CliHeading() string { return msgs.text(textCliHeading) }
+
+// CliRead says "Run with no arguments to open the editor. Use - for stdin with open, export, outline or stats."
+// in the language the app shows under cx.
+func CliRead(cx *core.Scope) string { return textFor(cx, textCliRead) }
+
+// CliRead is the package's CliRead in the language of msgs.
+func (msgs Messages) CliRead() string { return msgs.text(textCliRead) }
+
+// CliWindow says "Open reuses the current window. --source, --focus, --line (from 1), --wait or stdin open a separate window and wait."
+// in the language the app shows under cx.
+func CliWindow(cx *core.Scope) string { return textFor(cx, textCliWindow) }
+
+// CliWindow is the package's CliWindow in the language of msgs.
+func (msgs Messages) CliWindow() string { return msgs.text(textCliWindow) }
+
+// CliWrite says "new opens a blank document or creates a file at the given path. --stdin reads initial text. append adds stdin without an extra newline."
+// in the language the app shows under cx.
+func CliWrite(cx *core.Scope) string { return textFor(cx, textCliWrite) }
+
+// CliWrite is the package's CliWrite in the language of msgs.
+func (msgs Messages) CliWrite() string { return msgs.text(textCliWrite) }
+
+// CliOutput says "export defaults to stdout. --force replaces existing output. Use --pdf or a .pdf path for PDF via local Chrome or Chromium."
+// in the language the app shows under cx.
+func CliOutput(cx *core.Scope) string { return textFor(cx, textCliOutput) }
+
+// CliOutput is the package's CliOutput in the language of msgs.
+func (msgs Messages) CliOutput() string { return msgs.text(textCliOutput) }
+
+// CliLiteral says "Use jimo open -- FILE for filenames starting with a dash or matching a command."
+// in the language the app shows under cx.
+func CliLiteral(cx *core.Scope) string { return textFor(cx, textCliLiteral) }
+
+// CliLiteral is the package's CliLiteral in the language of msgs.
+func (msgs Messages) CliLiteral() string { return msgs.text(textCliLiteral) }
+
+// CliError says "Run jimo --help for usage."
+// in the language the app shows under cx.
+func CliError(cx *core.Scope) string { return textFor(cx, textCliError) }
+
+// CliError is the package's CliError in the language of msgs.
+func (msgs Messages) CliError() string { return msgs.text(textCliError) }
+
+// CliPath says "Specify a file path"
+// in the language the app shows under cx.
+func CliPath(cx *core.Scope) string { return textFor(cx, textCliPath) }
+
+// CliPath is the package's CliPath in the language of msgs.
+func (msgs Messages) CliPath() string { return msgs.text(textCliPath) }
+
+// CliOutputPath says "Specify an output path"
+// in the language the app shows under cx.
+func CliOutputPath(cx *core.Scope) string { return textFor(cx, textCliOutputPath) }
+
+// CliOutputPath is the package's CliOutputPath in the language of msgs.
+func (msgs Messages) CliOutputPath() string { return msgs.text(textCliOutputPath) }
+
+// CliLine says "Line must be greater than zero"
+// in the language the app shows under cx.
+func CliLine(cx *core.Scope) string { return textFor(cx, textCliLine) }
+
+// CliLine is the package's CliLine in the language of msgs.
+func (msgs Messages) CliLine() string { return msgs.text(textCliLine) }
+
+// CliRegular says "Can only overwrite regular files"
+// in the language the app shows under cx.
+func CliRegular(cx *core.Scope) string { return textFor(cx, textCliRegular) }
+
+// CliRegular is the package's CliRegular in the language of msgs.
+func (msgs Messages) CliRegular() string { return msgs.text(textCliRegular) }
+
+// CliConflict says "Cannot overwrite input file"
+// in the language the app shows under cx.
+func CliConflict(cx *core.Scope) string { return textFor(cx, textCliConflict) }
+
+// CliConflict is the package's CliConflict in the language of msgs.
+func (msgs Messages) CliConflict() string { return msgs.text(textCliConflict) }
+
+// CliStats says "{lines} lines · {chars} characters · {heads} headings"
+// in the language the app shows under cx.
+func CliStats(cx *core.Scope, lines string, chars string, heads string) string {
+	return For(cx).CliStats(lines, chars, heads)
+}
+
+// CliStats is the package's CliStats in the language of msgs.
+func (msgs Messages) CliStats(lines string, chars string, heads string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.CliStats(lines, chars, heads))
+	}
+	s := supplied.Load()
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if s != nil {
+			if f := (*s)[lang].CliStats; f != nil {
+				return f(lines, chars, heads)
+			}
+		}
+		switch lang {
+		case "", "en":
+			return msgs.arg(lines) + " lines · " + msgs.arg(chars) + " characters · " + msgs.arg(heads) + " headings"
+		case "ja":
+			return lines + " 行 · " + chars + " 文字 · " + heads + " 見出し"
+		case "zh-Hans":
+			return lines + " 行 · " + chars + " 字 · " + heads + " 个标题"
+		case "zh-Hant":
+			return lines + " 行 · " + chars + " 字 · " + heads + " 個標題"
+		}
+	}
+}
+
+// ZoomIn says "Fit width"
+// in the language the app shows under cx.
+func ZoomIn(cx *core.Scope) string { return textFor(cx, textZoomIn) }
+
+// ZoomIn is the package's ZoomIn in the language of msgs.
+func (msgs Messages) ZoomIn() string { return msgs.text(textZoomIn) }
+
+// ZoomOut says "Fit page"
+// in the language the app shows under cx.
+func ZoomOut(cx *core.Scope) string { return textFor(cx, textZoomOut) }
+
+// ZoomOut is the package's ZoomOut in the language of msgs.
+func (msgs Messages) ZoomOut() string { return msgs.text(textZoomOut) }
+
+// PreviousVersion says "Previous version"
+// in the language the app shows under cx.
+func PreviousVersion(cx *core.Scope) string { return textFor(cx, textPreviousVersion) }
+
+// PreviousVersion is the package's PreviousVersion in the language of msgs.
+func (msgs Messages) PreviousVersion() string { return msgs.text(textPreviousVersion) }
+
+// ClipRow says "Clip this row"
+// in the language the app shows under cx.
+func ClipRow(cx *core.Scope) string { return textFor(cx, textClipRow) }
+
+// ClipRow is the package's ClipRow in the language of msgs.
+func (msgs Messages) ClipRow() string { return msgs.text(textClipRow) }
+
+// dated is lang with the hour cycle the user set, which times take.
+func (msgs Messages) dated(lang string) string {
+	if msgs.hc == "" {
+		return lang
+	}
+	return lang + "-u-hc-" + msgs.hc
+}

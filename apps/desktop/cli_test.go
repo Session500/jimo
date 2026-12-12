@@ -40,6 +40,7 @@ func TestCLIUsage(t *testing.T) {
 }
 
 func TestCLIReports(t *testing.T) {
+	t.Setenv("LC_ALL", "zh_CN.UTF-8")
 	src := "# 中文\n\n## **次级** 标题\n\n```\n# 代码\n```\n"
 	if got := cli(t, 0, src, "outline", "-", "--json"); got != "[{\"line\":1,\"level\":1,\"title\":\"中文\"},{\"line\":3,\"level\":2,\"title\":\"次级 标题\"}]\n" {
 		t.Fatal(got)
@@ -131,7 +132,7 @@ func TestCLIWindow(t *testing.T) {
 	if runCLI([]string{"open", "--source", "--line", "3", "--focus", "-"}, strings.NewReader("# 标题\n\n内容"), &bytes.Buffer{}, &errs, func(r launchRequest) { req = r }) != 0 {
 		t.Fatal(errs.String())
 	}
-	app := nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorRoot(cx, req) }, nsgotest.Size(900, 600))
+	app := nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorRoot(cx, req) }, nsgotest.Locale("zh-Hans"), nsgotest.Size(900, 600))
 	app.Find("id:source")
 	app.Find("id:exit-focus")
 	if !strings.Contains(app.Title, "未保存") {
