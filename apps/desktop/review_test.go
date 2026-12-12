@@ -63,7 +63,10 @@ func TestReviewApplyUndo(t *testing.T) {
 			t.Fatalf("selection: %q (alerts: %v)", app.Clipboard, app.Alerts())
 		}
 	}
+	app.Key("mod+/")
+	app.WaitFor("id:rich-editor-content >> text:one", time.Second)
 	app.Key("mod+z")
+	app.WaitFor("id:rich-editor-content >> text:ONE", time.Second)
 	if nsgotest.Target() == "" {
 		app.Key("mod+shift+c")
 		if app.Clipboard != after {
