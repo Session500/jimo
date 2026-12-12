@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nsgo-dev.github.io/jimo/</loc></url>
-  <url><loc>https://nsgo-dev.github.io/jimo/guide/</loc></url>
-  <url><loc>https://nsgo-dev.github.io/jimo/cli/</loc></url>
+  <url><loc>https://jimo.nsgo.dev/</loc></url>
+  <url><loc>https://jimo.nsgo.dev/guide/</loc></url>
+  <url><loc>https://jimo.nsgo.dev/cli/</loc></url>
 </urlset>

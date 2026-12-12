@@ -1,4 +1,4 @@
-const site = 'https://nsgo-dev.github.io/jimo/'
+const site = 'https://jimo.nsgo.dev/'
 const image = site + 'og.png'
 const imageAlt = '即墨 Jimo 的 macOS Markdown 写作界面'
 

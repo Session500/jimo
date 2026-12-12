@@ -2,7 +2,7 @@
 
 A native Markdown editor for macOS built with Go and [NSGo](https://github.com/nsgo-dev/nsgo). Write with inline formatting, switch to Markdown source, or hide the toolbar and outline for focus mode. Documents stay in local Markdown files.
 
-[Website](https://nsgo-dev.github.io/jimo/) · [Download for Apple Silicon](https://github.com/nsgo-dev/jimo/releases/latest) · [Guide and shortcuts](https://nsgo-dev.github.io/jimo/guide/) · [CLI command builder](https://nsgo-dev.github.io/jimo/cli/)
+[Website](https://jimo.nsgo.dev/) · [Download for Apple Silicon](https://github.com/nsgo-dev/jimo/releases/latest) · [Guide and shortcuts](https://jimo.nsgo.dev/guide/) · [CLI command builder](https://jimo.nsgo.dev/cli/)
 
 ![Jimo in writing mode with a document outline, a task list and a table](apps/web/public/writing.png)
 
@@ -74,6 +74,6 @@ Use Node.js 26 and pnpm 12.3.4. From the repository root, run `pnpm install --fr
 | `pnpm test` | Run Go tests, vet, TypeScript checks and website tests |
 | `pnpm build` | Build the desktop binary and prerender the website |
 | `pnpm package:mac` | Build the Apple Silicon app bundle with NSGo |
-| `pnpm build:pages` | Prerender the site under the GitHub Pages base path `/jimo/` |
+| `pnpm build:pages` | Prerender the site at the root of `https://jimo.nsgo.dev/` |
 
-GitHub Pages serves the root of the `gh-pages` branch. Publish the contents of `apps/web/dist/client/`, including `.nojekyll`, after building with `pnpm build:pages`.
+GitHub Pages serves the root of the `gh-pages` branch. Publish the contents of `apps/web/dist/client/`, including `CNAME` and `.nojekyll`, after building with `pnpm build:pages`.
