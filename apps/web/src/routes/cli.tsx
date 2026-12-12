@@ -2,9 +2,10 @@ import { useForm } from '@tanstack/react-form'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { actions, commandFor, type Action } from '../product'
 import { Command } from '../shared'
+import { pageHead } from '../seo'
 
 export const Route = createFileRoute('/cli')({
-  head: () => ({ meta: [{ title: '命令行 · 即墨 Jimo' }] }),
+  head: () => pageHead('cli/', 'Markdown 命令行工具与命令生成器 · 即墨 Jimo', '配置 jimo 命令行，按文件路径生成可复制的终端命令。用脚本新建和追加 Markdown 文稿、导出 HTML、提取大纲或统计字数。'),
   component: CLI,
 })
 

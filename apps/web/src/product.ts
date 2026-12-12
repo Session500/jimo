@@ -1,15 +1,17 @@
 export const repo = 'https://github.com/nsgo-dev/jimo'
-export const stable = 'v0.2.0'
+export const stable = 'v0.2.1'
 
 export function downloadFor(tag: string) {
   const file = 'Jimo-' + tag.slice(1) + '-macos-arm64.zip'
   const base = repo + '/releases/download/' + tag + '/'
-  return { tag, file, zip: base + file, sums: base + 'SHA256SUMS' }
+  return { tag, file, zip: base + file, sums: base + 'SHA256SUMS', notarizationVerified: tag === 'v0.2.1' }
 }
 
 export function releaseFrom(data: unknown) {
   if (data && typeof data === 'object' && 'tag_name' in data && 'assets' in data) {
     const tag = data.tag_name
+    // A cached response may still point to the original ad hoc build.
+    if (tag === 'v0.2.0') return downloadFor(stable)
     if (typeof tag === 'string' && /^v\d+\.\d+\.\d+$/.test(tag) && Array.isArray(data.assets)) {
       const release = downloadFor(tag)
       const names = data.assets.map(asset => asset?.name)
