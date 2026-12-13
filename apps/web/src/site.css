@@ -159,6 +159,8 @@ table { margin-top: 16px; width: 100%; border-collapse: collapse }
 th, td { padding: 12px 4px; border-bottom: 1px solid var(--border) }
 th { font-weight: 400; text-align: left }
 td { text-align: right }
+.formats th { width: 24%; vertical-align: top; font-weight: 500 }
+.formats td { text-align: left }
 @media (max-width: 880px) {
   .hero { padding-top: 42px }
   .landscape { top: 115px; height: 330px }
