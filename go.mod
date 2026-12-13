@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0
 	github.com/ebitengine/purego v0.11.3
-	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261211.0.20261212084440-4b75aaa7fbba
+	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261213.0.20261213153426-965fd5992551
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/text v0.44.0
 	rsc.io/pdf v0.1.1

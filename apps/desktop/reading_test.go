@@ -50,6 +50,17 @@ func TestSelectionSectionAndTable(t *testing.T) {
 	}
 }
 
+func TestPasteTildeFence(t *testing.T) {
+	m := openText(t, "")
+	m.Paste("~~~go\nfunc main() {}\n~~~\n", "")
+	for _, doc := range []*manuscript{m, openText(t, m.value())} {
+		block := doc.State().Doc.FirstChild()
+		if block.Type.Name != "codeBlock" || block.AttrStr("language") != "go" || block.TextContent() != "func main() {}" {
+			t.Fatalf("lost pasted code block: %s", doc.JSON())
+		}
+	}
+}
+
 func TestEditedCodeFences(t *testing.T) {
 	for _, src := range []string{"````md\n```go\nhello\n```\nend\n````\n", "Type ``a`b`` now.\n"} {
 		m := openText(t, src)
