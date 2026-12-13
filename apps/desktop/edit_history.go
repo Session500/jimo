@@ -98,7 +98,7 @@ func (h *editHistory) push(next string, step editStep, merge bool) {
 // A new rich session starts after any real source change. Two independent
 // source edits may even return to the exact bytes of an older session.
 func (w *workspace) sourceChanged(next string) {
-	if w.raw == next {
+	if !w.file.format.writable() || w.raw == next {
 		return
 	}
 	if w.rich != nil {
@@ -128,6 +128,7 @@ func (w *workspace) sourceChanged(next string) {
 			h.typing = now
 		}
 	}
+	w.generation++
 	w.raw = next
 	bump(w.content)
 }
@@ -142,7 +143,7 @@ func (w *workspace) bindHistory() {
 
 func (w *workspace) stepHistory(redo bool) {
 	h := &w.edits
-	if h.replaying || w.pending {
+	if !w.file.format.writable() || h.replaying || w.pending {
 		return
 	}
 	h.replaying = true
@@ -181,6 +182,7 @@ func (w *workspace) stepHistory(redo bool) {
 }
 
 func (w *workspace) restoreEdit(next string, at int) {
+	w.generation++
 	caret := sourcePosition(next, at)
 	if w.source.GetUntracked() {
 		w.code.SetValueOutsideHistory(next)

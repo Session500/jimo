@@ -1,8 +1,10 @@
 package main
 
 import (
+	"jimo/apps/desktop/internal/pages"
 	"jimo/apps/desktop/locales"
 
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -17,18 +19,19 @@ import (
 )
 
 type proof struct {
-	location           *printProblem
-	invalid            string
-	layout             pageLayout
-	title, path        string
-	digest, sourceHash [32]byte
-	policy             linkOptions
-	data, image        []byte
-	page, count        int
+	location                       *printProblem
+	invalid                        string
+	layout                         pageLayout
+	title, path                    string
+	digest, sourceHash, outputHash [32]byte
+	generation                     uint64
+	policy                         linkOptions
+	data, image                    []byte
+	page, count                    int
 }
 
 func (w *workspace) previewPDF() {
-	if w.pending || w.printing.GetUntracked() || w.preview.GetUntracked() != nil {
+	if w.file.format != mdFormat || w.pending || w.printing.GetUntracked() || w.preview.GetUntracked() != nil {
 		return
 	}
 	w.renderProof(savedLayout(w.cx))
@@ -52,23 +55,37 @@ func (w *workspace) prepareProof(layout pageLayout, policy linkOptions) {
 	}
 	prev := w.preview.GetUntracked()
 	title := strings.TrimSuffix(w.name(), filepath.Ext(w.name()))
-	path, source, ctx := w.file.path, w.value(), w.ctx
+	path, source := w.file.path, w.value()
+	ctx, cancel := context.WithCancel(w.ctx)
+	w.stopProof = cancel
+	w.job++
+	id := w.job
+	origin, version := w.origin, w.generation
 	w.printing.Set(true)
 	go func() {
+		defer cancel()
 		content, err := renderDocument(title, path, source, layout, policy)
-		p := &proof{layout: layout, sourceHash: textHash(source), policy: policy, title: title, path: path, digest: sha256.Sum256(content)}
+		p := &proof{generation: version, layout: layout, sourceHash: textHash(source), policy: policy, title: title, path: path, digest: sha256.Sum256(content)}
 		if err == nil {
 			p.data, err = printPDF(ctx, content)
 		}
 		if err == nil {
+			p.outputHash = sha256.Sum256(p.data)
 			p.image, p.count, err = pdfPage(p.data, 0)
 		}
 		w.cx.Post(func() {
+			if w.job != id {
+				return
+			}
+			w.stopProof = nil
 			w.printing.Set(false)
+			if w.origin != origin {
+				return
+			}
 			if w.preview.GetUntracked() != prev {
 				return
 			}
-			if path != w.file.path || source != w.value() {
+			if version != w.generation || path != w.file.path || source != w.value() {
 				w.message(w.msg().PreviewAgain())
 				return
 			}
@@ -105,12 +122,14 @@ func (w *workspace) turnPage(delta int) {
 	if p == nil || w.printing.GetUntracked() || p.page+delta < 0 || p.page+delta >= p.count {
 		return
 	}
+	w.pageJob++
+	id := w.pageJob
 	next := *p
 	next.page += delta
 	go func() {
 		img, _, err := pdfPage(p.data, next.page)
 		w.cx.Post(func() {
-			if w.preview.GetUntracked() != p || w.printing.GetUntracked() {
+			if id != w.pageJob || w.preview.GetUntracked() != p || w.printing.GetUntracked() {
 				return
 			}
 			if err != nil {
@@ -150,6 +169,9 @@ func (w *workspace) savePDF() {
 	}
 	w.pending = true
 	w.cx.SaveFile(core.SaveOptions{Name: p.title + ".pdf", Data: p.data, Accept: func(path string) error {
+		if w.preview.GetUntracked() != p || p.generation != w.generation || w.printing.GetUntracked() || sha256.Sum256(p.data) != p.outputHash {
+			return issue(locales.Messages.PreviewAgain)
+		}
 		if w.sameFile(path) || !strings.EqualFold(filepath.Ext(path), ".pdf") {
 			return issue(locales.Messages.PdfName)
 		}
@@ -160,7 +182,7 @@ func (w *workspace) savePDF() {
 			w.report(err)
 			return
 		}
-		if saved {
+		if saved && w.preview.GetUntracked() == p {
 			w.preview.Set(nil)
 			w.exported(w.msg().PdfDone(), path)
 		}
@@ -169,7 +191,7 @@ func (w *workspace) savePDF() {
 
 func (w *workspace) pdfDialog() core.Node {
 	zoom := core.NewSignal(w.cx, false)
-	closePreview := func() { w.preview.Set(nil) }
+	closePreview := func() { w.cancelProof(); w.preview.Set(nil) }
 	return ui.Dialog{TestID: "pdf-preview", Title: w.msg().PdfTitle(), Open: func() bool { return w.preview.Get() != nil },
 		OnClose: w.focusAfterProof,
 		OnOpenChange: func(open bool, _ base.Reason) {
@@ -183,6 +205,7 @@ func (w *workspace) pdfDialog() core.Node {
 			if p == nil {
 				return nil
 			}
+			cx.OnKeyWith("mod+s", core.KeyOptions{When: core.KeyAlways, YieldsToMenu: true}, w.save)
 			area := core.Style{Height: core.Pt(min(850, cx.Env().Window().Height-244)), Background: surface, Padding: core.All(8)}
 			if p.invalid != "" {
 				return w.printFailure(p, area)
@@ -218,6 +241,40 @@ func (w *workspace) pdfDialog() core.Node {
 				}}
 			}), space(),
 			ui.Button{Text: w.msg().Cancel(), Variant: ui.ButtonSecondary, OnPress: closePreview},
-			ui.Button{Text: w.msg().SavePdf(), TestID: "pdf-save", Disabled: func() bool { p := w.preview.Get(); return w.printing.Get() || p == nil || p.invalid != "" }, OnPress: w.savePDF},
+			ui.Button{Text: w.msg().SavePdf(), TestID: "pdf-save", Disabled: func() bool { p := w.preview.Get(); return w.printing.Get() || p == nil || p.invalid != "" }, OnPress: w.save},
 		}}
+}
+
+func (w *workspace) cancelProof() {
+	w.job++
+	w.pageJob++
+	if w.stopProof != nil {
+		w.stopProof()
+		w.stopProof = nil
+	}
+	w.printing.Set(false)
+}
+
+func (w *workspace) stopTasks() {
+	w.cancelProof()
+	if w.pages != nil {
+		w.pages.close()
+		w.pages = nil
+	}
+}
+
+func pdfPage(data []byte, index int) ([]byte, int, error) {
+	doc, err := pages.Open(data, "")
+	if err != nil {
+		return nil, 0, issue(locales.Messages.PreviewFailed)
+	}
+	defer doc.Close()
+	if index < 0 || index >= doc.Count() {
+		return nil, 0, issue(locales.Messages.PageInvalid)
+	}
+	img, err := doc.Render(index, 1190)
+	if err != nil {
+		return nil, 0, issue(locales.Messages.PreviewFailed)
+	}
+	return img, doc.Count(), nil
 }

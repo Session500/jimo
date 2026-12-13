@@ -1,6 +1,8 @@
 package main
 
 import (
+	"io"
+	"jimo/apps/desktop/internal/word"
 	"jimo/apps/desktop/locales"
 
 	"bytes"
@@ -18,10 +20,14 @@ import (
 )
 
 type document struct {
-	path      string
-	original  string
-	disk      []byte
-	bom, crlf bool
+	format       formatID
+	importedFrom string
+	digest       [32]byte
+	word         *word.Document
+	path         string
+	original     string
+	disk         []byte
+	bom, crlf    bool
 }
 
 func readDocument(path string) (document, error) {
@@ -33,25 +39,44 @@ func readDocument(path string) (document, error) {
 	if err != nil {
 		return document{}, err
 	}
-	data, err := os.ReadFile(name)
+	p := formatFor(name)
+	if p == nil {
+		return document{}, issue(locales.Messages.UnsupportedFile)
+	}
+	info, err := os.Stat(name)
+	if err != nil {
+		return document{}, err
+	}
+	if !info.Mode().IsRegular() || info.Size() > p.limit {
+		return document{}, issue(locales.Messages.UnsupportedFile)
+	}
+	f, err := os.Open(name)
+	if err != nil {
+		return document{}, err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, p.limit+1))
 	if err != nil {
 		return document{}, err
 	}
 	return decodeDocument(name, data)
 }
 
-func decodeDocument(name string, data []byte) (document, error) {
+func decodeText(d *document, data []byte) error {
+	if bytes.HasPrefix(data, []byte("%PDF-")) {
+		return issue(locales.Messages.UnsupportedFile)
+	}
 	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
-		return document{}, issue(locales.Messages.UtfOnly)
+		return issue(locales.Messages.UtfOnly)
 	}
 	raw := string(data)
-	d := document{path: name, disk: data, bom: strings.HasPrefix(raw, "\ufeff"), crlf: strings.Contains(raw, "\r\n")}
+	d.bom, d.crlf = strings.HasPrefix(raw, "\ufeff"), strings.Contains(raw, "\r\n")
 	d.original = strings.ReplaceAll(strings.TrimPrefix(raw, "\ufeff"), "\r\n", "\n")
-	return d, nil
+	return nil
 }
 
 func (d document) encode(source string) []byte {
-	if d.disk != nil && source == d.original {
+	if d.disk != nil && source == d.original && (d.path != "" || d.original != "") {
 		return d.disk
 	}
 	if d.crlf && bytes.Count(d.disk, []byte("\r\n")) != bytes.Count(d.disk, []byte("\n")) {
@@ -68,7 +93,10 @@ func (d document) encode(source string) []byte {
 var errChanged = issue(locales.Messages.Changed)
 
 func (d *document) save(source string) error {
-	data := d.encode(source)
+	if !d.format.writable() || samePath(d.importedFrom, d.path) {
+		return issue(locales.Messages.NoOverwrite)
+	}
+	data := d.format.provider().encode(*d, source)
 	if err := d.replace(data); err != nil {
 		return err
 	}

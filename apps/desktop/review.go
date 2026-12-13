@@ -121,7 +121,7 @@ func mergeSelected(before, after string, changes []basediff.Hunk, chosen map[int
 }
 
 func (w *workspace) startReview(r *revisionReview) {
-	if w.pending || w.comparing.GetUntracked() {
+	if !w.file.format.writable() || w.pending || w.comparing.GetUntracked() {
 		return
 	}
 	r.before, r.origin, r.bound = w.value(), w.origin, w.file
@@ -147,7 +147,7 @@ func (w *workspace) pickReview() {
 		return
 	}
 	w.pending = true
-	w.cx.PickFiles(core.PickFilesOptions{Types: []string{".md", ".markdown", ".mdown", ".txt"}, TypesName: "Markdown"}, func(files []core.File, err error) {
+	w.cx.PickFiles(core.PickFilesOptions{Types: w.file.format.provider().extensions, TypesName: w.msg().File()}, func(files []core.File, err error) {
 		w.pending = false
 		if err != nil {
 			w.report(err)
@@ -161,12 +161,16 @@ func (w *workspace) pickReview() {
 			w.report(err)
 			return
 		}
+		if d.format != w.file.format {
+			w.message(w.msg().CompareFile()+" · "+w.formatName())
+			return
+		}
 		w.startReview(&revisionReview{candidate: d, after: d.original, label: filepath.Base(d.path), conflict: w.file.path == d.path, external: w.file.path == d.path})
 	})
 }
 
 func (w *workspace) clipboardReview(selection bool) {
-	if w.pending || w.comparing.GetUntracked() {
+	if !w.file.format.writable() || w.pending || w.comparing.GetUntracked() {
 		return
 	}
 	before, origin, bound := w.value(), w.origin, w.file
@@ -255,6 +259,7 @@ func (w *workspace) applyReview() {
 		}
 		w.edits.typing = time.Time{}
 		if r.conflict {
+			r.candidate.importedFrom = w.file.importedFrom
 			w.file = r.candidate
 		}
 		if r.external {
@@ -298,7 +303,7 @@ func (w *workspace) compareDialog() core.Node {
 				}
 				return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
 					core.Text{Style: caption, Content: m.PreviousVersion() + "   →   " + label},
-					diff.View{TestID: "base-diff", OldValue: func() string { return r.bound.original }, NewValue: func() string { return other }, Language: "markdown", SoftWrap: true, Style: diffStyle(cx, r.bound.original, other)},
+					diff.View{TestID: "base-diff", OldValue: func() string { return r.bound.original }, NewValue: func() string { return other }, Language: w.file.format.language(), SoftWrap: true, Style: diffStyle(cx, r.bound.original, other)},
 				}}
 			}
 			left, right, _ := r.span.split(r.before, r.after)
@@ -316,7 +321,7 @@ func (w *workspace) compareDialog() core.Node {
 			}
 			return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
 				core.Text{TestID: "review-range", Style: caption, MaxLines: 2, Content: label + "    ·    ✓  " + m.UseChange()},
-				diff.View{Ref: &r.ref, TestID: "disk-diff", OldValue: func() string { return left }, NewValue: func() string { return right }, Language: "markdown", SoftWrap: true, Style: diffStyle(cx, left, right),
+				diff.View{Ref: &r.ref, TestID: "disk-diff", OldValue: func() string { return left }, NewValue: func() string { return right }, Language: w.file.format.language(), SoftWrap: true, Style: diffStyle(cx, left, right),
 					RenderHunkActions: func(cx *core.Scope, h basediff.Hunk) core.Node {
 						return ui.Checkbox{TestID: fmt.Sprintf("use-%d", h.Index), Label: m.UseChange(), Checked: func() bool { r.revision.Get(); return r.chosen[h.Index] }, OnChange: func(v bool) {
 							if v {

@@ -224,9 +224,9 @@ func (w *workspace) clipsDialog() core.Node {
 				}
 				ref := &core.Ref{}
 				cx.OnKeyWith("escape", core.KeyOptions{When: core.KeyAlways}, close)
-				cx.OnKeyWith("mod+s", core.KeyOptions{When: core.KeyAlways}, func() { w.sendClips(true) })
-				cx.OnKeyWith("mod+shift+s", core.KeyOptions{When: core.KeyAlways}, func() { w.sendClips(true) })
-				cx.OnKeyWith("mod+shift+c", core.KeyOptions{When: core.KeyAlways}, func() { w.sendClips(false) })
+				cx.OnKeyWith("mod+s", core.KeyOptions{When: core.KeyAlways}, w.save)
+				cx.OnKeyWith("mod+shift+s", core.KeyOptions{When: core.KeyAlways}, w.save)
+				cx.OnKeyWith("mod+shift+c", core.KeyOptions{When: core.KeyAlways}, w.action(cmdCopy))
 				return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
 					ui.Input{Ref: ref, Label: m.Clips(), TestID: "clips-text", Value: d.text.Get, OnChange: d.text.Set,
 						Multiline: true, NoAutoCorrect: true, AutoCapitalize: core.AutoCapitalizeNone,
@@ -236,7 +236,7 @@ func (w *workspace) clipsDialog() core.Node {
 			}),
 		}, Footer: []core.Node{
 			ui.Button{Text: m.Cancel(), TestID: "clips-cancel", Variant: ui.ButtonGhost, OnPress: close}, space(),
-			ui.Button{TestID: "clips-save", Text: m.SaveAs(), Variant: ui.ButtonSecondary, Disabled: empty, OnPress: func() { w.sendClips(true) }},
-			ui.Button{TestID: "clips-copy", Text: m.Copy(), Disabled: empty, OnPress: func() { w.sendClips(false) }},
+			ui.Button{TestID: "clips-save", Text: m.SaveAs(), Variant: ui.ButtonSecondary, Disabled: empty, OnPress: w.save},
+			ui.Button{TestID: "clips-copy", Text: m.Copy(), Disabled: empty, OnPress: w.action(cmdCopy)},
 		}}
 }

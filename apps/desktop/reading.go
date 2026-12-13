@@ -19,7 +19,15 @@ type location struct {
 }
 
 func (w *workspace) jump(line int) {
+	id := w.origin
 	w.cx.Post(func() {
+		if id != w.origin {
+			return
+		}
+		if w.pages != nil {
+			w.pages.request(line)
+			return
+		}
 		if w.source.GetUntracked() {
 			w.code.GoToLine(line)
 			w.code.Focus()
@@ -92,6 +100,10 @@ func (w *workspace) follow(u *url.URL) {
 				w.report(err)
 				return
 			}
+			if d.format != mdFormat {
+				w.message(w.msg().UnsupportedFile())
+				return
+			}
 			src = d.original
 		}
 		line := 0
@@ -123,6 +135,14 @@ func (w *workspace) follow(u *url.URL) {
 
 func (w *workspace) visitClip(c excerpt) {
 	show := func() {
+		if w.file.format != c.format {
+			w.message(w.msg().Stale())
+			return
+		}
+		if c.format != mdFormat {
+			w.visitLiteral(c)
+			return
+		}
 		if src := w.value(); textHash(src) != c.version {
 			w.message(w.msg().Stale())
 			if moved, ok := c.refreshed(src); ok {
@@ -146,15 +166,7 @@ func (w *workspace) visitClip(c excerpt) {
 		w.message(w.msg().SourceGone())
 		return
 	}
-	w.guard(func() {
-		d, err := readDocument(c.path)
-		if err != nil {
-			w.report(err)
-			return
-		}
-		w.load(d, false)
-		w.cx.Post(show)
-	})
+	w.guard(func() { w.openPath(c.path, show) })
 }
 
 func (w *workspace) pasteDocument() {
@@ -291,6 +303,7 @@ func (w *workspace) watchFile() {
 		}
 		again := func() { w.cx.AfterFunc(1200*time.Millisecond, tick) }
 		path, id := w.file.path, w.origin
+		format, digest := w.file.format, w.file.digest
 		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() != nil || w.clips.updating.GetUntracked() != nil {
 			again()
 			return
@@ -301,10 +314,22 @@ func (w *workspace) watchFile() {
 				w.cx.Post(again)
 				return
 			}
+			if !format.writable() {
+				h, e := fileDigest(path, format.provider().limit)
+				w.cx.Post(func() {
+					defer again()
+					if id != w.origin {
+						return
+					}
+					seen = info
+					w.changed.Set(e != nil || h != digest)
+				})
+				return
+			}
 			d, err := readDocument(path)
 			w.cx.Post(func() {
 				defer again()
-				if err != nil || path != w.file.path || d.path != path || id != w.origin || w.pending || w.comparing.GetUntracked() {
+				if err != nil || path != w.file.path || d.path != path || id != w.origin || d.format != format || w.pending || w.comparing.GetUntracked() {
 					candidate = nil
 					return
 				}

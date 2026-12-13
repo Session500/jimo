@@ -21,7 +21,7 @@ func usage() string {
 	m := cliMessages()
 	return m.CliHeading() + `
 
-  jimo [open] [--source] [--focus] [--line N] [--wait] FILE
+  jimo [open] [--format markdown|text|latex] [--source] [--focus] [--line N] [--wait] FILE
   jimo new [--stdin] [FILE]
   jimo append FILE
   jimo export FILE [-o FILE.html|FILE.pdf] [--pdf] [--paper A4|A5|Letter] [--margin-mm 8..40] [--page-numbers] [--force]
@@ -62,7 +62,10 @@ func runCLI(args []string, in io.Reader, out, errOut io.Writer, launch func(laun
 	fs.SetOutput(io.Discard)
 	var req launchRequest
 	var asJSON, force, stdin, pdf bool
-	var output string
+	var output, inputFormat string
+	if cmd != "new" && cmd != "append" {
+		fs.StringVar(&inputFormat, "format", "", "")
+	}
 	var layout pageLayout
 	switch cmd {
 	case "open":
@@ -141,12 +144,35 @@ func runCLI(args []string, in io.Reader, out, errOut io.Writer, launch func(laun
 	if err != nil {
 		return fail(err)
 	}
+	if inputFormat != "" {
+		f, ok := map[string]formatID{"markdown": mdFormat, "text": plain, "latex": latex}[inputFormat]
+		if !ok || !d.format.writable() {
+			return invalid(m.UnsupportedFile())
+		}
+		if f != d.format {
+			d.format = f
+			if cmd == "open" && d.path != "" {
+				d.importedFrom, d.path = d.path, ""
+			}
+		}
+	} else if cmd != "open" && filepath.Ext(d.path) == "" && d.format == plain {
+		d.format = mdFormat
+	}
+	if cmd != "open" && d.format != mdFormat {
+		return fail(errors.New(m.UnsupportedFile()))
+	}
 	switch cmd {
 	case "open":
+		if (req.source || lineSet) && !d.format.writable() {
+			return invalid(m.UnsupportedFile())
+		}
 		req.doc = &d
-		req.separate = req.separate || req.source || req.focus || lineSet || path == "-" || len(args) > 0 && args[0] == "--"
+		req.separate = req.separate || inputFormat != "" || req.source || req.focus || lineSet || path == "-" || len(args) > 0 && args[0] == "--"
 		launch(req)
 	case "export":
+		if output != "-" && !strings.EqualFold(filepath.Ext(output), ".pdf") && (pdf || !htmlName(output)) {
+			return fail(errors.New(m.FormatMismatch()))
+		}
 		title := m.Untitled()
 		if d.path != "" {
 			name := filepath.Base(d.path)
@@ -210,6 +236,10 @@ func createFile(path string, data []byte) error {
 }
 
 func writeMarkdown(cmd, path string, stdin bool, in io.Reader) error {
+	p := formatFor(path)
+	if p == nil || p.encode == nil {
+		return errors.New(cliMessages().FormatMismatch())
+	}
 	if cmd == "new" {
 		if !stdin {
 			return createFile(path, nil)
@@ -223,6 +253,9 @@ func writeMarkdown(cmd, path string, stdin bool, in io.Reader) error {
 	d, err := readDocument(path)
 	if err != nil {
 		return err
+	}
+	if d.format != p.id || !d.format.writable() {
+		return errors.New(cliMessages().FormatMismatch())
 	}
 	extra, err := readInput(in)
 	if err != nil {

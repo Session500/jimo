@@ -119,5 +119,11 @@ func TestMissingGlyphPreview(t *testing.T) {
 	if !strings.Contains(msg, locales.In("ar").MissingGlyph()) || !app.Find("id:pdf-save").Props.Disabled {
 		t.Fatalf("missing glyph should block saving: %q", msg)
 	}
+	if nsgotest.Target() == "" {
+		app.SaveFile = func(nsgotest.FileSave) string { t.Fatal("invalid preview reached a writer"); return "" }
+		app.Key("mod+s")
+		app.Key("mod+shift+s")
+		app.Find("id:print-error")
+	}
 	captureTest(t, app, "glyph-ar")
 }

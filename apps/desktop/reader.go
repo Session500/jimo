@@ -34,7 +34,7 @@ func (w *workspace) readOnly() { w.publish(true) }
 func (w *workspace) export()   { w.publish(false) }
 
 func (w *workspace) publish(reading bool) {
-	if w.pending || w.reader.GetUntracked() != "" || w.comparing.GetUntracked() || w.preview.GetUntracked() != nil {
+	if w.file.format != mdFormat || w.pending || w.reader.GetUntracked() != "" || w.comparing.GetUntracked() || w.preview.GetUntracked() != nil {
 		return
 	}
 	name := strings.TrimSuffix(w.name(), filepath.Ext(w.name()))
@@ -50,12 +50,15 @@ func (w *workspace) publish(reading bool) {
 		}
 		w.cx.Post(func() {
 			w.pending = false
-			if err != nil {
-				w.report(err)
+			if id != w.origin {
 				return
 			}
-			if id != w.origin || path != w.file.path || source != w.value() {
+			if path != w.file.path || source != w.value() {
 				w.message(w.msg().PreviewAgain())
+				return
+			}
+			if err != nil {
+				w.report(err)
 				return
 			}
 			if reading {
