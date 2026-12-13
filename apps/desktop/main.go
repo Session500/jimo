@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -42,6 +43,17 @@ func welcome(m locales.Messages) string {
 }
 
 type workspace struct {
+	editing                           *core.Signal[bool]
+	inbox                             *core.Signal[[]string]
+	unlock                            *core.Signal[*lockedDocument]
+	generation                        uint64
+	pages                             *pageReader
+	thumbnailRevision, mountBinding   *core.Signal[int]
+	goLine, wrap                      *core.Signal[bool]
+	job                               uint64
+	stopProof                         context.CancelFunc
+	pageJob                           uint64
+	changed                           *core.Signal[bool]
 	edits                             editHistory
 	missing                           *core.Signal[*missingLink]
 	ctx                               context.Context
@@ -92,6 +104,14 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 		replacement: core.NewSignal(cx, ""),
 		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
+	w.editing = core.NewSignal(cx, false)
+	w.inbox = core.NewSignalFunc[[]string](cx, nil, slices.Equal[[]string])
+	w.unlock = core.NewSignal[*lockedDocument](cx, nil)
+	w.mountBinding = core.NewSignal(cx, 0)
+	w.thumbnailRevision = core.NewSignal(cx, 0)
+	w.goLine = core.NewSignal(cx, false)
+	w.wrap = core.NewSignal(cx, true)
+	w.changed = core.NewSignal(cx, false)
 	w.missing = core.NewSignal[*missingLink](cx, nil)
 	w.reader = core.NewSignal(cx, "")
 	w.exportPath = core.NewSignal(cx, "")
@@ -104,8 +124,12 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 	if lang != "" {
 		cx.SetLocale(lang)
 	}
-	if req.doc == nil {
+	if req.doc == nil || req.doc.format == pdfFormat {
 		w.load(document{original: welcome(w.msg())}, true)
+		if req.doc != nil {
+			w.focus.Set(req.focus)
+			w.preparePDF(*req.doc, "", nil)
+		}
 	} else {
 		w.load(*req.doc, false)
 		if req.doc.path == "" {
@@ -128,6 +152,7 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 		}
 	}
 	cx.Cleanup(func() {
+		w.stopTasks()
 		if w.stop != nil {
 			w.stop()
 		}
@@ -143,11 +168,7 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 	w.initRecovery(dir)
 	w.rememberFile()
 	w.watchFile()
-	cx.OnOpenFiles(func(paths []string) {
-		if len(paths) > 0 {
-			w.guard(func() { w.open(paths[0]) })
-		}
-	})
+	cx.OnOpenFiles(w.receiveFiles)
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
 			if !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
@@ -163,6 +184,7 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 		}
 	})
 	w.bindHistory()
+	w.bindMenu()
 	for key, action := range w.shortcuts() {
 		w.bindShortcut(cx, key, action)
 	}
@@ -181,28 +203,9 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 }
 
 func (w *workspace) bindShortcut(cx *core.Scope, key string, action func()) {
-	cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways}, action)
+	cx.OnKeyWith(key, core.KeyOptions{YieldsToMenu: true, When: core.KeyAlways}, action)
 	// Focus-local shortcuts take precedence over the editor's own keymap.
 	cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways, FocusWithin: &w.editorArea}, action)
-}
-
-func (w *workspace) shortcuts() map[string]func() {
-	cx := w.cx
-	return map[string]func(){
-		"mod+shift+r": w.readOnly, "mod+alt+t": w.toggleTypewriter, "mod+k": w.editLink, "mod+q": cx.RequestQuit,
-		"mod+p":       w.previewPDF,
-		"mod+shift+e": func() { w.addClip(currentClip) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
-		"mod+w": func() {
-			if win := cx.CurrentWindow(); win != nil {
-				w.closeWindow(win.Close)
-			} else {
-				cx.RequestQuit()
-			}
-		},
-		"mod+n": w.newFile, "mod+o": w.pick, "mod+s": w.save, "mod+shift+s": w.saveAs,
-		"mod+/": w.toggleSource, "mod+f": w.showSearch, "mod+g": func() { w.find(false) }, "mod+shift+g": func() { w.find(true) },
-		"mod+shift+f": w.toggleFocus, "mod+shift+o": w.toggleOutline,
-	}
 }
 
 // The rich editor can receive a shortcut directly when focus returns
@@ -231,7 +234,7 @@ func (w *workspace) name() string {
 	if w.sample {
 		return w.msg().WelcomeFile()
 	}
-	return w.msg().Untitled() + ".md"
+	return w.msg().Untitled() + w.file.format.provider().extensions[0]
 }
 
 func (w *workspace) value() string {
@@ -240,7 +243,7 @@ func (w *workspace) value() string {
 	}
 	return w.rich.value()
 }
-func (w *workspace) dirty() bool { return w.value() != w.file.original }
+func (w *workspace) dirty() bool { return w.file.format.writable() && w.value() != w.file.original }
 func bump(s *core.Signal[int])   { s.Update(func(v int) int { return v + 1 }) }
 func (w *workspace) message(s string) {
 	if w.stopNotice != nil {
@@ -258,7 +261,17 @@ func (w *workspace) report(err error) {
 	w.cx.ShowAlert(core.AlertConfig{Title: w.msg().Failed(), Message: describeError(w.msg(), err)}, func(int) {})
 }
 func (w *workspace) focusEditor() {
+	id := w.origin
 	w.cx.Post(func() {
+		if w.origin != id {
+			return
+		}
+		if w.pages != nil {
+			if w.pages.textMode {
+				w.pages.code.Focus()
+			}
+			return
+		}
 		if w.source.GetUntracked() {
 			w.code.Focus()
 		} else {
@@ -288,6 +301,7 @@ func (w *workspace) attach(m *manuscript) {
 		}
 		if prev != st.Doc {
 			prev = st.Doc
+			w.generation++
 			nextDepth := rich.UndoDepth(st)
 			w.edits.record(m.value(), nextDepth > 0 && nextDepth == depth)
 			depth = nextDepth
@@ -297,7 +311,14 @@ func (w *workspace) attach(m *manuscript) {
 }
 
 func (w *workspace) load(d document, sample bool) {
+	w.install(d, sample, nil)
+}
+func (w *workspace) install(d document, sample bool, p *pageReader) {
+	w.stopTasks()
 	w.origin++
+	w.generation++
+	bump(w.mountBinding)
+	w.changed.Set(false)
 	w.edits = editHistory{text: d.original}
 	w.review = nil
 	w.change.Set(nil)
@@ -310,18 +331,32 @@ func (w *workspace) load(d document, sample bool) {
 	w.message("")
 	w.searching.Set(false)
 	w.query.Set("")
-	m, err := parse(w.raw, w.openURL, w.editorShortcuts())
+	var m *manuscript
+	var err error
+	if d.format == mdFormat {
+		m, err = parse(w.raw, w.openURL, w.editorShortcuts())
+	}
 	w.attach(m)
 	if err != nil {
 		w.message(describeError(w.msg(), err))
 	}
-	w.source.Set(err != nil)
+	w.source.Set(d.format != mdFormat || err != nil)
+	w.pages = p
+	if p != nil {
+		p.request(0)
+	}
+	if d.format == legacyWord {
+		w.systemPreview()
+	}
 	bump(w.content)
 	bump(w.mount)
 	w.focusEditor()
 }
 
 func (w *workspace) toggleSource() {
+	if w.file.format != mdFormat {
+		return
+	}
 	if !w.source.GetUntracked() {
 		sel, ok := w.rich.sourceSelection()
 		if !ok {
@@ -456,36 +491,32 @@ func (w *workspace) guard(next func()) {
 	})
 }
 
-func (w *workspace) newFile() { w.guard(func() { w.history = nil; w.load(document{}, false) }) }
-func (w *workspace) open(path string) {
-	d, err := readDocument(path)
-	if err != nil {
-		w.report(err)
-		return
-	}
-	w.history = nil
-	w.load(d, false)
+func (w *workspace) newFile() { w.newDraft(mdFormat) }
+func (w *workspace) newDraft(f formatID) {
+	w.guard(func() { w.history = nil; w.load(document{format: f}, false) })
 }
 func (w *workspace) pick() {
 	if w.pending {
 		return
 	}
 	w.pending = true
-	w.cx.PickFiles(core.PickFilesOptions{Types: []string{".md", ".markdown", ".mdown", ".txt"}, TypesName: "Markdown"}, func(files []core.File, err error) {
+	w.cx.PickFiles(core.PickFilesOptions{Multiple: true, Types: openTypes(), TypesName: w.msg().File()}, func(files []core.File, err error) {
 		w.pending = false
 		if err != nil {
 			w.report(err)
 			return
 		}
-		if len(files) > 0 {
-			w.guard(func() { w.open(files[0].Path) })
+		var paths []string
+		for _, f := range files {
+			paths = append(paths, f.Path)
 		}
+		w.receiveFiles(paths)
 	})
 }
-func (w *workspace) save()   { w.write(false, nil) }
-func (w *workspace) saveAs() { w.write(true, nil) }
+func (w *workspace) save()   { w.run(cmdSave) }
+func (w *workspace) saveAs() { w.run(cmdSaveAs) }
 func (w *workspace) write(as bool, next func()) {
-	if w.pending {
+	if !w.file.format.writable() || w.pending {
 		return
 	}
 	src := w.value()
@@ -507,18 +538,27 @@ func (w *workspace) write(as bool, next func()) {
 		return
 	}
 	w.pending = true
-	data := w.file.encode(src)
+	data := w.file.format.provider().encode(w.file, src)
 	start := ""
 	if w.file.path != "" {
 		start = filepath.Dir(w.file.path)
 	}
-	origin := w.origin
-	check := newSaveCheck(w.file.path, src, w.msg())
+	origin, version := w.origin, w.generation
+	check := &saveCheck{source: w.file.path}
+	if w.file.format == mdFormat {
+		check = newSaveCheck(w.file.path, src, w.msg())
+	}
 	w.cx.SaveFile(core.SaveOptions{Name: w.name(), Start: start, Data: data, Accept: func(path string) error {
-		if origin != w.origin || src != w.value() {
+		if version != w.generation || origin != w.origin || src != w.value() {
 			return issue(locales.Messages.PreviewAgain)
 		}
-		return check.accept(path)
+		if err := check.accept(path); err != nil {
+			return err
+		}
+		if w.sameFile(path) {
+			return issue(locales.Messages.NoOverwrite)
+		}
+		return w.file.acceptCopy(path)
 	}}, func(saved bool, path string, err error) {
 		w.pending = false
 		// AppKit already presented this warning before the user cancelled.
@@ -529,16 +569,28 @@ func (w *workspace) write(as bool, next func()) {
 			w.report(err)
 			return
 		}
-		if !saved {
+		if !saved || w.origin != origin {
 			return
 		}
+		w.cancelProof()
+		w.bindClips(path, src)
+		w.origin++
+		bump(w.mountBinding)
 		w.file.path, w.file.original, w.file.disk = path, src, data
 		w.sample = false
 		done(nil)
 	})
 }
 func (w *workspace) sameFile(path string) bool {
-	return samePath(w.file.path, path)
+	if w.file.protects(path) {
+		return true
+	}
+	for _, c := range w.clips.items {
+		if samePath(c.path, path) {
+			return true
+		}
+	}
+	return false
 }
 func samePath(file, path string) bool {
 	if file == "" {
@@ -556,7 +608,7 @@ func (w *workspace) exported(msg, path string) {
 func (w *workspace) saveHTML(name string, data []byte) {
 	w.pending = true
 	w.cx.SaveFile(core.SaveOptions{Name: name + ".html", Data: data, Accept: func(path string) error {
-		if w.sameFile(path) {
+		if w.sameFile(path) || !htmlName(path) {
 			return issue(locales.Messages.NoOverwrite)
 		}
 		return nil
@@ -570,11 +622,22 @@ func (w *workspace) saveHTML(name string, data []byte) {
 	})
 }
 
-func (w *workspace) showSearch()  { w.searching.Set(true) }
+func (w *workspace) showSearch() {
+	if w.canFind() {
+		w.searching.Set(true)
+	}
+}
 func (w *workspace) closeSearch() { w.searching.Set(false); w.query.Set(""); w.focusEditor() }
 func (w *workspace) find(back bool) {
+	if !w.canFind() {
+		return
+	}
 	if w.query.GetUntracked() == "" {
 		w.showSearch()
+		return
+	}
+	if w.pages != nil {
+		w.pages.find(w.query.GetUntracked(), back)
 		return
 	}
 	if w.source.GetUntracked() {
@@ -614,6 +677,9 @@ func (w *workspace) matchCount() string {
 	if q == "" {
 		return ""
 	}
+	if w.pages != nil {
+		return ""
+	}
 	if w.source.Get() {
 		return w.msg().Hits(w.result.Get().Count)
 	}
@@ -622,6 +688,9 @@ func (w *workspace) matchCount() string {
 }
 
 func (w *workspace) replace(all bool) {
+	if !w.file.format.writable() {
+		return
+	}
 	q, repl := w.query.GetUntracked(), w.replacement.GetUntracked()
 	if q == "" {
 		return

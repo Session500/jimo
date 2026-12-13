@@ -127,10 +127,12 @@ func TestPDFWorkflow(t *testing.T) {
 		return
 	}
 	out := filepath.Join(t.TempDir(), "proof.pdf")
-	app.SaveFile = func(nsgotest.FileSave) string { return out }
-	app.Press("id:pdf-save")
+	var selected []byte
+	calls := 0
+	app.SaveFile = func(f nsgotest.FileSave) string { calls++; selected = f.Data; return out }
+	app.Key("mod+s")
 	pdf, err := os.ReadFile(out)
-	if err != nil || !bytes.HasPrefix(pdf, []byte("%PDF-")) {
+	if err != nil || calls != 1 || !bytes.Equal(pdf, selected) || !bytes.HasPrefix(pdf, []byte("%PDF-")) {
 		t.Fatalf("bad pdf %v", err)
 	}
 }

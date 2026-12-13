@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -35,6 +36,9 @@ func newNotebook(cx *core.Scope) notebook {
 }
 
 func (w *workspace) line() int {
+	if w.pages != nil {
+		return w.pages.index
+	}
 	if !w.source.GetUntracked() {
 		return w.rich.sourceLine()
 	}
@@ -56,7 +60,32 @@ const (
 func (w *workspace) capture(scope clipScope) excerpt {
 	src := w.value()
 	line := w.line()
-	c := excerpt{line: line, name: w.name(), path: w.file.path, origin: w.origin, version: textHash(src), disk: textHash(w.file.original)}
+	c := excerpt{format: w.file.format, line: line, name: w.name(), path: w.file.path, origin: w.origin, version: w.file.version(src), disk: w.file.version(w.file.original)}
+	if c.format != mdFormat {
+		if scope != currentClip {
+			return excerpt{}
+		}
+		c.body = w.selectionText()
+		ref := &w.code
+		if w.pages != nil {
+			ref = &w.pages.code
+			src = w.pages.text
+		}
+		sels := ref.Selections()
+		if len(sels) != 1 {
+			return excerpt{}
+		}
+		a, b := sels[0].Anchor, sels[0].Head
+		if w.pages == nil {
+			c.line = min(a.Line, b.Line)
+		}
+		i, j := sourceByte(src, a), sourceByte(src, b)
+		c.from, c.to = min(i, j), max(i, j)
+		if src[c.from:c.to] != c.body {
+			return excerpt{}
+		}
+		return c
+	}
 	headings := sectionIndex(src)
 	if scope == wholeSection {
 		h, body := sectionFrom(src, headings, line)
@@ -181,7 +210,7 @@ func (w *workspace) addClip(scope clipScope) {
 	}
 	w.showClips()
 	for _, old := range w.clips.items {
-		if c.origin == old.origin && c.line == old.line && c.body == old.body && c.title == old.title {
+		if w.ownsClip(old) && (c.format == mdFormat || c.from == old.from) && c.line == old.line && c.body == old.body && c.title == old.title {
 			w.message(w.msg().AlreadyAdded())
 			return
 		}
@@ -194,12 +223,12 @@ func (w *workspace) addClip(scope clipScope) {
 func (w *workspace) staleClips() map[int]bool {
 	stale := map[int]bool{}
 	disks := map[string][32]byte{}
-	current := textHash(w.value())
+	current := w.file.version(w.value())
 	for i, c := range w.clips.items {
 		if c.excluded || c.archived {
 			continue
 		}
-		open := c.origin == w.origin || c.path != "" && c.path == w.file.path
+		open := w.ownsClip(c)
 		if open && current != c.version || !open && c.path == "" {
 			stale[i] = true
 			continue
@@ -207,15 +236,15 @@ func (w *workspace) staleClips() map[int]bool {
 		if c.path != "" {
 			hash, ok := disks[c.path]
 			if !ok {
-				d, err := readDocument(c.path)
-				if err != nil || d.path != c.path {
+				var err error
+				hash, err = c.diskVersion()
+				if err != nil {
 					stale[i] = true
 					continue
 				}
-				hash = textHash(d.original)
 				disks[c.path] = hash
 			}
-			if hash != c.version && !(open && hash == c.disk && hash == textHash(w.file.original) && c.path == w.file.path) {
+			if hash != c.version && !(open && hash == c.disk && hash == w.file.version(w.file.original) && c.path == w.file.path) {
 				stale[i] = true
 			}
 		}
@@ -293,7 +322,7 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 		title,
 		core.Text{Content: c.body, MaxLines: 4, Style: core.Style{FontSize: 13, LineHeight: 20, Color: body}},
 		core.View{Style: row, Children: []core.Node{
-			core.Text{Content: fmt.Sprintf("L%d  ·  %s", c.line+1, c.name), MaxLines: 1, Style: fill.Merge(caption)},
+			core.Text{Content: w.clipLocation(c), MaxLines: 1, Style: fill.Merge(caption)},
 			icon(id+"source", m.ReturnSource(), "", lucide.CornerUpLeft, func() { w.visitClip(c) }),
 			icon(id+"up", m.MoveUp(), "", lucide.ArrowUp, func() { move(-1) }),
 			icon(id+"down", m.MoveDown(), "", lucide.ArrowDown, func() { move(1) }),
@@ -340,13 +369,19 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 	return core.View{Style: core.Style{Width: core.Pt(304), Background: surface, Borders: core.Edges{Right: 1}, BorderColor: line, Padding: core.All(12), Gap: 10}, Children: []core.Node{
 		core.View{Style: row, Children: []core.Node{
 			core.Text{Content: m.Clips(), Style: core.Style{FontSize: 16, Color: ink, FontWeight: core.FontWeightSemibold}}, space(),
-			icon("add-clip", m.AddClip(), "mod+shift+e", lucide.SquarePlus, func() { w.addClip(currentClip) }),
-			icon("clip-section", m.SectionClip(), "", lucide.ListPlus, func() { w.addClip(wholeSection) }),
+			w.clipButton(),
+			core.Show{When: func() bool { w.mountBinding.Get(); return w.file.format == mdFormat }, Then: func(*core.Scope) core.Node {
+				return icon("clip-section", m.SectionClip(), "", lucide.ListPlus, w.action("markdown.clipSection"))
+			}},
 			icon("close-clips", m.Close(), "", lucide.X, func() { w.clips.visible.Set(false) }),
 		}},
 		core.Scroll{Style: fill, Children: []core.Node{core.Dynamic(func(*core.Scope) core.Node {
 			w.clips.revision.Get()
 			if len(w.clips.items) == 0 {
+				w.mountBinding.Get()
+				if w.file.format != mdFormat {
+					return core.Text{Content: m.SelectText(), Style: caption}
+				}
 				return core.Text{Content: m.ClipHint(), Style: caption}
 			}
 			var cards []core.Node
@@ -372,4 +407,40 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 			return m.Preview()
 		}, OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); return w.clips.included() == 0 }},
 	}}
+}
+
+// A named source keeps its identity across Save As and draft recovery.
+func (w *workspace) ownsClip(c excerpt) bool {
+	return c.format == w.file.format && c.path == w.file.path && (c.path != "" || c.origin == w.origin)
+}
+
+func (w *workspace) bindClips(path, src string) {
+	if w.file.path != "" {
+		return
+	}
+	changed := false
+	hash := textHash(src)
+	for i := range w.clips.items {
+		c := &w.clips.items[i]
+		if w.ownsClip(*c) {
+			c.path, c.name, c.disk = path, filepath.Base(path), hash
+			changed = true
+		}
+	}
+	if changed {
+		bump(w.clips.revision)
+	}
+}
+
+func (w *workspace) selectionText() string {
+	if p := w.pages; p != nil {
+		if !p.canCopy() || !p.textMode || p.text == "" {
+			return ""
+		}
+		return p.code.SelectedText()
+	}
+	if w.file.format == legacyWord || !w.source.GetUntracked() {
+		return ""
+	}
+	return w.code.SelectedText()
 }

@@ -39,27 +39,36 @@ func (w *workspace) dropFiles(uris []string) {
 	if w.pending {
 		return
 	}
-	var paths []string
+	var paths, docs []string
 	for _, uri := range uris {
 		u, err := url.Parse(uri)
 		if err != nil || u.Scheme != "file" || (u.Host != "" && u.Host != "localhost") || !filepath.IsAbs(u.Path) {
 			w.message(w.msg().InvalidLink())
 			return
 		}
+		if formatFor(u.Path) != nil {
+			docs = append(docs, u.Path)
+			continue
+		}
 		switch strings.ToLower(filepath.Ext(u.Path)) {
-		case ".markdown", ".md", ".txt", ".mdown":
-			if len(uris) != 1 {
-				w.message(w.msg().UtfOnly())
+		case ".png", ".jpg", ".jpeg", ".gif":
+			if w.file.format != mdFormat {
+				w.message(w.msg().UnsupportedFile())
 				return
 			}
-			w.guard(func() { w.open(u.Path) })
-			return
-		case ".png", ".jpg", ".jpeg", ".gif":
 			paths = append(paths, u.Path)
 		default:
-			w.message(w.msg().LocalImage())
+			w.message(w.msg().UnsupportedFile())
 			return
 		}
+	}
+	if len(docs) > 0 {
+		if len(paths) > 0 {
+			w.message(w.msg().DropOne())
+			return
+		}
+		w.receiveFiles(docs)
+		return
 	}
 	w.addImages(paths)
 }
@@ -101,7 +110,7 @@ func copyImage(file, name string, data []byte) (string, error) {
 }
 
 func (w *workspace) addImages(paths []string) {
-	if w.pending || len(paths) == 0 {
+	if w.file.format != mdFormat || w.pending || len(paths) == 0 {
 		return
 	}
 	if w.file.path == "" {

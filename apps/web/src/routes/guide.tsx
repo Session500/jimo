@@ -56,6 +56,18 @@ function Guide() {
       <p>按 <kbd>⌘ N</kbd> 新建文稿，输入 <code># </code> 和标题。按回车开始正文，选中文字即可用工具栏调整格式。按 <kbd>⌘ S</kbd> 保存为本地 Markdown 文件。</p>
       <Link to="/cli/">配置命令行 <ArrowRight size={16}/></Link>
     </section>
+    <section>
+      <h2>不同文件能做什么</h2>
+      <p>以下是开发分支的能力，当前下载版本可能尚未包含。按 <kbd>⌘ O</kbd> 打开文件，菜单会随当前文档变化。</p>
+      <table aria-label="开发版文档格式" className="formats"><tbody>
+        <tr><th scope="row">Markdown</th><td>编辑正文或源码，审阅修改，导出 PDF 和 HTML。</td></tr>
+        <tr><th scope="row">TXT</th><td>按纯文本编辑 UTF-8 文件。保留换行和正文里的 Markdown 符号。</td></tr>
+        <tr><th scope="row">PDF</th><td>只读翻页、缩放。文件允许复制且有文字层时，可查找和摘录选中文字。</td></tr>
+        <tr><th scope="row">Word</th><td>阅读 DOCX 正文、标题和表格。导入会新建 Markdown 副本，版面和修订信息可能丢失。旧版 DOC 通过系统预览打开。</td></tr>
+        <tr><th scope="row">LaTeX</th><td>编辑和查找源码。打开文件不会运行编译器。</td></tr>
+      </tbody></table>
+      <p>从不同文档选取文字后按 <kbd>⇧ ⌘ E</kbd> 加入摘录。交付前可在摘录面板核对来源、调整顺序和编辑副本。</p>
+    </section>
     <Shortcuts/>
   </main>
 }

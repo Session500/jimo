@@ -20,6 +20,8 @@ import (
 // Recovery stores UTF-8 Markdown byte ranges, independent of editor nodes and UTF-16 positions.
 // A recovered copy can never silently acquire the original's save destination.
 type savedClip struct {
+	Format                                formatID
+	From, To                              int
 	Title, Body, Path, Name, Note         string
 	Line                                  int
 	Version, Disk, SectionKey, RowKey     [32]byte
@@ -27,6 +29,9 @@ type savedClip struct {
 }
 
 type draft struct {
+	Format       formatID
+	ImportedFrom string
+	Encoded      string
 	Schema       int
 	Name, Source string
 	Headings     bool
@@ -113,12 +118,28 @@ func (w *workspace) snapshot() draft {
 			d.Span = w.review.span
 		}
 	}
+	if w.file.format.writable() {
+		d.Format = w.file.format
+		d.ImportedFrom = w.file.importedFrom
+		if d.Format != mdFormat && (w.file.bom || w.file.crlf) {
+			d.Encoded = string(w.file.encode(d.Source))
+		}
+	} else {
+		// A reader's disk image and full text must never be copied into a draft.
+		d.Source = ""
+		d.Proposal = nil
+	}
+	v3 := d.Format != mdFormat || d.ImportedFrom != ""
 	for _, c := range w.clips.items {
+		v3 = v3 || c.format != mdFormat
 		// Older readers must not silently re-include an omitted clip.
 		if c.excluded {
 			d.Schema = 2
 		}
-		d.Clips = append(d.Clips, savedClip{Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, RowKey: c.rowKey, Archived: c.archived, Resolved: c.resolved, Current: c.origin == w.origin, Excluded: c.excluded})
+		d.Clips = append(d.Clips, savedClip{Format: c.format, From: c.from, To: c.to, Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, RowKey: c.rowKey, Archived: c.archived, Resolved: c.resolved, Current: c.path == "" && w.ownsClip(c), Excluded: c.excluded})
+	}
+	if v3 {
+		d.Schema = 3
 	}
 	return d
 }
@@ -222,7 +243,7 @@ func (w *workspace) recoverFile(path string) {
 		return
 	}
 	var d draft
-	if err = json.Unmarshal(data, &d); err != nil || (d.Schema != 1 && d.Schema != 2) {
+	if err = json.Unmarshal(data, &d); err != nil || (d.Schema < 1 || d.Schema > 3) || !d.Format.writable() || (d.Schema < 3 && d.Format != mdFormat) {
 		w.report(os.ErrInvalid)
 		return
 	}
@@ -256,7 +277,15 @@ func (w *workspace) recoverFile(path string) {
 		}
 		w.guard(func() {
 			w.history = nil
-			w.load(document{original: d.Source}, false)
+			doc := document{format: d.Format, original: d.Source, importedFrom: d.ImportedFrom}
+			if d.Encoded != "" {
+				if err := decodeText(&doc, []byte(d.Encoded)); err != nil || doc.original != d.Source {
+					w.report(os.ErrInvalid)
+					return
+				}
+				doc.disk = []byte(d.Encoded)
+			}
+			w.load(doc, false)
 			w.file.original = ""
 			bump(w.content)
 			if len(w.clips.items) == 0 {
@@ -264,10 +293,10 @@ func (w *workspace) recoverFile(path string) {
 			}
 			for _, c := range d.Clips {
 				origin := -1
-				if c.Current {
+				if c.Current && c.Path == "" {
 					origin = w.origin
 				}
-				w.clips.items = append(w.clips.items, excerpt{title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
+				w.clips.items = append(w.clips.items, excerpt{format: c.Format, from: c.From, to: c.To, title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
 			}
 			if len(d.Clips) > 0 {
 				w.clipsChanged()

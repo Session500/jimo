@@ -38,6 +38,10 @@ jimo open --source --line 3 notes.md
 
 Use `-` as the input for `open`, `outline`, `stats` or `export` to read from a pipe. Use `jimo open --wait notes.md` to wait for the editor window to close. Run `jimo --help` for all options.
 
+## Document formats on the development branch
+
+Markdown remains the default for new drafts. The development build also edits UTF-8 text and LaTeX source, reads PDFs locally with PDFKit and opens Word documents for review. Importing a DOCX creates a separate Markdown draft. See [format support and limitations](apps/desktop/README.md#document-formats) before working with a published release.
+
 ## Development
 
 | Path | Contents |

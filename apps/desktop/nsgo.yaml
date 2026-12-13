@@ -23,3 +23,29 @@ file_types:
     mime: [text/markdown]
     conforms: [public.plain-text]
     role: editor
+  - name: Plain Text
+    id: public.plain-text
+    extensions: [txt]
+    mime: [text/plain]
+    role: editor
+  - name: LaTeX
+    id: org.tug.tex
+    extensions: [tex, ltx]
+    mime: [application/x-tex]
+    conforms: [public.plain-text]
+    role: editor
+  - name: PDF
+    id: com.adobe.pdf
+    extensions: [pdf]
+    mime: [application/pdf]
+    role: viewer
+  - name: Word
+    id: org.openxmlformats.wordprocessingml.document
+    extensions: [docx]
+    mime: [application/vnd.openxmlformats-officedocument.wordprocessingml.document]
+    role: viewer
+  - name: Word 97–2003
+    id: com.microsoft.word.doc
+    extensions: [doc]
+    mime: [application/msword]
+    role: viewer

@@ -54,56 +54,72 @@ func (w *workspace) toolbarMenu(cx *core.Scope, menu ui.Menu) ui.Menu {
 
 func (w *workspace) view() core.Node {
 	return core.View{OnFileDrop: w.dropFiles, TestID: "workspace", Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
-		core.Show{When: func() bool { return !w.focus.Get() }, Then: w.toolbar},
+		core.Show{When: func() bool { return !w.focus.Get() }, Then: func(*core.Scope) core.Node {
+			return core.Dynamic(func(cx *core.Scope) core.Node {
+				w.mountBinding.Get()
+				if w.file.format != mdFormat {
+					return w.documentToolbar(cx)
+				}
+				return w.toolbar(cx)
+			})
+		}},
 		core.Show{When: func() bool { return w.change.Get() != nil }, Then: w.changeBar},
 		core.Show{When: w.searching.Get, Then: w.searchBar},
+		core.Dynamic(w.inboxBar),
+		core.Show{When: w.changed.Get, Then: w.reloadBar},
 		core.View{Style: fill.Merge(core.Style{Direction: core.Row}), Children: []core.Node{
 			core.Show{When: func() bool { return w.sidebar.Get() && !w.clips.visible.Get() && !w.focus.Get() && !w.source.Get() }, Then: w.outlinePane},
+			core.Show{When: func() bool {
+				w.mountBinding.Get()
+				return !w.clips.visible.Get() && w.sidebar.Get() && !w.focus.Get() && (w.file.format == docx || w.file.format == pdfFormat)
+			}, Then: func(*core.Scope) core.Node { return core.Dynamic(w.documentOutline) }},
 			core.Show{When: func() bool { return w.clips.visible.Get() && !w.focus.Get() }, Then: w.clipsPane},
-			core.View{Ref: &w.editorArea, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
+			core.View{Ref: &w.editorArea, OnFocusIn: func() { w.editing.Set(true) }, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
 		}},
 		w.status(),
-		w.linkDialog(),
+		w.passwordDialog(), w.lineDialog(), w.linkDialog(),
 		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.sectionDialog(), w.compareDialog(), w.languageDialog(),
 	}}
 }
 
 func (w *workspace) toolbar(cx *core.Scope) core.Node {
-	side := icon("outline", w.msg().DocumentOutline(), "mod+shift+o", lucide.PanelLeft, w.toggleOutline)
+	side := icon("outline", w.msg().DocumentOutline(), "mod+shift+o", lucide.PanelLeft, w.action("view.outline"))
 	side.Selected = func() bool { return !w.clips.visible.Get() && w.sidebar.Get() }
 	side.Disabled = w.source.Get
 	m := w.msg()
 	menu := ui.Menu{Align: core.AlignEnd, Label: w.msg().File(), TestID: "file-menu", Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: w.msg().File()}, Children: []core.Node{
-		ui.MenuItem{Text: m.ReadingView(), Icon: lucide.BookOpen, TestID: "reader-menu", Shortcut: "mod+shift+r", OnSelect: w.readOnly},
-		w.recentMenu(),
-		ui.MenuItem{Text: m.PasteDocument(), Icon: lucide.Clipboard, OnSelect: w.pasteDocument},
+		ui.MenuItem{Text: m.ReadingView(), Icon: lucide.BookOpen, TestID: "reader-menu", Shortcut: "mod+shift+r", OnSelect: w.action("markdown.read")},
+		w.recentMenu(), ui.MenuItem{Text: m.NewFile() + " · " + m.PlainText(), TestID: "new-text", OnSelect: w.action(cmdNewText)},
+		ui.MenuItem{Text: m.PasteDocument(), Icon: lucide.Clipboard, OnSelect: w.action("document.paste")},
 		ui.MenuItem{Text: w.msg().SaveAs(), Icon: lucide.SaveAll, Shortcut: "mod+shift+s", OnSelect: w.saveAs},
-		ui.MenuItem{Text: w.msg().ExportPdf(), Icon: lucide.FileDown, Shortcut: "mod+p", OnSelect: w.previewPDF},
-		ui.MenuItem{Text: w.msg().ExportHtml(), Icon: lucide.FileDown, OnSelect: w.export},
+		ui.MenuItem{Text: w.msg().ExportPdf(), Icon: lucide.FileDown, Shortcut: "mod+p", OnSelect: w.action(cmdPDF)},
+		ui.MenuItem{Text: w.msg().ExportHtml(), Icon: lucide.FileDown, OnSelect: w.action("markdown.html")},
 		ui.MenuSeparator{},
 		ui.Submenu{Text: m.Compare(), TestID: "compare-menu", Icon: lucide.GitCompare, Children: []core.Node{
-			ui.MenuItem{Text: m.CompareFile(), TestID: "compare-file", OnSelect: w.pickReview},
+			ui.MenuItem{Text: m.CompareFile(), TestID: "compare-file", OnSelect: w.action("markdown.compare")},
 			ui.MenuItem{Text: m.CompareClipboard(), TestID: "compare-clipboard", OnSelect: func() { w.clipboardReview(false) }},
 			ui.MenuItem{Text: m.CompareSelection(), TestID: "compare-selection", OnSelect: func() { w.clipboardReview(true) }},
 		}},
 		ui.Submenu{Text: m.CopyMarkdown(), Icon: lucide.Copy, Children: []core.Node{
-			ui.MenuItem{Text: m.CopyMarkdown(), Icon: lucide.Copy, Shortcut: "mod+shift+c", OnSelect: w.copyMarkdown},
-			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, TestID: "copy-section", OnSelect: w.copySection},
-			ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.copyCode}}},
+			ui.MenuItem{Text: m.CopyMarkdown(), Icon: lucide.Copy, Shortcut: "mod+shift+c", OnSelect: w.action(cmdCopy)},
+			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, TestID: "copy-section", OnSelect: w.action("markdown.section")},
+			ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.action("markdown.code")}}},
 		ui.Submenu{Text: m.Clips(), Icon: lucide.BookmarkPlus, Children: []core.Node{
-			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(currentClip) }},
-			ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: func() { w.addClip(wholeSection) }}}},
+			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: w.action(cmdClip)},
+			ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: w.action("markdown.clipSection")}}},
 		ui.MenuSeparator{},
-		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.goBack},
+		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.action("view.back")},
 		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
-		ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.toggleFocus},
+		ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.action("view.focus")},
 	}}
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
-		side, divider(), icon("new", w.msg().NewFile(), "mod+n", lucide.FilePlus, w.newFile), icon("open", w.msg().Open(), "mod+o", lucide.FolderOpen, w.pick), icon("save", w.msg().Save(), "mod+s", lucide.Save, w.save),
+		side, divider(), icon("new", w.msg().NewFile(), "mod+n", lucide.FilePlus, w.action("document.new")), icon("open", w.msg().Open(), "mod+o", lucide.FolderOpen, w.action("document.open")), icon("save", w.msg().Save(), "mod+s", lucide.Save, w.save),
 		space(), core.Show{When: func() bool { return !w.source.Get() }, Then: w.formatBar}, space(),
-		core.Show{When: func() bool { return cx.Env().Window().Width >= 925 }, Then: func(*core.Scope) core.Node { return icon("pdf", m.ExportPdf(), "mod+p", lucide.FileDown, w.previewPDF) }},
-		icon("search", w.msg().Find(), "mod+f", lucide.Search, w.showSearch),
-		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.toggleFocus), w.toolbarMenu(cx, menu),
+		core.Show{When: func() bool { return cx.Env().Window().Width >= 925 }, Then: func(*core.Scope) core.Node {
+			return icon("pdf", m.ExportPdf(), "mod+p", lucide.FileDown, w.action(cmdPDF))
+		}},
+		icon("search", w.msg().Find(), "mod+f", lucide.Search, w.action(cmdFind)),
+		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.action("view.focus")), w.toolbarMenu(cx, menu),
 	}}
 }
 
@@ -125,7 +141,7 @@ func (w *workspace) formatBar(cx *core.Scope) core.Node {
 		command("toggleItalic", w.msg().Italic(), "italic", lucide.Italic, nil),
 		command("toggleStrike", w.msg().Strike(), "strike", lucide.Strikethrough, nil),
 		command("toggleCode", w.msg().InlineCode(), "code", lucide.Code, nil),
-		icon("link", w.msg().EditLink(), "mod+k", lucide.Link, w.editLink),
+		icon("link", w.msg().EditLink(), "mod+k", lucide.Link, w.action("markdown.link")),
 		divider(),
 		command("toggleBulletList", w.msg().BulletList(), "bulletList", lucide.List, nil),
 		command("toggleOrderedList", w.msg().OrderedList(), "orderedList", lucide.ListOrdered, nil),
@@ -217,8 +233,17 @@ func (w *workspace) outlinePane(cx *core.Scope) core.Node {
 func (w *workspace) canvas(cx *core.Scope) core.Node {
 	w.mount.Get()
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
+	if w.pages != nil {
+		return w.pages.view(cx)
+	}
+	if w.file.format == legacyWord {
+		return w.wordPreview()
+	}
 	if w.source.GetUntracked() {
-		return codeview.Editor{Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
+		if w.file.format != mdFormat {
+			return w.literalEditor(panel)
+		}
+		return codeview.Editor{OnContextMenu: w.editorContext, Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
 			OnChange: w.sourceChanged,
 			Search:   func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	}
@@ -250,8 +275,8 @@ func (w *workspace) selectionActions() core.Node {
 	}
 	m := w.msg()
 	return core.View{Style: row.Merge(core.Style{Background: paper, BorderWidth: 1, BorderColor: line, CornerRadius: 8, Padding: core.All(3)}), Children: []core.Node{
-		ui.Button{TestID: "selection-clip", Variant: ui.ButtonGhost, Icon: lucide.BookmarkPlus, Text: m.AddClip(), OnPress: func() { w.addClip(currentClip) }},
-		divider(), icon("copy-selection", m.CopyMarkdown(), "mod+shift+c", lucide.Copy, w.copyMarkdown),
+		ui.Button{TestID: "selection-clip", Variant: ui.ButtonGhost, Icon: lucide.BookmarkPlus, Text: m.AddClip(), OnPress: w.action(cmdClip)},
+		divider(), icon("copy-selection", m.CopyMarkdown(), "mod+shift+c", lucide.Copy, w.action(cmdCopy)),
 	}}
 }
 
@@ -275,7 +300,7 @@ func writingStyles() rich.Styles {
 }
 
 func (w *workspace) searchBar(cx *core.Scope) core.Node {
-	return core.View{Style: row.Merge(core.Style{Height: core.Pt(44), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line}),
+	bar := core.View{Style: row.Merge(core.Style{Height: core.Pt(44), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line}),
 		Children: []core.Node{space(), ui.Input{AutoFocus: true, TestID: "query", Label: w.msg().Find(), Placeholder: w.msg().Find(), Value: w.query.Get, OnChange: w.query.Set, OnSubmit: func(string) { w.find(false) }, Style: core.Style{Width: core.Pt(240)}},
 			core.Text{Style: caption.Merge(core.Style{MinWidth: core.Pt(50), TextAlign: core.TextAlignCenter}), ContentFunc: w.matchCount},
 			icon("previous", w.msg().PrevHit(), "mod+shift+g", lucide.ChevronUp, func() { w.find(true) }),
@@ -285,13 +310,17 @@ func (w *workspace) searchBar(cx *core.Scope) core.Node {
 			icon("replace", w.msg().Replace(), "", lucide.Replace, func() { w.replace(false) }),
 			icon("replace-all", w.msg().ReplaceAll(), "", lucide.ReplaceAll, func() { w.replace(true) }),
 			icon("close-search", w.msg().CloseFind(), "escape", lucide.X, w.closeSearch)}}
+	if !w.file.format.writable() {
+		bar.Children = append(bar.Children[:5], bar.Children[len(bar.Children)-1])
+	}
+	return bar
 }
 
 func (w *workspace) status() core.Node {
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(34), Padding: core.Symmetric(0, 16), Gap: 10, Borders: core.Edges{Top: 1}, BorderColor: line, FlexShrink: core.NoShrink}),
 		Children: []core.Node{
 			core.Show{When: w.focus.Get, Then: func(*core.Scope) core.Node {
-				return icon("exit-focus", w.msg().ExitFocus(), "escape", lucide.Minimize2, w.toggleFocus)
+				return icon("exit-focus", w.msg().ExitFocus(), "escape", lucide.Minimize2, w.action("view.focus"))
 			}},
 			core.Text{Style: caption.Merge(core.Style{MaxWidth: core.Pt(220)}), MaxLines: 1, ContentFunc: func() string {
 				w.content.Get()
@@ -321,6 +350,9 @@ func (w *workspace) status() core.Node {
 			core.Text{TestID: "count", Style: caption, ContentFunc: func() string {
 				w.content.Get()
 				var text string
+				if w.file.format == pdfFormat || w.file.format == legacyWord {
+					return w.msg().ReadOnly()
+				}
 				if w.source.Get() {
 					text = w.raw
 				} else {
@@ -342,16 +374,22 @@ func (w *workspace) status() core.Node {
 				}
 			}},
 			ui.Button{Variant: ui.ButtonGhost, TestID: "language", Label: w.msg().Language(), Icon: lucide.Languages,
-				OnPress: func() { w.choosingLanguage.Set(true) }}, divider(), ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
-				if w.source.Get() {
-					return w.msg().BackToEditor()
+				OnPress: func() { w.choosingLanguage.Set(true) }}, divider(), core.Dynamic(func(*core.Scope) core.Node {
+				w.mountBinding.Get()
+				if w.file.format != mdFormat {
+					return core.Text{Style: caption, Content: w.formatName()}
 				}
-				return w.msg().SourceMode()
-			}, Icon: func() *core.SVG {
-				if w.source.Get() {
-					return lucide.PencilLine()
-				}
-				return lucide.CodeXml()
-			}, OnPress: w.toggleSource},
+				return ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
+					if w.source.Get() {
+						return w.msg().BackToEditor()
+					}
+					return w.msg().SourceMode()
+				}, Icon: func() *core.SVG {
+					if w.source.Get() {
+						return lucide.PencilLine()
+					}
+					return lucide.CodeXml()
+				}, OnPress: w.action("markdown.source")}
+			}),
 		}}
 }

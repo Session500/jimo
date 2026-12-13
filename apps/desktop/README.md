@@ -6,6 +6,29 @@ The picker lists the [bundled languages](locales/) automatically. Arabic, Hebrew
 
 The new translations are machine-assisted. Corrections from native speakers are welcome. The app uses static resources and needs no translation service.
 
+## Document formats
+
+This section describes a build from this branch. Downloaded releases may have a smaller feature set. Use **File → Open** or drop a file onto the window. When several documents arrive together the remaining filenames stay in a queue. Open or dismiss each one in turn. The Clips notebook stays with the window.
+
+| Format | What you can do | What Save does |
+| --- | --- | --- |
+| Markdown (.md, .markdown, .mdown) | Write in the rendered editor or source, compare revisions and export HTML or PDF. | Update the local file. In a valid PDF preview, ⌘S saves the displayed PDF. |
+| UTF-8 text (.txt or no extension) | Edit literal text, find and replace, wrap lines and go to a line with ⌘L. | Save UTF-8 with the existing BOM and line endings. Use .txt for new copies. |
+| LaTeX (.tex, .ltx) | Edit source, navigate and search. Jimo runs no TeX engine. | Save source only. |
+| PDF (.pdf) | Read locally in PDFKit, scroll, zoom, use thumbnails, bookmarks and local page links. | Read only. |
+| Word (.docx) | Read extracted headings, paragraphs and tables. Use **System preview** to inspect the file on disk. | Read only. **Import a Markdown copy** opens a new draft with a separate destination. |
+| Word 97–2003 (.doc) | Request a system preview if available. | Read only. |
+
+**New** creates a Markdown draft. The File menu also offers plain text and LaTeX. The Edit menu follows the focused control. Search and notes have their own undo history. Save As keeps existing clips attached to their original file. Clips from an unnamed draft acquire a path on its first save.
+
+For a PDF, enter a page number and press Return, or use ⌘F and Return to search across pages. Drag across a unique passage to select it in the page text view. For repeated words or an imprecise selection, switch to **Page text** and select the passage there. Reading a PDF requires no browser. Jimo cannot search a scan without a text layer and disables extraction, search and clips on copy-restricted PDFs. External links, scripts and file actions in the PDF are ignored. Passwords are used for unlocking only.
+
+The Word content view shows document order and an outline. Look at the coverage notice before importing. It omits deleted and hidden runs, comments, headers, footers and embedded objects. Insertions and moved-in text may appear. Revisions, formatting, complex fields and table layouts can change or disappear in a copy. Review the original before relying on it. The reader rejects macros, encrypted packages and malformed files. It does not retrieve external parts.
+
+Select text in a text file, LaTeX source, DOCX or a PDF text layer and press ⌘⇧E. Literal selections are fenced in the outgoing Markdown so their links and formatting remain examples. The source location and file version stay local. Read-only originals contribute only selected content and metadata to recovery. Restoring a checkpoint creates an unbound draft. Review an excerpt again when its source changes.
+
+The native readers accept PDFs up to 256 MiB and other files up to 64 MiB. DOCX has additional limits on expanded data, XML complexity and extracted text. The app reads one file at a time. It checks disk changes before writing and uses a temporary sibling for replacement. A different program can still change a target between a successful check and the final rename.
+
 ## Read and review
 
 - Use the outline to jump between headings. Command-click a heading link or a relative Markdown link and press ⌘[ to return. ⌘⇧R opens a read-only view with internal links. ⌘⌥T toggles typewriter scrolling.
@@ -56,6 +79,8 @@ Reading view, PDF and HTML support Markdown footnotes, `$…$`, `$$…$$` and fe
 
 ## Command line
 
+Use `open` for any supported file and `new` or `append` for writable formats. Piped input defaults to Markdown. The Markdown operations `outline`, `stats` and `export` retain their behavior for extensionless scripts. Add `--format markdown` to those commands when an existing script treats a .txt file as Markdown. For `open`, explicitly overriding a file's normal format with `--format markdown|text|latex` opens a separate draft. Choose a matching output extension for export, even with `--force`.
+
 From this directory, run `go run . --help` for all commands. Help and human-readable statistics follow `LC_ALL`, `LC_MESSAGES` and `LANG` in that order. JSON field names are stable.
 
 ```sh
@@ -64,6 +89,12 @@ go run . export notes.md -o pocket.pdf --paper A5 --margin-mm 15 --page-numbers
 printf '# Hello\n' | go run . export - --pdf > hello.pdf
 LC_ALL=fr_CA.UTF-8 go run . --help
 ```
+
+## Adding a built-in format
+
+Register the provider in `formats.go` with a stable ID, extensions, input limit, decoder, optional encoder and command IDs. Keep document decoding independent of the window. The host owns dialogs, destination checks, file changes, recovery and the notebook. Only include a writer for a format that can preserve the original. Add Finder associations in `nsgo.yaml` and test them with `TestFormatAssociations`.
+
+Use `commands.go` for command labels, shortcuts, visibility, target resolution and native menu integration. Supply localized labels and test an RTL layout, stale callbacks and the disabled command paths. Page navigation and Markdown publication reuse `internal/pages`. Word conversion in `internal/word` has no permission to save a document. Providers are trusted Go code shipped with the app. This build has no third-party executable loader or compiler service.
 
 ## Contributing translations
 

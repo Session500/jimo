@@ -15,6 +15,7 @@ func writeBlock(doc, n *rich.Node) string {
 }
 
 type excerpt struct {
+	format                            formatID
 	title, body, path, name, note     string
 	line, from, to                    int
 	version, disk, sectionKey, rowKey [32]byte
@@ -192,7 +193,11 @@ func combine(items []excerpt, headings bool) string {
 		if headings && c.title != "" {
 			parts = append(parts, "## "+escapeTrail.Replace(c.title))
 		}
-		parts = append(parts, c.body)
+		body := c.body
+		if c.format != mdFormat {
+			body = literalBlock(body)
+		}
+		parts = append(parts, body)
 		if note := strings.TrimSpace(c.note); note != "" && !c.resolved {
 			parts = append(parts, "> "+strings.ReplaceAll(note, "\n", "\n> "))
 		}
