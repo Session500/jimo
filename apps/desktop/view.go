@@ -91,8 +91,8 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, TestID: "copy-section", OnSelect: w.copySection},
 			ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.copyCode}}},
 		ui.Submenu{Text: m.Clips(), Icon: lucide.BookmarkPlus, Children: []core.Node{
-			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(false) }},
-			ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: func() { w.addClip(true) }}}},
+			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(currentClip) }},
+			ui.MenuItem{Text: m.SectionClip(), Icon: lucide.ListPlus, OnSelect: func() { w.addClip(wholeSection) }}}},
 		ui.MenuSeparator{},
 		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.goBack},
 		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
@@ -147,7 +147,7 @@ func (w *workspace) tableMenu() ui.Menu {
 		return ui.MenuItem{Text: text, TestID: name, OnSelect: func() { w.rich.RunNamed(name, nil); w.rich.Focus() }}
 	}
 	return ui.Menu{TestID: "table-menu", Label: w.msg().EditTable(), Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Table, Label: w.msg().EditTable()}, Children: []core.Node{
-		ui.MenuItem{Text: w.msg().ClipRow(), TestID: "clip-row", Icon: lucide.BookmarkPlus, OnSelect: func() { w.addClip(false) }}, ui.MenuSeparator{},
+		ui.MenuItem{Text: w.msg().ClipRow(), TestID: "clip-row", Icon: lucide.BookmarkPlus, OnSelect: func() { w.addClip(wholeRow) }}, ui.MenuSeparator{},
 		item(w.msg().RowAfter(), "addRowAfter"), item(w.msg().ColumnAfter(), "addColumnAfter"),
 		item(w.msg().DeleteRow(), "deleteRow"), item(w.msg().DeleteColumn(), "deleteColumn"), item(w.msg().DeleteTable(), "deleteTable"),
 	}}
@@ -250,7 +250,7 @@ func (w *workspace) selectionActions() core.Node {
 	}
 	m := w.msg()
 	return core.View{Style: row.Merge(core.Style{Background: paper, BorderWidth: 1, BorderColor: line, CornerRadius: 8, Padding: core.All(3)}), Children: []core.Node{
-		ui.Button{TestID: "selection-clip", Variant: ui.ButtonGhost, Icon: lucide.BookmarkPlus, Text: m.AddClip(), OnPress: func() { w.addClip(false) }},
+		ui.Button{TestID: "selection-clip", Variant: ui.ButtonGhost, Icon: lucide.BookmarkPlus, Text: m.AddClip(), OnPress: func() { w.addClip(currentClip) }},
 		divider(), icon("copy-selection", m.CopyMarkdown(), "mod+shift+c", lucide.Copy, w.copyMarkdown),
 	}}
 }

@@ -57,11 +57,11 @@ func protectInline(n *rich.Node) *rich.Node {
 }
 
 type excerpt struct {
-	title, body, path, name, note string
-	line, from, to                int
-	version, disk, sectionKey     [32]byte
-	origin                        int
-	archived, resolved, excluded  bool
+	title, body, path, name, note     string
+	line, from, to                    int
+	version, disk, sectionKey, rowKey [32]byte
+	origin                            int
+	archived, resolved, excluded      bool
 }
 
 func textHash(s string) [32]byte { return sha256.Sum256([]byte(s)) }
@@ -130,6 +130,32 @@ func sectionFrom(src string, items []section, line int) (current section, body s
 	return current, strings.Trim(src[current.start:end], "\n")
 }
 
+// Only add context present in Markdown headings. Never derive it from a
+// filename or pick a side of a selection spanning different sections.
+func headingTrail(items []section, first, last int, includesHeading bool) string {
+	var parents [7]string
+	for _, h := range items {
+		if h.line > last {
+			break
+		}
+		if h.line > first {
+			return ""
+		}
+		clear(parents[h.level:])
+		// A raw HTML node can contain comments invisible to the reader.
+		if (!includesHeading || h.line != first) && !strings.Contains(h.title, "<") {
+			parents[h.level] = strings.Join(strings.Fields(h.title), " ")
+		}
+	}
+	var trail []string
+	for _, title := range parents {
+		if title != "" {
+			trail = append(trail, title)
+		}
+	}
+	return strings.Join(trail, " › ")
+}
+
 func (m *manuscript) selectionMarkdown() string {
 	st := m.State()
 	sel := st.Selection
@@ -195,6 +221,10 @@ func (m *manuscript) currentBlock() (body, code string) {
 	return "", ""
 }
 
+// Heading labels come from parsed text. A literal example in inline
+// code must not turn into a live link or image in the outgoing copy.
+var escapeTrail = strings.NewReplacer("\\", "\\\\", "[", "\\[", "]", "\\]", "*", "\\*", "`", "\\`", "~", "\\~")
+
 func combine(items []excerpt, headings bool) string {
 	var parts []string
 	for _, c := range items {
@@ -202,7 +232,7 @@ func combine(items []excerpt, headings bool) string {
 			continue
 		}
 		if headings && c.title != "" {
-			parts = append(parts, "## "+c.title)
+			parts = append(parts, "## "+escapeTrail.Replace(c.title))
 		}
 		parts = append(parts, c.body)
 		if note := strings.TrimSpace(c.note); note != "" && !c.resolved {

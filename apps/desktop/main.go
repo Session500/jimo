@@ -191,7 +191,7 @@ func (w *workspace) shortcuts() map[string]func() {
 	return map[string]func(){
 		"mod+shift+r": w.readOnly, "mod+alt+t": w.toggleTypewriter, "mod+k": w.editLink, "mod+q": cx.RequestQuit,
 		"mod+p":       w.previewPDF,
-		"mod+shift+e": func() { w.addClip(false) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
+		"mod+shift+e": func() { w.addClip(currentClip) }, "mod+shift+c": w.copyMarkdown, "mod+[": w.goBack,
 		"mod+w": func() {
 			if win := cx.CurrentWindow(); win != nil {
 				w.closeWindow(win.Close)

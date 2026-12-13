@@ -45,36 +45,77 @@ func (w *workspace) line() int {
 	return 0
 }
 
-func (w *workspace) capture(whole bool) excerpt {
+type clipScope int
+
+const (
+	currentClip clipScope = iota
+	wholeSection
+	wholeRow
+)
+
+func (w *workspace) capture(scope clipScope) excerpt {
 	src := w.value()
 	line := w.line()
 	c := excerpt{line: line, name: w.name(), path: w.file.path, origin: w.origin, version: textHash(src), disk: textHash(w.file.original)}
-	if whole {
-		h, body := sectionFrom(src, sectionIndex(src), line)
-		c.body = body
-		c.line = h.line
+	headings := sectionIndex(src)
+	if scope == wholeSection {
+		h, body := sectionFrom(src, headings, line)
+		c.body, c.line, c.sectionKey = body, h.line, h.key
 		if h.level == 0 {
 			c.line = len(src) - len(strings.TrimLeft(src, "\n"))
-		}
-		c.sectionKey = h.key
-	} else {
-		h, _ := sectionAt(src, line)
-		c.title = h.title
-		if w.source.GetUntracked() {
-			c.body = w.code.SelectedText()
 		} else {
-			s := w.rich.State().Selection
-			c.from, c.to = s.From(), s.To()
-			if !s.Empty() {
-				c.body = w.rich.selectionMarkdown()
-			} else {
-				c.body, _ = w.rich.currentBlock()
-				if s.HeadPos().Parent().Type.Name == "heading" {
-					c.title = ""
+			c.title = headingTrail(headings, h.line, h.line, true)
+		}
+		return c
+	}
+	first, last := line, line
+	includesHeading := false
+	if w.source.GetUntracked() {
+		if scope == wholeRow {
+			return excerpt{}
+		}
+		c.body = w.code.SelectedText()
+		sel := w.code.Selections()
+		if len(sel) != 1 {
+			return c
+		}
+		a, b := sel[0].Anchor, sel[0].Head
+		first, last = min(a.Line, b.Line), max(a.Line, b.Line)
+		includesHeading = (a.Line == first && a.Column == 0 || b.Line == first && b.Column == 0)
+	} else {
+		m := w.rich
+		sel := m.State().Selection
+		c.from, c.to = sel.From(), sel.To()
+		if scope == wholeRow || sel.Empty() {
+			if row, ok := m.dataRow(); ok {
+				for _, r := range tableRows(src, headings) {
+					if r.line == row {
+						c.line, c.body, c.rowKey = r.line, r.markdown(), r.key
+						c.title = headingTrail(headings, row, row, false)
+						return c
+					}
 				}
+			}
+			if scope == wholeRow {
+				return excerpt{}
+			}
+			c.body, _ = m.currentBlock()
+			includesHeading = sel.HeadPos().Parent().Type.Name == "heading"
+		} else {
+			c.body = m.selectionMarkdown()
+			lines := m.lines()
+			a, b := sel.FromPos().Index(0), sel.ToPos().Index(0)
+			if a >= len(lines) || b >= len(lines) {
+				return c
+			}
+			first, last = lines[a], lines[b]
+			if row, ok := m.dataRow(); ok {
+				first, last = row, row
 			}
 		}
 	}
+	c.line = first
+	c.title = headingTrail(headings, first, last, includesHeading)
 	return c
 }
 
@@ -103,7 +144,7 @@ func (w *workspace) copyMarkdown() {
 }
 
 func (w *workspace) copySection() {
-	c := w.capture(true)
+	c := w.capture(wholeSection)
 	if strings.TrimSpace(c.body) == "" {
 		w.message(w.msg().ClipEmpty())
 		return
@@ -132,8 +173,8 @@ func (w *workspace) showClips() {
 	w.clips.visible.Set(true)
 }
 
-func (w *workspace) addClip(whole bool) {
-	c := w.capture(whole)
+func (w *workspace) addClip(scope clipScope) {
+	c := w.capture(scope)
 	if strings.TrimSpace(c.body) == "" {
 		w.message(w.msg().ClipEmpty())
 		return
@@ -244,20 +285,20 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 		}
 	}
 	id := fmt.Sprintf("clip-%d-", i)
-	label := c.title
-	if label == "" {
-		label = c.name
+	var title core.Node
+	if c.title != "" {
+		title = core.Text{Content: c.title, MaxLines: 3, Style: caption.Merge(core.Style{Color: accent, FontWeight: core.FontWeightSemibold})}
 	}
 	parts := []core.Node{
+		title,
+		core.Text{Content: c.body, MaxLines: 4, Style: core.Style{FontSize: 13, LineHeight: 20, Color: body}},
 		core.View{Style: row, Children: []core.Node{
-			core.Text{Content: label, MaxLines: 1, Style: fill.Merge(caption).Merge(core.Style{Color: accent, FontWeight: core.FontWeightSemibold})},
+			core.Text{Content: fmt.Sprintf("L%d  ·  %s", c.line+1, c.name), MaxLines: 1, Style: fill.Merge(caption)},
 			icon(id+"source", m.ReturnSource(), "", lucide.CornerUpLeft, func() { w.visitClip(c) }),
 			icon(id+"up", m.MoveUp(), "", lucide.ArrowUp, func() { move(-1) }),
 			icon(id+"down", m.MoveDown(), "", lucide.ArrowDown, func() { move(1) }),
 			icon(id+"remove", m.Remove(), "", lucide.X, func() { w.clips.items = slices.Delete(w.clips.items, i, i+1); w.clipsChanged() }),
 		}},
-		core.Text{Content: c.body, MaxLines: 4, Style: core.Style{FontSize: 13, LineHeight: 20, Color: body}},
-		core.Text{Content: fmt.Sprintf("%s   ·   L%d", c.name, c.line+1), MaxLines: 1, Style: caption},
 		ui.Input{Label: m.Note(), TestID: id + "note", Placeholder: m.Note(), Value: func() string { return c.note }, OnChange: func(s string) { c.note = s; w.clips.items[i].note = s; w.clips.unsaved = true; w.noteEdited() }},
 		ui.Checkbox{Text: m.IncludeClip(), TestID: id + "include", Checked: func() bool { return !c.excluded }, OnChange: func(v bool) {
 			w.clips.items[i].excluded = !v
@@ -267,24 +308,29 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 	}
 	if w.clips.stale[i] {
 		parts = append(parts, core.Text{Content: m.Stale(), Style: caption.Merge(core.Style{Color: core.RGB(0x994516)})})
-		if c.sectionKey != [32]byte{} {
-			parts = append(parts, ui.Button{TestID: id + "update", Text: m.LatestSection() + "…", Variant: ui.ButtonSecondary, OnPress: func() { w.compareSection(i, c) }})
+		if c.sectionKey != [32]byte{} || c.rowKey != [32]byte{} {
+			parts = append(parts, ui.Button{TestID: id + "update", Text: c.latestLabel(m) + "…", Variant: ui.ButtonSecondary, OnPress: func() { w.compareSection(i, c) }})
 		}
 		parts = append(parts,
 			ui.Button{Text: m.KeepOld(), TestID: id + "keep", Variant: ui.ButtonSecondary, OnPress: func() { w.clips.items[i].archived = true; w.clipsChanged(); w.checkClips() }},
 			ui.Button{Text: m.ReplaceClip(), TestID: id + "replace", OnPress: func() {
-				replacement := w.capture(false)
+				replacement := w.capture(currentClip)
 				if strings.TrimSpace(replacement.body) == "" {
 					w.message(m.ClipEmpty())
 					return
 				}
-				replacement.note, replacement.resolved = c.note, c.resolved
+				replacement.note, replacement.resolved, replacement.excluded = c.note, c.resolved, c.excluded
 				w.clips.items[i] = replacement
 				w.clipsChanged()
 				w.checkClips()
 			}})
 	} else if c.archived {
-		parts = append(parts, core.Text{Content: m.Snapshot(), Style: caption})
+		parts = append(parts, core.Text{Content: m.Snapshot(), Style: caption},
+			ui.Button{TestID: id + "recheck", Text: m.RecheckClip(), Variant: ui.ButtonSecondary, OnPress: func() {
+				w.clips.items[i].archived = false
+				w.clipsChanged()
+				w.checkClips()
+			}})
 	}
 	return core.View{Style: core.Style{Background: paper, CornerRadius: 9, BorderColor: line, BorderWidth: 1, Padding: core.All(12), Gap: 7}, Children: parts}
 }
@@ -294,8 +340,8 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 	return core.View{Style: core.Style{Width: core.Pt(304), Background: surface, Borders: core.Edges{Right: 1}, BorderColor: line, Padding: core.All(12), Gap: 10}, Children: []core.Node{
 		core.View{Style: row, Children: []core.Node{
 			core.Text{Content: m.Clips(), Style: core.Style{FontSize: 16, Color: ink, FontWeight: core.FontWeightSemibold}}, space(),
-			icon("add-clip", m.AddClip(), "mod+shift+e", lucide.SquarePlus, func() { w.addClip(false) }),
-			icon("clip-section", m.SectionClip(), "", lucide.ListPlus, func() { w.addClip(true) }),
+			icon("add-clip", m.AddClip(), "mod+shift+e", lucide.SquarePlus, func() { w.addClip(currentClip) }),
+			icon("clip-section", m.SectionClip(), "", lucide.ListPlus, func() { w.addClip(wholeSection) }),
 			icon("close-clips", m.Close(), "", lucide.X, func() { w.clips.visible.Set(false) }),
 		}},
 		core.Scroll{Style: fill, Children: []core.Node{core.Dynamic(func(*core.Scope) core.Node {

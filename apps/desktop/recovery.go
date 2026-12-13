@@ -22,7 +22,7 @@ import (
 type savedClip struct {
 	Title, Body, Path, Name, Note         string
 	Line                                  int
-	Version, Disk, SectionKey             [32]byte
+	Version, Disk, SectionKey, RowKey     [32]byte
 	Archived, Resolved, Current, Excluded bool
 }
 
@@ -88,8 +88,10 @@ func (w *workspace) hasNotes() bool {
 	return slices.ContainsFunc(w.clips.items, func(c excerpt) bool { return !c.resolved && strings.TrimSpace(c.note) != "" })
 }
 
+// A pending image pick is scoped to the original folder. A recovered
+// unsaved copy has no such folder, so never restore that proposal.
 func (w *workspace) proposal() *string {
-	if w.comparing.GetUntracked() && w.review != nil && w.review.before == w.value() {
+	if w.comparing.GetUntracked() && w.review != nil && w.review.image == nil && w.review.before == w.value() {
 		return &w.review.after
 	}
 	if c := w.change.GetUntracked(); c != nil && c.conflict {
@@ -104,7 +106,7 @@ func (w *workspace) needsDraft() bool {
 
 func (w *workspace) snapshot() draft {
 	d := draft{Schema: 1, Name: w.name(), Source: w.value(), Headings: w.clips.headings.GetUntracked(), Proposal: w.proposal()}
-	if w.comparing.GetUntracked() && w.review != nil && w.review.before == d.Source {
+	if w.comparing.GetUntracked() && w.review != nil && w.review.image == nil && w.review.before == d.Source {
 		d.Chosen = w.review.chosen
 		if w.review.span != nil {
 			d.Schema = 2
@@ -116,7 +118,7 @@ func (w *workspace) snapshot() draft {
 		if c.excluded {
 			d.Schema = 2
 		}
-		d.Clips = append(d.Clips, savedClip{Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, Archived: c.archived, Resolved: c.resolved, Current: c.origin == w.origin, Excluded: c.excluded})
+		d.Clips = append(d.Clips, savedClip{Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, RowKey: c.rowKey, Archived: c.archived, Resolved: c.resolved, Current: c.origin == w.origin, Excluded: c.excluded})
 	}
 	return d
 }
@@ -265,7 +267,7 @@ func (w *workspace) recoverFile(path string) {
 				if c.Current {
 					origin = w.origin
 				}
-				w.clips.items = append(w.clips.items, excerpt{title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
+				w.clips.items = append(w.clips.items, excerpt{title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
 			}
 			if len(d.Clips) > 0 {
 				w.clipsChanged()

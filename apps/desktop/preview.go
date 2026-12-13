@@ -17,6 +17,7 @@ import (
 )
 
 type proof struct {
+	location           *printProblem
 	invalid            string
 	layout             pageLayout
 	title, path        string
@@ -74,6 +75,10 @@ func (w *workspace) prepareProof(layout pageLayout, policy linkOptions) {
 			if err != nil {
 				if link, ok := err.(*missingLink); ok && prev == nil {
 					w.missing.Set(link)
+				} else if loc, ok := err.(*printProblem); ok {
+					p.invalid = describeError(w.msg(), err)
+					p.location = loc
+					w.preview.Set(p)
 				} else if prev == nil {
 					// Keep the layout controls accessible even when a saved
 					// paper size is too narrow for a different document.
@@ -166,6 +171,7 @@ func (w *workspace) pdfDialog() core.Node {
 	zoom := core.NewSignal(w.cx, false)
 	closePreview := func() { w.preview.Set(nil) }
 	return ui.Dialog{TestID: "pdf-preview", Title: w.msg().PdfTitle(), Open: func() bool { return w.preview.Get() != nil },
+		OnClose: w.focusAfterProof,
 		OnOpenChange: func(open bool, _ base.Reason) {
 			if !open {
 				closePreview()
@@ -179,9 +185,7 @@ func (w *workspace) pdfDialog() core.Node {
 			}
 			area := core.Style{Height: core.Pt(min(850, cx.Env().Window().Height-244)), Background: surface, Padding: core.All(8)}
 			if p.invalid != "" {
-				return core.View{Style: area.Merge(core.Style{AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Padding: core.All(24)}), Children: []core.Node{
-					core.Text{TestID: "print-error", Content: p.invalid, Style: caption.Merge(core.Style{Color: body})},
-				}}
+				return w.printFailure(p, area)
 			}
 			img := core.Image{Label: w.msg().PdfPage(), Source: core.ImageSource{Data: p.image}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}}
 			if zoom.Get() {
@@ -191,22 +195,27 @@ func (w *workspace) pdfDialog() core.Node {
 			return core.View{Style: area, Children: []core.Node{img}}
 		})},
 		Footer: []core.Node{
-			icon("pdf-prev", w.msg().PreviousPage(), "", lucide.ChevronLeft, func() { w.turnPage(-1) }),
-			core.Text{Style: caption, ContentFunc: func() string {
-				if w.printing.Get() {
-					return w.msg().Printing()
-				}
-				if p := w.preview.Get(); p != nil && p.invalid == "" {
-					return fmt.Sprintf("%d / %d   ·   %s", p.page+1, p.count, p.layout.size())
-				}
-				return ""
-			}},
-			icon("pdf-next", w.msg().NextPage(), "", lucide.ChevronRight, func() { w.turnPage(1) }), divider(),
 			core.Dynamic(func(*core.Scope) core.Node {
-				if zoom.Get() {
-					return icon("pdf-fit", w.msg().ZoomOut(), "", lucide.ZoomOut, func() { zoom.Set(false) })
+				p := w.preview.Get()
+				if p == nil || p.invalid != "" {
+					return nil
 				}
-				return icon("pdf-zoom", w.msg().ZoomIn(), "", lucide.ZoomIn, func() { zoom.Set(true) })
+				return core.View{Style: row, Children: []core.Node{
+					icon("pdf-prev", w.msg().PreviousPage(), "", lucide.ChevronLeft, func() { w.turnPage(-1) }),
+					core.Text{Style: caption, ContentFunc: func() string {
+						if w.printing.Get() {
+							return w.msg().Printing()
+						}
+						return fmt.Sprintf("%d / %d   ·   %s", p.page+1, p.count, p.layout.size())
+					}},
+					icon("pdf-next", w.msg().NextPage(), "", lucide.ChevronRight, func() { w.turnPage(1) }), divider(),
+					core.Dynamic(func(*core.Scope) core.Node {
+						if zoom.Get() {
+							return icon("pdf-fit", w.msg().ZoomOut(), "", lucide.ZoomOut, func() { zoom.Set(false) })
+						}
+						return icon("pdf-zoom", w.msg().ZoomIn(), "", lucide.ZoomIn, func() { zoom.Set(true) })
+					}),
+				}}
 			}), space(),
 			ui.Button{Text: w.msg().Cancel(), Variant: ui.ButtonSecondary, OnPress: closePreview},
 			ui.Button{Text: w.msg().SavePdf(), TestID: "pdf-save", Disabled: func() bool { p := w.preview.Get(); return w.printing.Get() || p == nil || p.invalid != "" }, OnPress: w.savePDF},

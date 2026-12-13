@@ -184,7 +184,11 @@ func readImage(file, src string) ([]byte, error) {
 		return nil, err
 	}
 	defer root.Close()
-	if info, err := root.Stat(u.Path); err != nil || !info.Mode().IsRegular() {
+	info, err := root.Stat(u.Path)
+	if os.IsNotExist(err) {
+		return nil, os.ErrNotExist
+	}
+	if err != nil || !info.Mode().IsRegular() {
 		return nil, issue(locales.Messages.ImageSize)
 	}
 	f, err := root.Open(u.Path)
@@ -193,7 +197,7 @@ func readImage(file, src string) ([]byte, error) {
 	}
 	defer f.Close()
 	const maxSize = 16 << 20
-	info, err := f.Stat()
+	info, err = f.Stat()
 	if err != nil || !info.Mode().IsRegular() || info.Size() > maxSize {
 		return nil, issue(locales.Messages.ImageSize)
 	}
@@ -255,11 +259,11 @@ func renderDocument(title, file, source string, layout pageLayout, policy linkOp
 		case *ast.Link:
 			links = append(links, n)
 		case *ast.HTMLBlock, *ast.RawHTML:
-			return ast.WalkStop, issue(locales.Messages.RawHtml)
+			return ast.WalkStop, printLocation(source, node.Pos(), issue(locales.Messages.RawHtml))
 		case *ast.Image:
 			src, err := printImage(file, string(n.Destination))
 			if err != nil {
-				return ast.WalkStop, &problem{locales.Messages.ImageFailed, string(n.Text(data)), err}
+				return ast.WalkStop, imageProblem(source, n.Pos(), string(n.Text(data)), string(n.Destination), err)
 			}
 			n.Destination = src
 		}
@@ -279,7 +283,7 @@ func renderDocument(title, file, source string, layout pageLayout, policy linkOp
 		}
 		u, err := url.Parse(string(l.Destination))
 		if err != nil {
-			return nil, &problem{message: locales.Messages.LinkInvalid, detail: string(l.Text(data))}
+			return nil, printLocation(source, l.Pos(), &problem{message: locales.Messages.LinkInvalid, detail: string(l.Text(data))})
 		}
 		if bytes.HasPrefix(l.Destination, []byte("#")) {
 			i := resolveID(ids, u.Fragment)
@@ -299,7 +303,7 @@ func renderDocument(title, file, source string, layout pageLayout, policy linkOp
 			}
 			l.Destination = []byte("#" + ids[i])
 		} else if u.Scheme != "http" && u.Scheme != "https" && u.Scheme != "mailto" {
-			return nil, &problem{message: locales.Messages.LinkUnsupported, detail: string(l.Text(data))}
+			return nil, printLocation(source, l.Pos(), &problem{message: locales.Messages.LinkUnsupported, detail: string(l.Text(data))})
 		}
 	}
 	var b bytes.Buffer

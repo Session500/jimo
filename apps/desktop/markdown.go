@@ -128,19 +128,37 @@ func (m *manuscript) value() string {
 	var b strings.Builder
 	m.editedLines = m.editedLines[:0]
 	line := 0
-	keepGaps := len(m.gaps) == doc.ChildCount()+1
+	// StarterKit adds an empty paragraph for the caret on the first
+	// transaction, including selection changes. Keep the original gaps
+	// until new text actually occupies that trailing paragraph.
+	count := m.base.ChildCount()
+	nodes := doc.Content.Content
+	extra := count > 0 && len(nodes) == count+1 && m.base.LastChild().Type.Name != "paragraph" && doc.LastChild().Type.Name == "paragraph"
+	if extra && doc.LastChild().Content.Size == 0 {
+		nodes = nodes[:count]
+		if slices.EqualFunc(nodes, m.base.Content.Content, (*rich.Node).Eq) {
+			m.editedLines = append(m.editedLines, m.baseLines...)
+			m.cached, m.serialized = doc, m.source
+			return m.source
+		}
+	}
+	keepGaps := len(m.gaps) == count+1 && (len(nodes) == count || extra)
 	if keepGaps {
-		for i, n := range doc.Content.Content {
+		for i, n := range nodes[:count] {
 			if n.Type != m.base.Child(i).Type {
 				keepGaps = false
 				break
 			}
 		}
 	}
-	for i, n := range doc.Content.Content {
+	for i, n := range nodes {
 		if keepGaps {
-			b.WriteString(m.gaps[i])
-			line += strings.Count(m.gaps[i], "\n")
+			gap := m.gaps[i]
+			if i == count && len(gap) < 2 {
+				gap = "\n\n"
+			}
+			b.WriteString(gap)
+			line += strings.Count(gap, "\n")
 		} else if i > 0 {
 			b.WriteString("\n\n")
 			line += 2
@@ -157,8 +175,8 @@ func (m *manuscript) value() string {
 		line += strings.Count(raw, "\n")
 	}
 	result := strings.TrimRight(b.String(), "\n")
-	if keepGaps {
-		result += m.gaps[doc.ChildCount()]
+	if keepGaps && len(nodes) == count {
+		result += m.gaps[count]
 	} else if result != "" && (m.source == "" || strings.HasSuffix(m.source, "\n")) {
 		result += "\n"
 	}
@@ -178,6 +196,9 @@ func (m *manuscript) sourceLine() int {
 	lines := m.lines()
 	i := m.State().Selection.HeadPos().Index(0)
 	if i >= len(lines) {
+		if len(lines) > 0 {
+			return strings.Count(m.value(), "\n")
+		}
 		return 0
 	}
 	return lines[i]
@@ -185,10 +206,21 @@ func (m *manuscript) sourceLine() int {
 
 func (m *manuscript) selectionAtLine(line int) rich.Selection {
 	doc := m.State().Doc
-	i, _ := slices.BinarySearch(m.lines(), line+1)
+	lines := m.lines()
+	i, _ := slices.BinarySearch(lines, line+1)
 	pos := 0
 	for _, n := range doc.Content.Content[:max(0, i-1)] {
 		pos += n.NodeSize()
+	}
+	if i > 0 {
+		table := doc.Child(i - 1)
+		// The source has one more line than the table has rows (the delimiter).
+		if row := line - lines[i-1] - 1; table.Type.Name == "table" && row > 0 && row < table.ChildCount() {
+			pos++
+			for _, n := range table.Content.Content[:row] {
+				pos += n.NodeSize()
+			}
+		}
 	}
 	return rich.SelectionFindFrom(doc.Resolve(pos), 1, false)
 }
@@ -196,7 +228,7 @@ func (m *manuscript) selectionAtLine(line int) rich.Selection {
 func (m *manuscript) moveToLine(line int) {
 	st := m.State()
 	sel := m.selectionAtLine(line)
-	if sel != nil && sel.HeadPos().Index(0) != st.Selection.HeadPos().Index(0) {
+	if sel != nil && !sel.Eq(st.Selection) {
 		m.Dispatch(st.Tr().SetSelection(sel).ScrollIntoView())
 	}
 }
