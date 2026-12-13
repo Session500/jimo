@@ -118,7 +118,7 @@ func (w *workspace) snapshot() draft {
 		if c.excluded {
 			d.Schema = 2
 		}
-		d.Clips = append(d.Clips, savedClip{Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, RowKey: c.rowKey, Archived: c.archived, Resolved: c.resolved, Current: c.origin == w.origin, Excluded: c.excluded})
+		d.Clips = append(d.Clips, savedClip{Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, RowKey: c.rowKey, Archived: c.archived, Resolved: c.resolved, Current: c.path == "" && w.ownsClip(c), Excluded: c.excluded})
 	}
 	return d
 }
@@ -264,7 +264,7 @@ func (w *workspace) recoverFile(path string) {
 			}
 			for _, c := range d.Clips {
 				origin := -1
-				if c.Current {
+				if c.Current && c.Path == "" {
 					origin = w.origin
 				}
 				w.clips.items = append(w.clips.items, excerpt{title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})

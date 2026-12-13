@@ -54,7 +54,9 @@ func (d document) encode(source string) []byte {
 	if d.disk != nil && source == d.original {
 		return d.disk
 	}
-	if d.crlf {
+	if d.crlf && bytes.Count(d.disk, []byte("\r\n")) != bytes.Count(d.disk, []byte("\n")) {
+		source = mixedEndings(d.disk, source)
+	} else if d.crlf {
 		source = strings.ReplaceAll(source, "\n", "\r\n")
 	}
 	if d.bom {
@@ -171,4 +173,60 @@ func exportHTML(title, source string) ([]byte, error) {
 	}
 	b.WriteString("</body></html>")
 	return typeset(context.Background(), b.Bytes())
+}
+
+// Match unchanged lines in order. Edits inherit their replaced line's
+// terminator. Insertions inherit the preceding terminator. Keep this linear
+// even for files with many identical blank lines.
+func mixedEndings(disk []byte, source string) string {
+	old := strings.Split(strings.TrimPrefix(string(disk), "\ufeff"), "\n")
+	lines := strings.Split(source, "\n")
+	ends := make([]bool, len(old)-1)
+	byLine := make(map[string][]int)
+	for i := range ends {
+		old[i], ends[i] = strings.CutSuffix(old[i], "\r")
+		byLine[old[i]] = append(byLine[old[i]], i)
+	}
+	var out strings.Builder
+	out.Grow(len(source))
+	cr := ends[0]
+	emit := func(line string, idx int) {
+		if idx >= 0 && idx < len(ends) {
+			cr = ends[idx]
+		}
+		out.WriteString(line)
+		if cr {
+			out.WriteByte('\r')
+		}
+		out.WriteByte('\n')
+	}
+	a, b := 0, 0
+	for j, line := range lines[:len(lines)-1] {
+		indices := byLine[line]
+		for len(indices) > 0 && indices[0] < a {
+			indices = indices[1:]
+		}
+		byLine[line] = indices
+		if len(indices) == 0 {
+			continue
+		}
+		i := indices[0]
+		for b < j {
+			if a < i {
+				emit(lines[b], a)
+				a++
+			} else {
+				emit(lines[b], -1)
+			}
+			b++
+		}
+		emit(line, i)
+		a, b = i+1, j+1
+	}
+	for ; b < len(lines)-1; b++ {
+		emit(lines[b], a)
+		a++
+	}
+	out.WriteString(lines[b])
+	return out.String()
 }

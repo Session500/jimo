@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -181,7 +182,7 @@ func (w *workspace) addClip(scope clipScope) {
 	}
 	w.showClips()
 	for _, old := range w.clips.items {
-		if c.origin == old.origin && c.line == old.line && c.body == old.body && c.title == old.title {
+		if w.ownsClip(old) && c.line == old.line && c.body == old.body && c.title == old.title {
 			w.message(w.msg().AlreadyAdded())
 			return
 		}
@@ -199,7 +200,7 @@ func (w *workspace) staleClips() map[int]bool {
 		if c.excluded || c.archived {
 			continue
 		}
-		open := c.origin == w.origin || c.path != "" && c.path == w.file.path
+		open := w.ownsClip(c)
 		if open && current != c.version || !open && c.path == "" {
 			stale[i] = true
 			continue
@@ -372,4 +373,27 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 			return m.Preview()
 		}, OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); return w.clips.included() == 0 }},
 	}}
+}
+
+// A named source keeps its identity across Save As and draft recovery.
+func (w *workspace) ownsClip(c excerpt) bool {
+	return c.path == w.file.path && (c.path != "" || c.origin == w.origin)
+}
+
+func (w *workspace) bindClips(path, src string) {
+	if w.file.path != "" {
+		return
+	}
+	changed := false
+	hash := textHash(src)
+	for i := range w.clips.items {
+		c := &w.clips.items[i]
+		if w.ownsClip(*c) {
+			c.path, c.name, c.disk = path, filepath.Base(path), hash
+			changed = true
+		}
+	}
+	if changed {
+		bump(w.clips.revision)
+	}
 }

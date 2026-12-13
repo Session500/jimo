@@ -138,7 +138,7 @@ func (w *workspace) visitClip(c excerpt) {
 			w.jump(c.line)
 		}
 	}
-	if w.origin == c.origin || c.path != "" && w.file.path == c.path {
+	if w.ownsClip(c) {
 		show()
 		return
 	}

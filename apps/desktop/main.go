@@ -529,9 +529,11 @@ func (w *workspace) write(as bool, next func()) {
 			w.report(err)
 			return
 		}
-		if !saved {
+		if !saved || w.origin != origin {
 			return
 		}
+		w.bindClips(path, src)
+		w.origin++
 		w.file.path, w.file.original, w.file.disk = path, src, data
 		w.sample = false
 		done(nil)

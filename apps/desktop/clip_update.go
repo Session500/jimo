@@ -51,7 +51,7 @@ func (c excerpt) refreshed(src string) (excerpt, bool) {
 }
 
 func (w *workspace) latestClip(c excerpt) (excerpt, bool) {
-	open := c.origin == w.origin || c.path != "" && c.path == w.file.path
+	open := w.ownsClip(c)
 	if open {
 		// Let the watcher reconcile an incoming disk version first. Using
 		// it here would immediately conflict with the still-open draft.
