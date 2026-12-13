@@ -3,6 +3,7 @@ package pages
 
 import (
 	"errors"
+	"math"
 	"sync"
 )
 
@@ -31,6 +32,31 @@ type drag struct{ from, to point }
 
 func (p point) valid() bool {
 	return p.X >= 0 && p.X <= 1 && p.Y >= 0 && p.Y <= 1
+}
+
+const (
+	maxWidth  = 4096
+	maxHeight = 8192
+	maxPixels = 12 << 20
+)
+
+type rect struct{ X, Y, Width, Height float64 }
+type box struct {
+	rect
+	rotation int
+}
+
+func (b box) raster(width int) (int, int, float64, error) {
+	w, h := b.Width, b.Height
+	if b.rotation == 90 || b.rotation == 270 {
+		w, h = h, w
+	}
+	scale := min(float64(min(width, maxWidth))/w, maxHeight/h, math.Sqrt(maxPixels/(w*h)))
+	x, y := int(math.Floor(w*scale+1e-8)), int(math.Floor(h*scale+1e-8))
+	if x < 1 || y < 1 || x > maxWidth || y > maxHeight || x*y > maxPixels {
+		return 0, 0, 0, ErrLimit
+	}
+	return x, y, scale, nil
 }
 
 type reader interface {

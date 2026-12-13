@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -127,9 +126,6 @@ func TestWordWindow(t *testing.T) {
 	verifyFile(t, d.path, d.disk)
 }
 func TestPDFReaderWindow(t *testing.T) {
-	if runtime.GOOS != "darwin" {
-		t.Skip("requires PDFKit")
-	}
 	d := fixture(t, "Reading.pdf", readerPDF(3))
 	app := openFixture(t, d, "en")
 	app.WaitFor("id:page-image", 5*time.Second)
@@ -263,8 +259,8 @@ func TestFormatAssociations(t *testing.T) {
 }
 
 func TestCrossFormatHandoff(t *testing.T) {
-	if runtime.GOOS != "darwin" || nsgotest.Target() != "" {
-		t.Skip("mock picker and PDFKit")
+	if nsgotest.Target() != "" {
+		t.Skip("mock picker")
 	}
 	txt := fixture(t, "draft.txt", []byte("![photo](local.png)\n"))
 	pdf := fixture(t, "notes.pdf", readerPDF(3))
@@ -371,9 +367,6 @@ func TestTeXWindow(t *testing.T) {
 }
 
 func TestPDFContinuous(t *testing.T) {
-	if runtime.GOOS != "darwin" {
-		t.Skip("requires PDFKit")
-	}
 	d := fixture(t, "long.pdf", readerPDF(15))
 	app := openFixture(t, d, "en")
 	app.WaitFor("id:page-image", 4*time.Second)

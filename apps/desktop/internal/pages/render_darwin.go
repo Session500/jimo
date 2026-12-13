@@ -11,17 +11,8 @@ import (
 )
 
 const (
-	cropBox   = int64(1) // kPDFDisplayBoxCropBox
-	maxWidth  = 4096
-	maxHeight = 8192
-	maxPixels = 12 << 20
+	cropBox = int64(1) // kPDFDisplayBoxCropBox
 )
-
-type rect struct{ X, Y, Width, Height float64 }
-type box struct {
-	rect
-	rotation int
-}
 
 func pageBox(page objc.ID) (box, error) {
 	r := objc.Send[rect](page, sel("boundsForBox:"), cropBox)
@@ -48,19 +39,6 @@ func (b box) position(p point) point {
 }
 
 // Bound both axes and the total pixel count before allocating the bitmap.
-func (b box) raster(width int) (int, int, float64, error) {
-	w, h := b.Width, b.Height
-	if b.rotation == 90 || b.rotation == 270 {
-		w, h = h, w
-	}
-	scale := min(float64(min(width, maxWidth))/w, maxHeight/h, math.Sqrt(maxPixels/(w*h)))
-	x, y := int(math.Floor(w*scale+1e-8)), int(math.Floor(h*scale+1e-8))
-	if x < 1 || y < 1 || x > maxWidth || y > maxHeight || x*y > maxPixels {
-		return 0, 0, 0, ErrLimit
-	}
-	return x, y, scale, nil
-}
-
 // Explicit bitmap dimensions avoid the screen-dependent scale and extra
 // TIFF copy of NSImage.thumbnailOfSize.
 var cg struct {

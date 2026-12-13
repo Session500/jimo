@@ -65,6 +65,12 @@ jobs:
         run: |
           go test ./...
           go vet ./...
+      - name: Test the portable PDF reader
+        if: matrix.platform == 'linux'
+        run: |
+          go test ./apps/desktop/internal/pages
+          go test ./apps/desktop -run '^Test(PDFReaderWindow|PDFContinuous|CrossFormatHandoff)$'
+          go vet ./apps/desktop/internal/pages
       - name: Prepare Android SDK
         if: matrix.platform == 'android'
         run: |
