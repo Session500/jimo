@@ -10,50 +10,8 @@ import (
 	"github.com/yuin/goldmark/text"
 )
 
-func ticks(s string, minLength int) string {
-	run := 0
-	for _, r := range s {
-		if r == '`' {
-			run++
-			minLength = max(minLength, run+1)
-		} else {
-			run = 0
-		}
-	}
-	return strings.Repeat("`", minLength)
-}
-
-// Work around nsgo-dev/nsgo#4251 until the pinned writer supports variable delimiters.
 func writeBlock(doc, n *rich.Node) string {
-	if n.Type.Name == "codeBlock" {
-		body := n.TextContent()
-		delim := ticks(body, 3)
-		return delim + n.AttrStr("language") + "\n" + body + "\n" + delim
-	}
-	return strings.TrimSuffix(rich.WriteMarkdown(doc.Copy(rich.FragmentFrom(protectInline(n)))), "\n")
-}
-
-func protectInline(n *rich.Node) *rich.Node {
-	if n.IsText() {
-		mark := n.Type.Schema.Marks["code"]
-		if mark != nil && mark.IsInSet(n.Marks) != nil && strings.Contains(n.Text, "`") {
-			fence := ticks(n.Text, 1)[1:]
-			pad := ""
-			if strings.HasPrefix(n.Text, "`") || strings.HasSuffix(n.Text, "`") {
-				pad = " "
-			}
-			return n.WithText(fence + pad + n.Text + pad + fence)
-		}
-		return n
-	}
-	if n.ChildCount() == 0 {
-		return n
-	}
-	var children []*rich.Node
-	for _, child := range n.Content.Content {
-		children = append(children, protectInline(child))
-	}
-	return n.Copy(rich.FragmentFrom(children...))
+	return strings.TrimSuffix(rich.WriteMarkdown(doc.Copy(rich.FragmentFrom(n))), "\n")
 }
 
 type excerpt struct {
