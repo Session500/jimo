@@ -127,21 +127,45 @@ func TestSelectionReplace(t *testing.T) {
 	testSelectionReplace(t, "下一步", true)
 }
 
-// Reproduce nsgo-dev/nsgo#4352 on both nsgotest hosts without using the clipboard.
-func requireContinuousTyping(t *testing.T) {
-	t.Helper()
-	if os.Getenv("JIMO_TEST_TYPING") == "" {
-		t.Skip("set JIMO_TEST_TYPING=1 to check continuous replacement with this NSGo version")
+// Exercise keyboard dispatch and the saved Markdown, including cases where
+// the editor handles the selection before falling back to character deletion.
+func TestDeleteAfterTyping(t *testing.T) {
+	for _, tc := range []struct {
+		name, input string
+		keys        []string
+		want        string
+	}{
+		{"backspace", "abc", []string{"backspace"}, "ab\n"},
+		{"forward", "abc", []string{"left", "left", "delete"}, "ac\n"},
+		{"selection", "abc", []string{"shift+left", "shift+left", "backspace"}, "a\n"},
+		{"chinese", "中文", []string{"backspace"}, "中\n"},
+		{"emoji", "ab👩\u200d💻", []string{"backspace"}, "ab\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app, check := openSelectionFile(t, "", false)
+			app.WaitFor("id:writing", time.Second)
+			app.Type("role:textbox", tc.input)
+			for _, key := range tc.keys {
+				app.Key(key)
+			}
+			check(tc.want)
+		})
 	}
 }
 
+func TestSourceBackspace(t *testing.T) {
+	app, check := openSelectionFile(t, "", true)
+	app.WaitFor("id:source", time.Second)
+	app.Type("role:textbox", "abc")
+	app.Key("backspace")
+	check("ab")
+}
+
 func TestSelectionTyping(t *testing.T) {
-	requireContinuousTyping(t)
 	testSelectionReplace(t, "next", false)
 }
 
 func TestSelectionTypingAcrossParagraphs(t *testing.T) {
-	requireContinuousTyping(t)
 	const src = "first\n\nkeep old tail\n\nlast\n"
 	app, check := openSelectionFile(t, src, true)
 	app.Press("id:search")
