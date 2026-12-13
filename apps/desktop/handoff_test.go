@@ -287,7 +287,7 @@ func TestHandoffLink(t *testing.T) {
 func TestHandoffLanguages(t *testing.T) {
 	for _, tag := range locales.Catalog.Languages() {
 		m := locales.In(tag)
-		for _, s := range []string{m.CompareSelection(), m.SelectRange(), m.IncludeClip(), m.SaveRelative(), m.PdfLinkText(), m.ShowInFinder(), m.LatestSection()} {
+		for _, s := range []string{m.CompareSelection(), m.SelectRange(), m.IncludeClip(), m.SaveRelative(), m.PdfLinkText(), m.ShowInFinder(), m.LatestSection(), m.LatestRow(), m.RecheckClip(), m.ReplaceImage()} {
 			if strings.TrimSpace(s) == "" {
 				t.Fatal(tag)
 			}

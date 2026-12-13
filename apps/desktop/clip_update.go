@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 
+	"jimo/apps/desktop/locales"
+
 	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/ui"
@@ -14,7 +16,24 @@ type clipUpdate struct {
 	before, after excerpt
 }
 
+func (c excerpt) latestLabel(m locales.Messages) string {
+	if c.rowKey != [32]byte{} {
+		return m.LatestRow()
+	}
+	return m.LatestSection()
+}
+
 func (c excerpt) refreshed(src string) (excerpt, bool) {
+	if c.rowKey != [32]byte{} {
+		for _, r := range tableRows(src, sectionIndex(src)) {
+			if r.key == c.rowKey {
+				c.body, c.line, c.version = r.markdown(), r.line, textHash(src)
+				c.from, c.to = 0, 0
+				return c, true
+			}
+		}
+		return excerpt{}, false
+	}
 	if c.sectionKey == [32]byte{} {
 		return excerpt{}, false
 	}
@@ -31,7 +50,7 @@ func (c excerpt) refreshed(src string) (excerpt, bool) {
 	return excerpt{}, false
 }
 
-func (w *workspace) latestSection(c excerpt) (excerpt, bool) {
+func (w *workspace) latestClip(c excerpt) (excerpt, bool) {
 	open := c.origin == w.origin || c.path != "" && c.path == w.file.path
 	if open {
 		// Let the watcher reconcile an incoming disk version first. Using
@@ -55,7 +74,7 @@ func (w *workspace) latestSection(c excerpt) (excerpt, bool) {
 }
 
 func (w *workspace) compareSection(i int, c excerpt) {
-	fresh, ok := w.latestSection(c)
+	fresh, ok := w.latestClip(c)
 	if !ok {
 		w.visitClip(c)
 		return
@@ -78,7 +97,7 @@ func (w *workspace) sectionDialog() core.Node {
 				return nil
 			}
 			return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
-				core.Text{Style: caption, MaxLines: 1, Content: fmt.Sprintf("%s   ·   %s  L%d   →   %s  L%d", u.before.name, m.PreviousVersion(), u.before.line+1, m.LatestSection(), u.after.line+1)},
+				core.Text{Style: caption, MaxLines: 1, Content: fmt.Sprintf("%s   ·   %s  L%d   →   %s  L%d", u.before.name, m.PreviousVersion(), u.before.line+1, u.before.latestLabel(m), u.after.line+1)},
 				diff.View{TestID: "section-diff", OldValue: func() string { return u.before.body }, NewValue: func() string { return u.after.body }, Language: "markdown", SoftWrap: true, Style: diffStyle(cx, u.before.body, u.after.body)},
 			}}
 		})}, Footer: []core.Node{
@@ -89,7 +108,7 @@ func (w *workspace) sectionDialog() core.Node {
 					return
 				}
 				close()
-				fresh, ok := w.latestSection(u.before)
+				fresh, ok := w.latestClip(u.before)
 				if !ok || u.index >= len(w.clips.items) || w.clips.items[u.index] != u.before || fresh != u.after {
 					w.message(m.CheckAgain())
 					return

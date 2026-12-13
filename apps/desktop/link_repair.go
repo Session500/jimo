@@ -28,19 +28,26 @@ func locateMissingLink(src string, pos int, target string, ids, titles []string)
 	line := strings.Count(src[:pos], "\n")
 	problem := &problem{message: locales.Messages.TargetMissing, detail: fmt.Sprintf("L%d · %s", line+1, target)}
 	l := &missingLink{problem: problem, source: src, target: target, line: line, start: -1, pos: pos}
-	tail, _, _ := strings.Cut(src[pos:], "\n")
-	if !strings.HasPrefix(tail, "[") {
+	l.start = inlineDestination(src, pos, target)
+	if l.start < 0 {
 		return l
 	}
-	end := strings.IndexByte(tail, ']')
-	if end < 1 || strings.ContainsAny(tail[1:end], "[\\") || !strings.HasPrefix(tail[end:], "]("+target+")") {
-		return l
-	}
-	l.start = pos + end + 2
 	for i, id := range ids {
 		l.options = append(l.options, ui.Option[string]{Value: id, Label: titles[i] + "   ·   #" + id})
 	}
 	return l
+}
+
+func inlineDestination(src string, pos int, target string) int {
+	tail, _, _ := strings.Cut(src[pos:], "\n")
+	if !strings.HasPrefix(tail, "[") {
+		return -1
+	}
+	end := strings.IndexByte(tail, ']')
+	if end < 1 || strings.ContainsAny(tail[1:end], "[\\") || !strings.HasPrefix(tail[end:], "]("+target+")") {
+		return -1
+	}
+	return pos + end + 2
 }
 
 func (l *missingLink) replace(id string) (string, error) {
@@ -56,6 +63,7 @@ func (w *workspace) linkRepairDialog() core.Node {
 	m := w.msg()
 	close := func() { w.missing.Set(nil) }
 	return ui.Dialog{TestID: "repair-anchor", Title: m.TargetMissing(), Open: func() bool { return w.missing.Get() != nil },
+		OnClose: w.focusAfterProof,
 		OnOpenChange: func(open bool, _ base.Reason) {
 			if !open {
 				close()
@@ -106,11 +114,7 @@ func (w *workspace) linkRepairDialog() core.Node {
 				if l == nil || w.value() != l.source {
 					return
 				}
-				if !w.source.GetUntracked() {
-					w.showSourceLine(l.line)
-				} else {
-					w.jump(l.line)
-				}
+				w.returnToSource(l.line)
 			}},
 		}}
 }

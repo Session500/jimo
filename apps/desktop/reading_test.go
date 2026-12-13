@@ -149,7 +149,7 @@ func TestClipWorkflow(t *testing.T) {
 	app.SaveFile = func(nsgotest.FileSave) string { return out }
 	app.Press("id:clips-save")
 	data, err := os.ReadFile(out)
-	if err != nil || !strings.HasPrefix(string(data), "## 志愿者") || !strings.Contains(string(data), "08:30") || strings.Contains(string(data), "内部记录") || !strings.Contains(string(data), "> Meet early") {
+	if err != nil || !strings.HasPrefix(string(data), "## 手册\n\n## 志愿者") || !strings.Contains(string(data), "08:30") || strings.Contains(string(data), "内部记录") || !strings.Contains(string(data), "> Meet early") {
 		t.Fatalf("saved %q %v", data, err)
 	}
 }

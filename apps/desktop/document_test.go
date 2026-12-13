@@ -167,3 +167,38 @@ func TestFile(t *testing.T) {
 		t.Fatal("accepted binary")
 	}
 }
+
+func TestCaretPreservesSource(t *testing.T) {
+	for _, src := range []string{
+		"intro\n" + shiftTable,
+		"intro\n\n\n# Title",
+		"\nintro\n\n* one\n* two\n\n\n",
+		"intro\n\n\n~~~md\ncode\n~~~\n",
+	} {
+		m := openText(t, src)
+		m.selectRange(1, 1)
+		if got := m.value(); got != src {
+			t.Errorf("selection rewrote %q as %q", src, got)
+		}
+		m.TypeText("!", nil)
+		if got := m.value(); got != strings.Replace(src, "intro", "!intro", 1) {
+			t.Errorf("unrelated changes in %q", got)
+		}
+		m = openText(t, src)
+		m.selectRange(1, 1)
+		end := m.State().Doc.Content.Size - 1
+		m.selectRange(end, end)
+		m.TypeText("more", nil)
+		body := strings.TrimRight(src, "\n")
+		want := body + strings.Repeat("\n", max(2, len(src)-len(body))) + "more"
+		if strings.HasSuffix(src, "\n") {
+			want += "\n"
+		}
+		if got := m.value(); got != want {
+			t.Errorf("appending to %q gave %q, want %q", src, got, want)
+		}
+		if !m.RunNamed("undo", nil) || m.value() != src {
+			t.Errorf("undo failed %q", m.value())
+		}
+	}
+}

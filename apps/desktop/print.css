@@ -37,6 +37,6 @@ thead, tbody tr:nth-child(even) { background: #f8f8f8; }
 pre, code { direction: ltr; unicode-bidi: isolate; text-align: left; font-family: Courier, var(--cjk, "PingFang SC"), monospace; background: #f8f8f8; border: .6pt solid #e7eaed; border-radius: 2pt; }
 /* Integer CSS pixels keep PDFKit from moving underscores to separate lines. */
 code { font-size: 11px; padding: 0 .15em; }
-pre { font-size: 11px; line-height: 12.66pt; padding: .58rem .9rem; white-space: pre-wrap; tab-size: 4; }
+pre { font-size: 11px; line-height: 13.5pt; padding: .58rem .9rem; white-space: pre-wrap; tab-size: 4; }
 pre code { font: inherit; background: none; padding: 0; border: none; }
 pre.compact { widows: 6; orphans: 5; }

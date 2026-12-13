@@ -65,6 +65,7 @@ func (w *workspace) reviewSelection(src string) *reviewRange {
 }
 
 type revisionReview struct {
+	image                *imageCheck
 	span                 *reviewRange
 	before, after, label string
 	origin               int
@@ -213,7 +214,7 @@ func unchanged(d document) bool {
 
 func (r *revisionReview) valid(w *workspace) bool {
 	return r.origin == w.origin && w.value() == r.before && w.file.path == r.bound.path &&
-		bytes.Equal(w.file.disk, r.bound.disk) && (r.conflict || unchanged(r.bound)) && unchanged(r.candidate)
+		bytes.Equal(w.file.disk, r.bound.disk) && (r.conflict || unchanged(r.bound)) && unchanged(r.candidate) && r.image.valid(r.bound.path)
 }
 
 func (w *workspace) applyReview() {
