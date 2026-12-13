@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -122,8 +123,11 @@ func (w *workspace) follow(u *url.URL) {
 
 func (w *workspace) visitClip(c excerpt) {
 	show := func() {
-		if textHash(w.value()) != c.version {
+		if src := w.value(); textHash(src) != c.version {
 			w.message(w.msg().Stale())
+			if moved, ok := c.refreshed(src); ok {
+				c.line = moved.line
+			}
 			w.jump(c.line)
 			return
 		}
@@ -172,40 +176,59 @@ func (w *workspace) pasteDocument() {
 	})
 }
 
-// Prefer a unique line, then its nearest unique heading. Never auto-select changed text.
+// A line that used to occur twice may now be unique only because the
+// copy we were reading disappeared. Resolve the heading path in that case.
 func relocated(before, after string, line int) int {
-	old := strings.Split(before, "\n")
-	fresh := strings.Split(after, "\n")
+	old, fresh := strings.Split(before, "\n"), strings.Split(after, "\n")
 	line = min(max(line, 0), len(old)-1)
-	if key := old[line]; key != "" {
-		match := -1
-		for i, s := range fresh {
+	key := old[line]
+	if strings.TrimSpace(key) != "" {
+		count := 0
+		for _, s := range old {
 			if s == key {
-				if match != -1 {
-					match = -1
-					break
-				}
-				match = i
+				count++
 			}
 		}
-		if match >= 0 {
-			return match
+		if count == 1 {
+			found := -1
+			for i, s := range fresh {
+				if s == key {
+					if found >= 0 {
+						found = -1
+						break
+					}
+					found = i
+				}
+			}
+			if found >= 0 {
+				return found
+			}
 		}
 	}
-	h, _ := sectionAt(before, line)
-	if h.title != "" {
-		match := -1
-		for _, cur := range sections(after) {
-			if cur.title == h.title && cur.level == h.level {
-				if match != -1 {
-					return min(line, len(fresh)-1)
-				}
-				match = cur.line
+	byKey := map[[32]byte]int{}
+	for _, h := range sectionIndex(after) {
+		if h.key != [32]byte{} {
+			byKey[h.key] = h.line
+		}
+	}
+	// Prefer the enclosing heading. If it disappeared, resume at the
+	// nearest surviving heading from the original outline.
+	headings := sectionIndex(before)
+	active, _ := sectionFrom(before, headings, line)
+	if target, ok := byKey[active.key]; ok {
+		return target
+	}
+	best, distance := -1, len(old)
+	for _, h := range headings {
+		if target, ok := byKey[h.key]; ok {
+			delta := max(line-h.line, h.line-line)
+			if delta < distance {
+				best, distance = target, delta
 			}
 		}
-		if match >= 0 {
-			return match
-		}
+	}
+	if best >= 0 {
+		return best
 	}
 	return min(line, len(fresh)-1)
 }
@@ -226,7 +249,7 @@ func (w *workspace) refresh(d document) {
 	w.load(d, false)
 	w.change.Set(&comparison{old, d, false})
 	w.jump(line)
-	w.message(w.msg().Updated())
+	w.message(fmt.Sprintf("%s  ·  L%d", w.msg().Updated(), line+1))
 }
 
 // Scrolling does not necessarily move the caret. Use a visible block when the caret is offscreen.
@@ -268,7 +291,7 @@ func (w *workspace) watchFile() {
 		}
 		again := func() { w.cx.AfterFunc(1200*time.Millisecond, tick) }
 		path, id := w.file.path, w.origin
-		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() != nil {
+		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() != nil || w.clips.updating.GetUntracked() != nil {
 			again()
 			return
 		}

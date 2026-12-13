@@ -17,12 +17,13 @@ import (
 )
 
 type proof struct {
-	invalid     string
-	layout      pageLayout
-	title, path string
-	digest      [32]byte
-	data, image []byte
-	page, count int
+	invalid            string
+	layout             pageLayout
+	title, path        string
+	digest, sourceHash [32]byte
+	policy             linkOptions
+	data, image        []byte
+	page, count        int
 }
 
 func (w *workspace) previewPDF() {
@@ -32,6 +33,19 @@ func (w *workspace) previewPDF() {
 	w.renderProof(savedLayout(w.cx))
 }
 func (w *workspace) renderProof(layout pageLayout) {
+	var policy linkOptions
+	if p := w.preview.GetUntracked(); p != nil {
+		if p.path != w.file.path || p.sourceHash != textHash(w.value()) {
+			w.message(w.msg().PreviewAgain())
+			w.preview.Set(nil)
+			return
+		}
+		policy = p.policy
+	}
+	w.prepareProof(layout, policy)
+}
+
+func (w *workspace) prepareProof(layout pageLayout, policy linkOptions) {
 	if w.printing.GetUntracked() || w.pending {
 		return
 	}
@@ -40,8 +54,8 @@ func (w *workspace) renderProof(layout pageLayout) {
 	path, source, ctx := w.file.path, w.value(), w.ctx
 	w.printing.Set(true)
 	go func() {
-		content, err := printLayout(title, path, source, layout)
-		p := &proof{layout: layout, title: title, path: path, digest: sha256.Sum256(content)}
+		content, err := renderDocument(title, path, source, layout, policy)
+		p := &proof{layout: layout, sourceHash: textHash(source), policy: policy, title: title, path: path, digest: sha256.Sum256(content)}
 		if err == nil {
 			p.data, err = printPDF(ctx, content)
 		}
@@ -111,11 +125,14 @@ func (p *proof) check(file document, source string) error {
 			return errChanged
 		}
 	}
-	content, err := printLayout(p.title, file.path, source, p.layout)
+	if p.path != file.path || p.sourceHash != textHash(source) {
+		return issue(locales.Messages.ProofOutdated)
+	}
+	content, err := renderDocument(p.title, file.path, source, p.layout, p.policy)
 	if err != nil {
 		return err
 	}
-	if p.path != file.path || sha256.Sum256(content) != p.digest {
+	if sha256.Sum256(content) != p.digest {
 		return issue(locales.Messages.ProofOutdated)
 	}
 	return nil
@@ -132,7 +149,7 @@ func (w *workspace) savePDF() {
 			return issue(locales.Messages.PdfName)
 		}
 		return p.check(w.file, w.value())
-	}}, func(saved bool, _ string, err error) {
+	}}, func(saved bool, path string, err error) {
 		w.pending = false
 		if err != nil {
 			w.report(err)
@@ -140,7 +157,7 @@ func (w *workspace) savePDF() {
 		}
 		if saved {
 			w.preview.Set(nil)
-			w.message(w.msg().PdfDone())
+			w.exported(w.msg().PdfDone(), path)
 		}
 	})
 }

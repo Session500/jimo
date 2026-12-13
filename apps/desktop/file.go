@@ -5,8 +5,10 @@ import (
 
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"html"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -105,6 +107,53 @@ func (d document) replace(data []byte) error {
 	}
 	if err = os.Rename(tmp.Name(), d.path); err != nil {
 		return err
+	}
+	return nil
+}
+
+// The macOS save panel remains open after a preflight refusal. Only
+// another Save for that exact destination confirms the unchanged paths.
+type saveCheck struct {
+	source, warned string
+	warning        error
+}
+
+func newSaveCheck(path, src string, m locales.Messages) *saveCheck {
+	check := &saveCheck{source: path}
+	if path == "" {
+		return check
+	}
+	var refs []string
+	for _, p := range clipProblems(src) {
+		if p.kind != clipAttachment {
+			continue
+		}
+		u, err := url.Parse(p.target)
+		if err == nil && (u.IsAbs() || u.Host != "" || u.Path == "" || filepath.IsAbs(u.Path)) {
+			continue
+		}
+		refs = append(refs, fmt.Sprintf("L%d · %s", p.line+1, p.target))
+		if len(refs) == 4 {
+			refs[3] = "…"
+			break
+		}
+	}
+	if len(refs) > 0 {
+		check.warning = errors.New(m.SaveRelative() + "\n" + strings.Join(refs, "\n"))
+	}
+	return check
+}
+
+func (s *saveCheck) accept(path string) error {
+	if s.warned != path {
+		s.warned = ""
+	}
+	if samePath(s.source, path) {
+		return issue(locales.Messages.ChooseName)
+	}
+	if s.warning != nil && s.warned != path && !samePath(filepath.Dir(s.source), filepath.Dir(path)) {
+		s.warned = path
+		return s.warning
 	}
 	return nil
 }

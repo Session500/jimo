@@ -64,7 +64,7 @@ func TestProofChecksImages(t *testing.T) {
 	if err != nil || !bytes.Contains(content, []byte("src=\"data:image/png;base64,")) {
 		t.Fatalf("image error %v", err)
 	}
-	p := proof{path: d.path, title: "demo", digest: sha256.Sum256(content)}
+	p := proof{path: d.path, sourceHash: textHash(src), title: "demo", digest: sha256.Sum256(content)}
 	if err = p.check(d, src); err != nil {
 		t.Fatal(err)
 	}

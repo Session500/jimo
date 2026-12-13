@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"fmt"
 	"strings"
 
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
@@ -58,9 +59,9 @@ func protectInline(n *rich.Node) *rich.Node {
 type excerpt struct {
 	title, body, path, name, note string
 	line, from, to                int
-	version, disk                 [32]byte
+	version, disk, sectionKey     [32]byte
 	origin                        int
-	archived, resolved            bool
+	archived, resolved, excluded  bool
 }
 
 func textHash(s string) [32]byte { return sha256.Sum256([]byte(s)) }
@@ -68,6 +69,7 @@ func textHash(s string) [32]byte { return sha256.Sum256([]byte(s)) }
 type section struct {
 	title              string
 	level, start, line int
+	key                [32]byte
 }
 
 func sections(src string) []section {
@@ -79,8 +81,32 @@ func sections(src string) []section {
 		if h, ok := n.(*ast.Heading); ok && h.Pos() >= 0 {
 			start := strings.LastIndexByte(src[:h.Pos()], '\n') + 1
 			line += strings.Count(src[offset:start], "\n")
-			items = append(items, section{string(h.Text(data)), h.Level, start, line})
+			items = append(items, section{title: string(h.Text(data)), level: h.Level, start: start, line: line})
 			offset = start
+		}
+	}
+	return items
+}
+
+// A section can be offered for review only when its full heading path
+// is unique in both versions. Never use a line number as an identity.
+func sectionIndex(src string) []section {
+	items := sections(src)
+	var parents [7][32]byte
+	seen := map[[32]byte]int{}
+	for i, h := range items {
+		clear(parents[h.level:])
+		level := h.level - 1
+		for level > 0 && parents[level] == [32]byte{} {
+			level--
+		}
+		key := textHash(fmt.Sprintf("%x:%d:%s", parents[level], h.level, h.title))
+		parents[h.level] = key
+		if j, ok := seen[key]; ok {
+			items[j].key = [32]byte{}
+		} else if strings.TrimSpace(h.title) != "" {
+			items[i].key = key
+			seen[key] = i
 		}
 	}
 	return items
@@ -88,8 +114,12 @@ func sections(src string) []section {
 
 // A section includes descendants up to the next heading of equal or higher rank.
 func sectionAt(src string, line int) (current section, body string) {
+	return sectionFrom(src, sections(src), line)
+}
+
+func sectionFrom(src string, items []section, line int) (current section, body string) {
 	end := len(src)
-	for _, h := range sections(src) {
+	for _, h := range items {
 		if h.line <= line {
 			current = h
 		} else if current.level == 0 || h.level <= current.level {
@@ -168,6 +198,9 @@ func (m *manuscript) currentBlock() (body, code string) {
 func combine(items []excerpt, headings bool) string {
 	var parts []string
 	for _, c := range items {
+		if c.excluded {
+			continue
+		}
 		if headings && c.title != "" {
 			parts = append(parts, "## "+c.title)
 		}
@@ -175,6 +208,9 @@ func combine(items []excerpt, headings bool) string {
 		if note := strings.TrimSpace(c.note); note != "" && !c.resolved {
 			parts = append(parts, "> "+strings.ReplaceAll(note, "\n", "\n> "))
 		}
+	}
+	if len(parts) == 0 {
+		return ""
 	}
 	return strings.Join(parts, "\n\n") + "\n"
 }

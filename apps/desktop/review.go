@@ -7,15 +7,65 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/nsgo-dev/nsgo/base"
 	basediff "github.com/nsgo-dev/nsgo/base/diff"
+	"github.com/nsgo-dev/nsgo/base/editor"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/ui"
 	"github.com/nsgo-dev/nsgo/ui/diff"
 )
 
+// A selection review stores both complete drafts. The diff sees only
+// the selected bytes, so repeated lines cannot move a hunk across an edge.
+type reviewRange struct{ Start, End int }
+
+func (a *reviewRange) valid(src string) bool {
+	return a != nil && a.Start >= 0 && a.Start < a.End && a.End <= len(src) &&
+		utf8.RuneStart(src[a.Start]) && (a.End == len(src) || utf8.RuneStart(src[a.End]))
+}
+
+func (a *reviewRange) split(before, after string) (string, string, bool) {
+	if a == nil {
+		return before, after, true
+	}
+	if !a.valid(before) {
+		return "", "", false
+	}
+	tail := before[a.End:]
+	end := len(after) - len(tail)
+	if end < a.Start || !strings.HasPrefix(after, before[:a.Start]) || !strings.HasSuffix(after, tail) {
+		return "", "", false
+	}
+	return before[a.Start:a.End], after[a.Start:end], true
+}
+
+func (w *workspace) reviewSelection(src string) *reviewRange {
+	var sel editor.Selection
+	if w.source.GetUntracked() {
+		sels := w.code.Selections()
+		if len(sels) != 1 {
+			return nil
+		}
+		sel = sels[0]
+	} else {
+		var ok bool
+		sel, ok = w.rich.sourceSelection()
+		if !ok {
+			return nil
+		}
+	}
+	a, b := sourceByte(src, sel.Anchor), sourceByte(src, sel.Head)
+	span := &reviewRange{min(a, b), max(a, b)}
+	if !span.valid(src) {
+		return nil
+	}
+	return span
+}
+
 type revisionReview struct {
+	span                 *reviewRange
 	before, after, label string
 	origin               int
 	bound, candidate     document
@@ -114,9 +164,20 @@ func (w *workspace) pickReview() {
 	})
 }
 
-func (w *workspace) clipboardReview() {
-	if w.pending {
+func (w *workspace) clipboardReview(selection bool) {
+	if w.pending || w.comparing.GetUntracked() {
 		return
+	}
+	before, origin, bound := w.value(), w.origin, w.file
+	label := w.msg().CompareClipboard()
+	var span *reviewRange
+	if selection {
+		span = w.reviewSelection(before)
+		if span == nil {
+			w.message(w.msg().SelectRange())
+			return
+		}
+		label = w.msg().CompareSelection()
 	}
 	w.pending = true
 	w.cx.ReadClipboard(func(s string) {
@@ -126,7 +187,19 @@ func (w *workspace) clipboardReview() {
 			w.report(err)
 			return
 		}
-		w.startReview(&revisionReview{after: d.original, label: w.msg().CompareClipboard()})
+		r := &revisionReview{before: before, origin: origin, bound: bound, after: d.original, label: label, span: span}
+		if !r.valid(w) {
+			w.report(errChanged)
+			return
+		}
+		if span != nil {
+			if sel := w.reviewSelection(before); sel == nil || *sel != *span {
+				w.message(w.msg().PreviewAgain())
+				return
+			}
+			r.after = before[:span.Start] + d.original + before[span.End:]
+		}
+		w.startReview(r)
 	})
 }
 
@@ -148,10 +221,18 @@ func (w *workspace) applyReview() {
 	if w.pending || r == nil || len(r.chosen) == 0 {
 		return
 	}
-	result, err := mergeSelected(r.before, r.after, r.ref.Hunks(), r.chosen)
+	left, right, ok := r.span.split(r.before, r.after)
+	if !ok {
+		w.report(errChanged)
+		return
+	}
+	result, err := mergeSelected(left, right, r.ref.Hunks(), r.chosen)
 	if err != nil || !r.valid(w) {
 		w.report(errChanged)
 		return
+	}
+	if a := r.span; a != nil {
+		result = r.before[:a.Start] + result + r.before[a.End:]
 	}
 	w.comparing.Set(false)
 	w.pending = true
@@ -166,6 +247,11 @@ func (w *workspace) applyReview() {
 		}
 		w.edits.typing = time.Time{}
 		w.code.SetValue(result)
+		if a := r.span; a != nil {
+			pos := sourcePosition(result, len(result)-(len(r.before)-a.End))
+			w.code.SetSelections([]editor.Selection{{Head: pos, Anchor: pos}})
+			w.code.RevealPosition(pos, false)
+		}
 		w.edits.typing = time.Time{}
 		if r.conflict {
 			w.file = r.candidate
@@ -176,6 +262,14 @@ func (w *workspace) applyReview() {
 		w.code.Focus()
 		bump(w.content)
 	})
+}
+
+// Short reviews shouldn't occupy a full editor window. Keep a scrollable
+// viewport for long lines and larger changes.
+func diffStyle(cx *core.Scope, left, right string) core.Style {
+	lines := 1 + max(strings.Count(left, "\n"), strings.Count(right, "\n"))
+	h := core.Points(max(140, min(lines+2, 26)*22))
+	return core.Style{Height: core.Pt(min(h, cx.Env().Window().Height-230))}
 }
 
 func (w *workspace) compareDialog() core.Node {
@@ -203,12 +297,25 @@ func (w *workspace) compareDialog() core.Node {
 				}
 				return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
 					core.Text{Style: caption, Content: m.PreviousVersion() + "   →   " + label},
-					diff.View{TestID: "base-diff", OldValue: func() string { return r.bound.original }, NewValue: func() string { return other }, Language: "markdown", SoftWrap: true, Style: core.Style{Height: core.Pt(min(570, cx.Env().Window().Height-230))}},
+					diff.View{TestID: "base-diff", OldValue: func() string { return r.bound.original }, NewValue: func() string { return other }, Language: "markdown", SoftWrap: true, Style: diffStyle(cx, r.bound.original, other)},
 				}}
 			}
+			left, right, _ := r.span.split(r.before, r.after)
+			label := m.HereVersion()
+			if a := r.span; a != nil {
+				label = fmt.Sprintf("%s  ·  L%d–L%d", m.CompareSelection(), strings.Count(r.before[:a.Start], "\n")+1, strings.Count(r.before[:a.End-1], "\n")+1)
+				// Show nearby delimiters that will survive the replacement.
+				prefix := r.before[:a.Start]
+				prefix = prefix[strings.LastIndexByte(prefix, '\n')+1:]
+				suffix, _, _ := strings.Cut(r.before[a.End:], "\n")
+				lp, rp := []rune(prefix), []rune(suffix)
+				label += "    " + string(lp[max(0, len(lp)-24):]) + "⟦…⟧" + string(rp[:min(24, len(rp))])
+			} else {
+				label += "   →   " + r.label
+			}
 			return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
-				core.Text{Style: caption, Content: m.HereVersion() + "   →   " + r.label + "    ·    ✓  " + m.UseChange()},
-				diff.View{Ref: &r.ref, TestID: "disk-diff", OldValue: func() string { return r.before }, NewValue: func() string { return r.after }, Language: "markdown", SoftWrap: true, Style: core.Style{Height: core.Pt(min(570, cx.Env().Window().Height-230))},
+				core.Text{TestID: "review-range", Style: caption, MaxLines: 2, Content: label + "    ·    ✓  " + m.UseChange()},
+				diff.View{Ref: &r.ref, TestID: "disk-diff", OldValue: func() string { return left }, NewValue: func() string { return right }, Language: "markdown", SoftWrap: true, Style: diffStyle(cx, left, right),
 					RenderHunkActions: func(cx *core.Scope, h basediff.Hunk) core.Node {
 						return ui.Checkbox{TestID: fmt.Sprintf("use-%d", h.Index), Label: m.UseChange(), Checked: func() bool { r.revision.Get(); return r.chosen[h.Index] }, OnChange: func(v bool) {
 							if v {

@@ -14,13 +14,24 @@ type notebook struct {
 	items             []excerpt
 	visible, headings *core.Signal[bool]
 	reviewing         *core.Signal[*clipDraft]
+	updating          *core.Signal[*clipUpdate]
 	revision          *core.Signal[int]
 	unsaved           bool
 	stale             map[int]bool
 }
 
+func (n *notebook) included() int {
+	count := 0
+	for _, item := range n.items {
+		if !item.excluded {
+			count++
+		}
+	}
+	return count
+}
+
 func newNotebook(cx *core.Scope) notebook {
-	return notebook{visible: core.NewSignal(cx, false), headings: core.NewSignal(cx, true), reviewing: core.NewSignal[*clipDraft](cx, nil), revision: core.NewSignal(cx, 0)}
+	return notebook{updating: core.NewSignal[*clipUpdate](cx, nil), visible: core.NewSignal(cx, false), headings: core.NewSignal(cx, true), reviewing: core.NewSignal[*clipDraft](cx, nil), revision: core.NewSignal(cx, 0)}
 }
 
 func (w *workspace) line() int {
@@ -37,12 +48,17 @@ func (w *workspace) line() int {
 func (w *workspace) capture(whole bool) excerpt {
 	src := w.value()
 	line := w.line()
-	h, body := sectionAt(src, line)
 	c := excerpt{line: line, name: w.name(), path: w.file.path, origin: w.origin, version: textHash(src), disk: textHash(w.file.original)}
 	if whole {
+		h, body := sectionFrom(src, sectionIndex(src), line)
 		c.body = body
 		c.line = h.line
+		if h.level == 0 {
+			c.line = len(src) - len(strings.TrimLeft(src, "\n"))
+		}
+		c.sectionKey = h.key
 	} else {
+		h, _ := sectionAt(src, line)
 		c.title = h.title
 		if w.source.GetUntracked() {
 			c.body = w.code.SelectedText()
@@ -84,6 +100,16 @@ func (w *workspace) copyMarkdown() {
 		return
 	}
 	w.copyText(w.value())
+}
+
+func (w *workspace) copySection() {
+	c := w.capture(true)
+	if strings.TrimSpace(c.body) == "" {
+		w.message(w.msg().ClipEmpty())
+		return
+	}
+	w.cx.SetClipboard(c.body)
+	w.message(fmt.Sprintf("%s  ·  L%d–L%d", w.msg().Copied(), c.line+1, c.line+1+strings.Count(c.body, "\n")))
 }
 
 func (w *workspace) copyCode() {
@@ -129,7 +155,7 @@ func (w *workspace) staleClips() map[int]bool {
 	disks := map[string][32]byte{}
 	current := textHash(w.value())
 	for i, c := range w.clips.items {
-		if c.archived {
+		if c.excluded || c.archived {
 			continue
 		}
 		open := c.origin == w.origin || c.path != "" && c.path == w.file.path
@@ -233,10 +259,18 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 		core.Text{Content: c.body, MaxLines: 4, Style: core.Style{FontSize: 13, LineHeight: 20, Color: body}},
 		core.Text{Content: fmt.Sprintf("%s   ·   L%d", c.name, c.line+1), MaxLines: 1, Style: caption},
 		ui.Input{Label: m.Note(), TestID: id + "note", Placeholder: m.Note(), Value: func() string { return c.note }, OnChange: func(s string) { c.note = s; w.clips.items[i].note = s; w.clips.unsaved = true; w.noteEdited() }},
+		ui.Checkbox{Text: m.IncludeClip(), TestID: id + "include", Checked: func() bool { return !c.excluded }, OnChange: func(v bool) {
+			w.clips.items[i].excluded = !v
+			w.clipsChanged()
+		}},
 		ui.Checkbox{Text: m.Resolved(), TestID: id + "resolved", Checked: func() bool { return c.resolved }, OnChange: func(v bool) { w.clips.items[i].resolved = v; w.clipsChanged() }},
 	}
 	if w.clips.stale[i] {
-		parts = append(parts, core.Text{Content: m.Stale(), Style: caption.Merge(core.Style{Color: core.RGB(0x994516)})},
+		parts = append(parts, core.Text{Content: m.Stale(), Style: caption.Merge(core.Style{Color: core.RGB(0x994516)})})
+		if c.sectionKey != [32]byte{} {
+			parts = append(parts, ui.Button{TestID: id + "update", Text: m.LatestSection() + "…", Variant: ui.ButtonSecondary, OnPress: func() { w.compareSection(i, c) }})
+		}
+		parts = append(parts,
 			ui.Button{Text: m.KeepOld(), TestID: id + "keep", Variant: ui.ButtonSecondary, OnPress: func() { w.clips.items[i].archived = true; w.clipsChanged(); w.checkClips() }},
 			ui.Button{Text: m.ReplaceClip(), TestID: id + "replace", OnPress: func() {
 				replacement := w.capture(false)
@@ -284,6 +318,12 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 			w.clips.headings.Set(!w.clips.headings.GetUntracked())
 			w.clips.unsaved = len(w.clips.items) > 0
 		}},
-		ui.Button{TestID: "review-clips", Text: m.Preview(), OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); return len(w.clips.items) == 0 }},
+		ui.Button{TestID: "review-clips", TextFunc: func() string {
+			w.clips.revision.Get()
+			if count := w.clips.included(); count != len(w.clips.items) {
+				return fmt.Sprintf("%s  %d / %d", m.Preview(), count, len(w.clips.items))
+			}
+			return m.Preview()
+		}, OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); return w.clips.included() == 0 }},
 	}}
 }
