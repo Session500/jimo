@@ -105,6 +105,7 @@ changed: "Datoteka se je spremenila na disku. Shrani kopijo, da ohraniš oba ver
 pageInvalid: "Neveljčna številka strani"
 previewFailed: "Predogled PDF ni na voljo"
 sourceOnly: "Odpri v načinu vira, da se ohrani nepodpran formatiranje."
+clearSelection: "Za preklop načina prekličite izbiro."
 noTitle: "Naslov brez naslova"
 image: "Slika"
 clips: "Izseki"

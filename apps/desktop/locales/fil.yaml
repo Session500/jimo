@@ -105,6 +105,7 @@ changed: "Nagbago ang file sa disk. Mag-save ng kopya para mapanatili ang pareho
 pageInvalid: "Hindi wasto ang numero ng pahina"
 previewFailed: "Hindi available ang preview ng PDF"
 sourceOnly: "Binuksan sa source mode para mapanatili ang format na hindi sinusuportahan."
+clearSelection: "Alisin ang pagpili para lumipat ng mode."
 noTitle: "Heading na walang pamagat"
 image: "Larawan"
 clips: "Mga sipi"

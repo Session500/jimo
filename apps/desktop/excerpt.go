@@ -107,6 +107,14 @@ func (m *manuscript) selectionMarkdown() string {
 	if sel.Empty() {
 		return ""
 	}
+	if pair := m.pair; pair != nil && pair.fromSource && pair.matches(st) {
+		src := m.value()
+		a, b := sourceByte(src, pair.source.Anchor), sourceByte(src, pair.source.Head)
+		return src[min(a, b):max(a, b)]
+	}
+	if _, all := sel.(*rich.AllSelection); all {
+		return m.value()
+	}
 	if p.Parent().IsTextblock() && p.SameParent(sel.ToPos()) {
 		n := p.Parent().Cut(sel.From()-p.Start(p.Depth), sel.To()-p.Start(p.Depth))
 		if n.Type.Name == "heading" {

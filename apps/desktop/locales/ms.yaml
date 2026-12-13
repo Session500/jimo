@@ -105,6 +105,7 @@ changed: "Fail telah berubah di piring. Simpan salinan untuk mengekalkan kedua-d
 pageInvalid: "Nombor halaman tidak sah"
 previewFailed: "Pratinau PDF tidak tersedia"
 sourceOnly: "Dibuka dalam mod sumber untuk mengekalkan format yang tidak disokong."
+clearSelection: "Nyahpilih untuk menukar mod."
 noTitle: "Tajuk tanpa tajuk"
 image: "Imej"
 clips: "Petikan"

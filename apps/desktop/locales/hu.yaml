@@ -105,6 +105,7 @@ changed: "A fájl megváltozott a lemezen. Ments egy másolatot, hogy mindkét v
 pageInvalid: "Érvénytelen oldalszám"
 previewFailed: "PDF előnézet nem elérhető"
 sourceOnly: "Megnyitva forrás módban a nem támogatott formázás megőrzése érdekében."
+clearSelection: "Az üzemmódváltáshoz szüntesse meg a kijelölést."
 noTitle: "Névtelen fejléc"
 image: "Kép"
 clips: "Részletek"

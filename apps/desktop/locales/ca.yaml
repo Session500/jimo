@@ -105,6 +105,7 @@ changed: "El fitxer ha canviat al disc. Desar una còpia per guardar ambdós ver
 pageInvalid: "Número de pàgina no vàlid"
 previewFailed: "El previu del PDF no està disponible"
 sourceOnly: "Obert en mode font per preservar el format no suportat."
+clearSelection: "Desfeu la selecció per canviar de mode."
 noTitle: "Títol sense nom"
 image: "Imatge"
 clips: "Fragments"

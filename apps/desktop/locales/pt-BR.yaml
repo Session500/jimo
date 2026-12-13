@@ -105,6 +105,7 @@ changed: "O arquivo mudou no disco. Salve uma cópia para manter as duas versõe
 pageInvalid: "Número de página inválido"
 previewFailed: "Prévia do PDF indisponível"
 sourceOnly: "Aberto no modo de código-fonte para preservar a formatação não compatível."
+clearSelection: "Desfaça a seleção para mudar de modo."
 noTitle: "Título sem nome"
 image: "Imagem"
 clips: "Trechos"

@@ -105,6 +105,7 @@ changed: "Failas pasikeitė diske. Išsaugoti kopiją, kad būtų išlaikyti abu
 pageInvalid: "Netinkamas puslapio numeris"
 previewFailed: "PDF peržiūra neprieinama"
 sourceOnly: "Atidaryta šaltinio režimu, kad būtų išlaikytos nepalaikomos formatavimo savybės."
+clearSelection: "Norėdami pakeisti režimą, panaikinkite žymėjimą."
 noTitle: "Pavadintas antraštė"
 image: "Vaizdas"
 clips: "Ištraukos"

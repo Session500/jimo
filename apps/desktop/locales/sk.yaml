@@ -105,6 +105,7 @@ changed: "Súbor sa zmenil na disku. Uložte kópiu, aby sa zachovali obe verzie
 pageInvalid: "Neplatné číslo stránky"
 previewFailed: "Nahľad PDF nedostupný"
 sourceOnly: "Otvorené v režime zdroja na zachovanie nepodporovaného formátovania."
+clearSelection: "Ak chcete prepnúť režim, zrušte výber."
 noTitle: "Nedatovaný nadpis"
 image: "Obrázok"
 clips: "Úryvky"

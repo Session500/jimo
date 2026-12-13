@@ -105,6 +105,7 @@ changed: "Het bestand is gewijzigd op schijf. Sla een kopie op om beide versies 
 pageInvalid: "Ongeldige paginanummer"
 previewFailed: "PDF-voorkaart niet beschikbaar"
 sourceOnly: "Opgenomen in bronmodus om onondersteunde opmaak te behouden."
+clearSelection: "Hef de selectie op om van modus te wisselen."
 noTitle: "Titellose kop"
 image: "Afbeelding"
 clips: "Uittreksels"

@@ -105,6 +105,7 @@ changed: "ディスク上のファイルが変更されました。両方を残�
 pageInvalid: "無効なページ番号"
 previewFailed: "PDF をプレビューできません"
 sourceOnly: "未対応の書式を保持するためソースモードで開きました。"
+clearSelection: "モードを切り替えるには選択を解除してください。"
 noTitle: "無題の見出し"
 image: "画像"
 clips: "抜粋"

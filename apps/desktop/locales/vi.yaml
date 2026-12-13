@@ -105,6 +105,7 @@ changed: "Tệp trên đĩa đã thay đổi. Hãy lưu bản sao để giữ c�
 pageInvalid: "Số trang không hợp lệ"
 previewFailed: "Không thể xem trước PDF"
 sourceOnly: "Đã mở ở chế độ mã nguồn để giữ định dạng chưa được hỗ trợ."
+clearSelection: "Bỏ chọn để chuyển chế độ."
 noTitle: "Tiêu đề chưa đặt tên"
 image: "Ảnh"
 clips: "Trích đoạn"

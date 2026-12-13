@@ -156,7 +156,7 @@ func (w *workspace) applyReview() {
 	w.comparing.Set(false)
 	w.pending = true
 	if !w.source.GetUntracked() {
-		w.toggleSource()
+		w.showSourceLine(w.rich.sourceLine())
 	}
 	w.cx.Post(func() {
 		w.pending = false
