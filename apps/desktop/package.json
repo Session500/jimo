@@ -6,6 +6,6 @@
     "build": "go build -o ../../dist/jimo .",
     "test": "go test ./... && go vet ./...",
     "test:mac": "nsgo test -target macos .",
-    "package:mac": "nsgo build -target macos_arm64 -installers=false -output ../../dist ."
+    "package:mac": "nsgo build -target macos_universal -output ../../dist ."
   }
 }

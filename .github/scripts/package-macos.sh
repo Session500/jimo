@@ -3,8 +3,9 @@ set -euo pipefail
 
 : "${VERSION:?Missing desktop version}"
 output="$RUNNER_TEMP/jimo-build"
-app="$output/Jimo-$VERSION-macos_arm64/Jimo.app"
-build=(nsgo build -target macos_arm64 -installers=false -output "$output")
+app="$output/Jimo-$VERSION-macos_universal/Jimo.app"
+dmg="$output/releases/jimo-$VERSION-macos-universal.dmg"
+build=(nsgo build -target macos_universal -output "$output")
 
 if [[ ${1:-} == --sign ]]; then
   : "${MACOS_CERTIFICATE:?}" "${MACOS_CERTIFICATE_PASSWORD:?}" "${APPSTORE_API_KEY_P8:?}" "${NSGO_NOTARY_KEY_ID:?}" "${NSGO_NOTARY_ISSUER:?}"
@@ -29,8 +30,12 @@ if [[ ${1:-} == --sign ]]; then
 fi
 
 "${build[@]}" ./apps/desktop
+lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/Jimo"
+hdiutil verify "$dmg"
 codesign --verify --deep --strict "$app"
 if [[ ${1:-} == --sign ]]; then
+  codesign --verify --strict "$dmg"
+  xcrun stapler validate "$dmg"
   xcrun stapler validate "$app"
   spctl --assess --type execute --verbose "$app"
 fi
@@ -43,8 +48,4 @@ if [[ "$bundle" != "$VERSION" || "$cli" != "Jimo $VERSION" ]]; then
 fi
 
 mkdir -p dist/release
-cd dist/release
-archive="Jimo-$VERSION-macos-arm64.zip"
-ditto -c -k --keepParent "$app" "$archive"
-shasum -a 256 "$archive" > SHA256SUMS
-shasum -a 256 -c SHA256SUMS
+cp "$dmg" dist/release/

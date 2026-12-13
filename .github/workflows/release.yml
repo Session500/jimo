@@ -39,7 +39,16 @@ jobs:
   package:
     needs: plan
     if: github.event_name == 'pull_request' || needs.plan.outputs.publish == 'true'
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos, runner: macos-latest }
+          - { platform: windows, runner: ubuntu-latest }
+          - { platform: linux, runner: ubuntu-latest }
+          - { platform: android, runner: ubuntu-latest }
+          - { platform: ios, runner: macos-latest }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
       VERSION: ${{ needs.plan.outputs.version }}
@@ -51,16 +60,42 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Test the desktop app and install the pinned NSGo CLI
+      - name: Test and vet
+        if: matrix.platform == 'macos'
         run: |
           go test ./...
           go vet ./...
-          go install "github.com/nsgo-dev/nsgo/cmd/nsgo@$(go list -m -f '{{.Version}}' github.com/nsgo-dev/nsgo)"
-      - name: Package without credentials for pull requests
-        if: github.event_name == 'pull_request'
+      - name: Prepare Android SDK
+        if: matrix.platform == 'android'
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install the pinned NSGo CLI
+        run: bash .github/scripts/install-nsgo.sh "${{ matrix.platform }}"
+      - name: Package Windows or Linux for both architectures
+        if: matrix.platform == 'windows' || matrix.platform == 'linux'
+        run: bash .github/scripts/package-desktop.sh "${{ matrix.platform }}"
+      - name: Verify the iOS device build without distributing it
+        if: matrix.platform == 'ios'
+        run: |
+          nsgo build -target ios -channel store -build-number "$GITHUB_RUN_NUMBER" -output "$RUNNER_TEMP/ios" ./apps/desktop
+          unzip -tq "$RUNNER_TEMP/ios/releases/jimo-$VERSION-ios.ipa"
+      - name: Verify the APK without release credentials
+        if: matrix.platform == 'android' && github.event_name == 'pull_request'
+        run: bash .github/scripts/package-android.sh
+      - name: Sign the Android release and verify its certificate
+        if: matrix.platform == 'android' && github.event_name != 'pull_request' && needs.plan.outputs.publish == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          NSGO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NSGO_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash .github/scripts/package-android.sh --sign
+      - name: Verify the universal DMG without release credentials
+        if: matrix.platform == 'macos' && github.event_name == 'pull_request'
         run: bash .github/scripts/package-macos.sh
       - name: Sign and notarize for release
-        if: github.event_name != 'pull_request' && needs.plan.outputs.publish == 'true'
+        if: matrix.platform == 'macos' && github.event_name != 'pull_request' && needs.plan.outputs.publish == 'true'
         env:
           MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -68,10 +103,15 @@ jobs:
           NSGO_NOTARY_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           NSGO_NOTARY_ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
         run: bash .github/scripts/package-macos.sh --sign
+      - name: Checksum release assets
+        if: matrix.platform != 'ios' && needs.plan.outputs.publish == 'true'
+        working-directory: dist/release
+        run: shasum -a 256 jimo-* > "checksums-${{ matrix.platform }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: needs.plan.outputs.publish == 'true'
+        if: matrix.platform != 'ios' && needs.plan.outputs.publish == 'true'
         with:
-          name: jimo-macos-arm64
+          name: jimo-${{ matrix.platform }}
+          overwrite: true
           path: dist/release/
           if-no-files-found: error
           retention-days: 3
@@ -80,19 +120,30 @@ jobs:
     needs: [plan, package]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: jimo-macos-arm64
-      - name: Publish the verified archive at the tested commit
+          pattern: jimo-*
+          merge-multiple: true
+      - name: Publish verified assets at the tested commit
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          sha256sum --check SHA256SUMS
+          prefix="jimo-$VERSION"
+          files=("$prefix-macos-universal.dmg" "$prefix-android-arm64.apk")
+          for arch in x64 arm64; do
+            files+=("$prefix-windows-$arch-setup.exe" "$prefix-linux-$arch.deb" "$prefix-linux-$arch.tar.gz")
+          done
+          cat checksums-{macos,android,windows,linux} > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+          diff -u <(printf '%s\n' "${files[@]}" | sort) <(awk '{print $2}' SHA256SUMS | sort)
           head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           if [[ "$head" != "$GITHUB_SHA" ]]; then
             echo "main has moved. The newer run will evaluate the release."
@@ -105,8 +156,38 @@ jobs:
             exit 1
           fi
           cat > notes.md <<'NOTES'
-          Jimo for Apple Silicon is signed with Developer ID and notarized by Apple. Download both files and run `shasum -a 256 -c SHA256SUMS` before extracting the ZIP.
+          - macOS (Apple Silicon and Intel) — signed and notarized Universal DMG
+          - Windows (x64 and ARM64) — unsigned setup executables
+          - Linux (x64 and ARM64) — Debian packages and portable tarballs
+          - Android (ARM64) — signed APK
+
+          Compare the SHA-256 digest of your download with its entry in `SHA256SUMS`.
           NOTES
-          gh release create "$tag" "Jimo-$VERSION-macos-arm64.zip" SHA256SUMS \
+          gh release create "$tag" "${files[@]}" SHA256SUMS \
             --target "$GITHUB_SHA" --title "Jimo $VERSION" --generate-notes \
             --notes-file notes.md
+          echo "released=true" >> "$GITHUB_OUTPUT"
+
+  testflight:
+    needs: [plan, publish]
+    if: needs.publish.outputs.released == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: bash .github/scripts/install-nsgo.sh ios
+      - name: Sign the device build and upload to TestFlight
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          NSGO_APPLE_CERTIFICATE: ${{ secrets.IOS_DISTRIBUTION_P12 }}
+          NSGO_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          NSGO_APP_STORE_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          NSGO_APP_STORE_ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+        run: bash .github/scripts/testflight.sh
