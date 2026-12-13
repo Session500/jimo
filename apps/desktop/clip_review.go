@@ -29,7 +29,7 @@ func (n *notebook) markdown() string {
 }
 
 func (w *workspace) reviewClips() {
-	if len(w.clips.items) == 0 || w.clips.reviewing.GetUntracked() != nil || !w.checkClips() {
+	if w.clips.included() == 0 || w.clips.reviewing.GetUntracked() != nil || !w.checkClips() {
 		return
 	}
 	w.message("")
@@ -112,7 +112,7 @@ func (w *workspace) sendClips(save bool) {
 		if w.clips.reviewing.GetUntracked() != d || out != d.text.GetUntracked() {
 			return
 		}
-		if out == d.base {
+		if out == d.base && w.clips.included() == len(w.clips.items) {
 			w.clips.unsaved = false
 			w.noteEdited()
 		}
@@ -138,13 +138,13 @@ func (w *workspace) sendClips(save bool) {
 			return issue(locales.Messages.CheckAgain)
 		}
 		return nil
-	}}, func(saved bool, _ string, err error) {
+	}}, func(saved bool, path string, err error) {
 		w.pending = false
 		if err != nil {
 			w.report(err)
 		} else if saved {
 			done()
-			w.message(w.msg().ClipDone())
+			w.exported(w.msg().ClipDone(), path)
 		}
 	})
 }

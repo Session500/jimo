@@ -216,9 +216,15 @@ func printDocument(title, file, source string) ([]byte, error) {
 }
 
 func printLayout(title, file, source string, layout pageLayout) ([]byte, error) {
-	return renderDocument(title, file, source, layout, false)
+	return renderDocument(title, file, source, layout, linkOptions{})
 }
-func renderDocument(title, file, source string, layout pageLayout, reading bool) ([]byte, error) {
+
+type linkOptions struct {
+	reading bool
+	asText  map[int]bool
+}
+
+func renderDocument(title, file, source string, layout pageLayout, policy linkOptions) ([]byte, error) {
 	if !layout.valid() {
 		return nil, issue(locales.Messages.PageInvalid)
 	}
@@ -267,7 +273,7 @@ func renderDocument(title, file, source string, layout pageLayout, reading bool)
 		h.SetAttributeString("id", []byte(ids[i]))
 	}
 	for _, l := range links {
-		if reading && !bytes.HasPrefix(l.Destination, []byte("#")) {
+		if policy.reading && !bytes.HasPrefix(l.Destination, []byte("#")) {
 			l.Destination = nil
 			continue
 		}
@@ -278,11 +284,18 @@ func renderDocument(title, file, source string, layout pageLayout, reading bool)
 		if bytes.HasPrefix(l.Destination, []byte("#")) {
 			i := resolveID(ids, u.Fragment)
 			if i < 0 {
-				if reading {
-					l.Destination = nil
+				if policy.reading || policy.asText[l.Pos()] {
+					// Unwrap only this link. Preserve nested marks, images and labels.
+					parent := l.Parent()
+					for l.FirstChild() != nil {
+						parent.InsertBefore(parent, l, l.FirstChild())
+					}
+					parent.RemoveChild(parent, l)
 					continue
 				}
-				return nil, locateMissingLink(source, l.Pos(), string(l.Destination), ids, titles)
+				missing := locateMissingLink(source, l.Pos(), string(l.Destination), ids, titles)
+				missing.policy = policy
+				return nil, missing
 			}
 			l.Destination = []byte("#" + ids[i])
 		} else if u.Scheme != "http" && u.Scheme != "https" && u.Scheme != "mailto" {

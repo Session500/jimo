@@ -17,13 +17,13 @@ import (
 	"github.com/nsgo-dev/nsgo/ui"
 )
 
-// The recovery format is intentionally independent of editor nodes and offsets.
+// Recovery stores UTF-8 Markdown byte ranges, independent of editor nodes and UTF-16 positions.
 // A recovered copy can never silently acquire the original's save destination.
 type savedClip struct {
-	Title, Body, Path, Name, Note string
-	Line                          int
-	Version, Disk                 [32]byte
-	Archived, Resolved, Current   bool
+	Title, Body, Path, Name, Note         string
+	Line                                  int
+	Version, Disk, SectionKey             [32]byte
+	Archived, Resolved, Current, Excluded bool
 }
 
 type draft struct {
@@ -32,6 +32,7 @@ type draft struct {
 	Headings     bool
 	Clips        []savedClip
 	Proposal     *string
+	Span         *reviewRange
 	Chosen       map[int]bool
 }
 
@@ -88,7 +89,7 @@ func (w *workspace) hasNotes() bool {
 }
 
 func (w *workspace) proposal() *string {
-	if w.comparing.GetUntracked() && w.review != nil {
+	if w.comparing.GetUntracked() && w.review != nil && w.review.before == w.value() {
 		return &w.review.after
 	}
 	if c := w.change.GetUntracked(); c != nil && c.conflict {
@@ -105,9 +106,17 @@ func (w *workspace) snapshot() draft {
 	d := draft{Schema: 1, Name: w.name(), Source: w.value(), Headings: w.clips.headings.GetUntracked(), Proposal: w.proposal()}
 	if w.comparing.GetUntracked() && w.review != nil && w.review.before == d.Source {
 		d.Chosen = w.review.chosen
+		if w.review.span != nil {
+			d.Schema = 2
+			d.Span = w.review.span
+		}
 	}
 	for _, c := range w.clips.items {
-		d.Clips = append(d.Clips, savedClip{c.title, c.body, c.path, c.name, c.note, c.line, c.version, c.disk, c.archived, c.resolved, c.origin == w.origin})
+		// Older readers must not silently re-include an omitted clip.
+		if c.excluded {
+			d.Schema = 2
+		}
+		d.Clips = append(d.Clips, savedClip{Title: c.title, Body: c.body, Path: c.path, Name: c.name, Note: c.note, Line: c.line, Version: c.version, Disk: c.disk, SectionKey: c.sectionKey, Archived: c.archived, Resolved: c.resolved, Current: c.origin == w.origin, Excluded: c.excluded})
 	}
 	return d
 }
@@ -211,9 +220,19 @@ func (w *workspace) recoverFile(path string) {
 		return
 	}
 	var d draft
-	if err = json.Unmarshal(data, &d); err != nil || d.Schema != 1 {
+	if err = json.Unmarshal(data, &d); err != nil || (d.Schema != 1 && d.Schema != 2) {
 		w.report(os.ErrInvalid)
 		return
+	}
+	if d.Span != nil {
+		if d.Proposal == nil {
+			w.report(os.ErrInvalid)
+			return
+		}
+		if _, _, ok := d.Span.split(d.Source, *d.Proposal); !ok {
+			w.report(os.ErrInvalid)
+			return
+		}
 	}
 	m := w.msg()
 	w.pending = true
@@ -246,14 +265,14 @@ func (w *workspace) recoverFile(path string) {
 				if c.Current {
 					origin = w.origin
 				}
-				w.clips.items = append(w.clips.items, excerpt{title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, archived: c.Archived, resolved: c.Resolved, origin: origin})
+				w.clips.items = append(w.clips.items, excerpt{title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
 			}
 			if len(d.Clips) > 0 {
 				w.clipsChanged()
 				w.showClips()
 			}
 			if d.Proposal != nil {
-				w.startReview(&revisionReview{after: *d.Proposal, label: m.Snapshot(), chosen: d.Chosen})
+				w.startReview(&revisionReview{after: *d.Proposal, label: m.Snapshot(), chosen: d.Chosen, span: d.Span})
 			}
 			if err := w.checkpoint(); err != nil {
 				w.report(err)

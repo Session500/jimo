@@ -18,7 +18,7 @@ import (
 var outbound = regexp.MustCompile(`(?i)\shref="(?:[^#"][^"]*)?"`)
 
 func readerHTML(ctx context.Context, title, path, src string) ([]byte, error) {
-	doc, err := renderDocument(title, path, src, pageLayout{}, true)
+	doc, err := renderDocument(title, path, src, pageLayout{}, linkOptions{reading: true})
 	if err != nil {
 		return nil, err
 	}

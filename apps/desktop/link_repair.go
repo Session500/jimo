@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 
 	"github.com/nsgo-dev/nsgo/base"
@@ -12,9 +13,10 @@ import (
 
 type missingLink struct {
 	*problem
-	source, target string
-	line, start    int
-	options        []ui.Option[string]
+	source, target   string
+	line, start, pos int
+	policy           linkOptions
+	options          []ui.Option[string]
 }
 
 func (l *missingLink) Unwrap() error { return l.problem }
@@ -25,7 +27,7 @@ func locateMissingLink(src string, pos int, target string, ids, titles []string)
 	pos = max(0, min(len(src), pos))
 	line := strings.Count(src[:pos], "\n")
 	problem := &problem{message: locales.Messages.TargetMissing, detail: fmt.Sprintf("L%d · %s", line+1, target)}
-	l := &missingLink{problem: problem, source: src, target: target, line: line, start: -1}
+	l := &missingLink{problem: problem, source: src, target: target, line: line, start: -1, pos: pos}
 	tail, _, _ := strings.Cut(src[pos:], "\n")
 	if !strings.HasPrefix(tail, "[") {
 		return l
@@ -79,6 +81,22 @@ func (w *workspace) linkRepairDialog() core.Node {
 					w.startReview(&revisionReview{label: m.EditLink(), after: src, chosen: map[int]bool{0: true}})
 				}})
 			}
+			nodes = append(nodes, ui.Button{Text: m.PdfLinkText(), Variant: ui.ButtonSecondary, TestID: "pdf-link-text", OnPress: func() {
+				if w.missing.GetUntracked() != l || w.pending || w.printing.GetUntracked() {
+					return
+				}
+				close()
+				if w.value() != l.source {
+					w.message(m.PreviewAgain())
+					return
+				}
+				allowed := maps.Clone(l.policy.asText)
+				if allowed == nil {
+					allowed = map[int]bool{}
+				}
+				allowed[l.pos] = true
+				w.prepareProof(savedLayout(w.cx), linkOptions{asText: allowed})
+			}})
 			return core.View{Style: core.Style{Gap: 12}, Children: nodes}
 		})}, Footer: []core.Node{
 			ui.Button{Text: m.Cancel(), Variant: ui.ButtonSecondary, OnPress: close},

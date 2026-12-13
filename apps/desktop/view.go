@@ -7,6 +7,7 @@ import (
 	"github.com/nsgo-dev/nsgo/base/editor"
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 	codeview "github.com/nsgo-dev/nsgo/ui/editor"
@@ -63,7 +64,7 @@ func (w *workspace) view() core.Node {
 		}},
 		w.status(),
 		w.linkDialog(),
-		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.compareDialog(), w.languageDialog(),
+		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.sectionDialog(), w.compareDialog(), w.languageDialog(),
 	}}
 }
 
@@ -82,11 +83,12 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 		ui.MenuSeparator{},
 		ui.Submenu{Text: m.Compare(), TestID: "compare-menu", Icon: lucide.GitCompare, Children: []core.Node{
 			ui.MenuItem{Text: m.CompareFile(), TestID: "compare-file", OnSelect: w.pickReview},
-			ui.MenuItem{Text: m.CompareClipboard(), TestID: "compare-clipboard", OnSelect: w.clipboardReview},
+			ui.MenuItem{Text: m.CompareClipboard(), TestID: "compare-clipboard", OnSelect: func() { w.clipboardReview(false) }},
+			ui.MenuItem{Text: m.CompareSelection(), TestID: "compare-selection", OnSelect: func() { w.clipboardReview(true) }},
 		}},
 		ui.Submenu{Text: m.CopyMarkdown(), Icon: lucide.Copy, Children: []core.Node{
 			ui.MenuItem{Text: m.CopyMarkdown(), Icon: lucide.Copy, Shortcut: "mod+shift+c", OnSelect: w.copyMarkdown},
-			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, OnSelect: func() { w.copyText(w.capture(true).body) }},
+			ui.MenuItem{Text: m.CopySection(), Icon: lucide.BookCopy, TestID: "copy-section", OnSelect: w.copySection},
 			ui.MenuItem{Text: m.CopyCode(), Icon: lucide.SquareCode, OnSelect: w.copyCode}}},
 		ui.Submenu{Text: m.Clips(), Icon: lucide.BookmarkPlus, Children: []core.Node{
 			ui.MenuItem{Text: m.AddClip(), Icon: lucide.BookmarkPlus, Shortcut: "mod+shift+e", OnSelect: func() { w.addClip(false) }},
@@ -305,6 +307,17 @@ func (w *workspace) status() core.Node {
 				}
 				return w.notice.Get()
 			}, Style: fill.Merge(caption).Merge(core.Style{Color: accent}), MaxLines: 1},
+			core.Show{When: func() bool { return w.exportPath.Get() != "" && !w.printing.Get() }, Then: func(*core.Scope) core.Node {
+				return icon("show-export", w.msg().ShowInFinder(), "", lucide.FolderOpen, func() {
+					if path := w.exportPath.GetUntracked(); path != "" {
+						desktop.RevealFile(w.cx, path, func(err error) {
+							if err != nil {
+								w.report(err)
+							}
+						})
+					}
+				})
+			}},
 			core.Text{TestID: "count", Style: caption, ContentFunc: func() string {
 				w.content.Get()
 				var text string

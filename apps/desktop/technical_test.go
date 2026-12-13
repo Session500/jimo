@@ -37,7 +37,7 @@ func TestTechnicalDocument(t *testing.T) {
 	if _, err := parse("$x^2$", nil); err == nil {
 		t.Fatal("unprotected TeX")
 	}
-	p := proof{title: "math", digest: sha256.Sum256(raw)}
+	p := proof{title: "math", sourceHash: textHash(technicalSource), digest: sha256.Sum256(raw)}
 	if err := p.check(document{}, technicalSource); err != nil {
 		t.Fatal(err)
 	}

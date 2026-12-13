@@ -76,7 +76,7 @@ type workspace struct {
 	source, sidebar, focus, searching *core.Signal[bool]
 	query, replacement                *core.Signal[string]
 	result                            *core.Signal[editor.SearchResult]
-	notice                            *core.Signal[string]
+	notice, exportPath                *core.Signal[string]
 	stopNotice                        func() bool
 }
 
@@ -94,6 +94,7 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
 	w.missing = core.NewSignal[*missingLink](cx, nil)
 	w.reader = core.NewSignal(cx, "")
+	w.exportPath = core.NewSignal(cx, "")
 	w.typewriter = core.NewSignal(cx, false)
 	cx.SetScrollbars(w)
 	lang, _ := cx.Storage().GetItem(languageKey)
@@ -246,7 +247,12 @@ func (w *workspace) message(s string) {
 		w.stopNotice()
 	}
 	w.notice.Set(s)
-	w.stopNotice = w.cx.AfterFunc(6*time.Second, func() { w.notice.Set("") })
+	w.exportPath.Set("")
+	// An export can close the dialog that initiated the save. Its
+	// completion message and reveal action belong to the workspace.
+	w.cx.Run(func() {
+		w.stopNotice = w.cx.AfterFunc(6*time.Second, func() { w.notice.Set(""); w.exportPath.Set("") })
+	})
 }
 func (w *workspace) report(err error) {
 	w.cx.ShowAlert(core.AlertConfig{Title: w.msg().Failed(), Message: describeError(w.msg(), err)}, func(int) {})
@@ -502,13 +508,23 @@ func (w *workspace) write(as bool, next func()) {
 	}
 	w.pending = true
 	data := w.file.encode(src)
-	w.cx.SaveFile(core.SaveOptions{Name: w.name(), Data: data, Accept: func(path string) error {
-		if w.sameFile(path) {
-			return issue(locales.Messages.ChooseName)
+	start := ""
+	if w.file.path != "" {
+		start = filepath.Dir(w.file.path)
+	}
+	origin := w.origin
+	check := newSaveCheck(w.file.path, src, w.msg())
+	w.cx.SaveFile(core.SaveOptions{Name: w.name(), Start: start, Data: data, Accept: func(path string) error {
+		if origin != w.origin || src != w.value() {
+			return issue(locales.Messages.PreviewAgain)
 		}
-		return nil
+		return check.accept(path)
 	}}, func(saved bool, path string, err error) {
 		w.pending = false
+		// AppKit already presented this warning before the user cancelled.
+		if !saved && err != nil && err == check.warning {
+			return
+		}
 		if err != nil {
 			w.report(err)
 			return
@@ -532,6 +548,11 @@ func samePath(file, path string) bool {
 	b, f := os.Stat(file)
 	return path == file || e == nil && f == nil && os.SameFile(a, b)
 }
+func (w *workspace) exported(msg, path string) {
+	w.message(msg)
+	w.exportPath.Set(path)
+}
+
 func (w *workspace) saveHTML(name string, data []byte) {
 	w.pending = true
 	w.cx.SaveFile(core.SaveOptions{Name: name + ".html", Data: data, Accept: func(path string) error {
@@ -539,12 +560,12 @@ func (w *workspace) saveHTML(name string, data []byte) {
 			return issue(locales.Messages.NoOverwrite)
 		}
 		return nil
-	}}, func(saved bool, _ string, err error) {
+	}}, func(saved bool, path string, err error) {
 		w.pending = false
 		if err != nil {
 			w.report(err)
 		} else if saved {
-			w.message(w.msg().HtmlDone())
+			w.exported(w.msg().HtmlDone(), path)
 		}
 	})
 }
