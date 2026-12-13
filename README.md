@@ -81,3 +81,9 @@ Use Node.js 26 and pnpm 12.3.4. From the repository root, run `pnpm install --fr
 | `pnpm build:pages` | Prerender the site at the root of `https://jimo.nsgo.dev/` |
 
 GitHub Pages serves the root of the `gh-pages` branch. Publish the contents of `apps/web/dist/client/`, including `CNAME` and `.nojekyll`, after building with `pnpm build:pages`.
+
+## Desktop releases
+
+To release Jimo, bump `version` in `apps/desktop/nsgo.yaml` and the CLI version in `apps/desktop/cli.go` together. Use `MAJOR.MINOR.PATCH` without a leading `v`. Pull requests check the build without signing credentials.
+
+On a push to `main`, the Release workflow compares the desktop version with the highest stable tag. A higher version triggers tests, Developer ID signing and Apple notarization. Once the checks pass, the workflow tags the tested commit and publishes the Apple Silicon ZIP and `SHA256SUMS`. To retry a failed build, run Release on `main` from the Actions tab. Existing versions are skipped.

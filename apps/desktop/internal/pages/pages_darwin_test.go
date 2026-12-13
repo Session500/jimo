@@ -242,10 +242,7 @@ func TestLocalLinks(t *testing.T) {
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Count 4 /Kids [3 0 R 4 0 R 5 0 R 6 0 R] /MediaBox [0 0 300 400] /CropBox [20 30 220 330] >>",
 	}
-	for _, rotation := range []int{0, 90, 180, 270} {
-		objects = append(objects, fmt.Sprintf("<< /Type /Page /Parent 2 0 R /Rotate %d /Annots [7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R] >>", rotation))
-	}
-	for i, target := range []string{
+	targets := []string{
 		"/Dest [6 0 R /Fit]",
 		"/A << /S /GoTo /D [3 0 R /Fit] >>",
 		"/A << /S /URI /URI (https://example.invalid/) >>",
@@ -253,17 +250,24 @@ func TestLocalLinks(t *testing.T) {
 		"/A << /S /JavaScript /JS (null) >>",
 		"/A << /S /Launch /F (elsewhere.pdf) >>",
 		"/F 2 /Dest [6 0 R /Fit]", // hidden
-	} {
-		x := 40 + 25*i
-		objects = append(objects, fmt.Sprintf("<< /Type /Annot /Subtype /Link /Rect [%d 82 %d 98] %s >>", x-8, x+8, target))
+	}
+	// Reserve page objects 3–6 and give each page its own link annotations.
+	objects = append(objects, make([]string, 4)...)
+	for page, rotation := range []int{0, 90, 180, 270} {
+		var refs []string
+		for i, target := range targets {
+			x := 40 + 25*i
+			objects = append(objects, fmt.Sprintf("<< /Type /Annot /Subtype /Link /Rect [%d 82 %d 98] %s >>", x-8, x+8, target))
+			refs = append(refs, fmt.Sprintf("%d 0 R", len(objects)))
+		}
+		objects[2+page] = fmt.Sprintf("<< /Type /Page /Parent 2 0 R /Rotate %d /Annots [%s] >>", rotation, strings.Join(refs, " "))
 	}
 	d, err := Open(pdfBytes(objects), "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer d.Close()
-	// Two hits per rotation. The second destination is the first page,
-	// so it must be distinguishable from a miss.
+	// Two hits per rotation. The second destination is the first page, so it must be distinguishable from a miss.
 	for index, c := range [][4]float64{
 		{.1, .8, .225, .8}, {.2, .1, .2, .225}, {.9, .2, .775, .2}, {.8, .9, .8, .775},
 	} {
