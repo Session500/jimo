@@ -219,6 +219,7 @@ objectsLinks: "Đối tượng và liên kết"
 otherContent: "Nội dung khác"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Tự động kiểm tra bản cập nhật"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Sửa"
   window: "Cửa sổ"

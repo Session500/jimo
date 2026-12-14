@@ -384,6 +384,7 @@ func (w *workspace) status() core.Node {
 					}
 				})
 			}},
+			w.updateNotice(),
 			core.Text{TestID: "count", Style: caption, ContentFunc: func() string {
 				w.content.Get()
 				var text string

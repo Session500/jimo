@@ -45,6 +45,7 @@ type pageReader struct {
 	searchID                  atomic.Uint64
 	bookmarks                 []pages.Bookmark
 	failed, textMode          bool
+	unlocked                  bool
 	image                     []byte
 	aspect                    float32
 	thumbs                    []thumbnail

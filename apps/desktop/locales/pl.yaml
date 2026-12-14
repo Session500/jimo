@@ -219,6 +219,7 @@ objectsLinks: "Obiekty i łącza"
 otherContent: "Pozostała zawartość"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Automatycznie sprawdzaj dostępność uaktualnień"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Edytuj"
   window: "Okno"

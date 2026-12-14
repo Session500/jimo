@@ -219,6 +219,7 @@ objectsLinks: "Mga bagay at link"
 otherContent: "Iba pang nilalaman"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Awtomatikong tingnan kung may mga update"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "I-edit"
   window: "Bintana"

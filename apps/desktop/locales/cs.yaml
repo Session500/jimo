@@ -219,6 +219,7 @@ objectsLinks: "Objekty a odkazy"
 otherContent: "Ostatní obsah"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Automaticky kontrolovat aktualizace"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Upravit"
   window: "Okno"

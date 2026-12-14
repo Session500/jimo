@@ -219,6 +219,7 @@ objectsLinks: "Objektai ir saitai"
 otherContent: "Kitas turinys"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Automatiškai tikrinti, ar yra naujinių"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Redaguoti"
   window: "Langas"

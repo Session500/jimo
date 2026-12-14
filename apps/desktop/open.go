@@ -130,7 +130,7 @@ func (w *workspace) preparePDF(d document, password string, after func()) {
 				return
 			}
 			p := &pageReader{
-				ctx: ctx, cancel: cancel, doc: doc, w: w, bookmarks: toc, scale: 100,
+				ctx: ctx, cancel: cancel, doc: doc, w: w, bookmarks: toc, scale: 100, unlocked: password != "",
 				rows: make(map[int]*core.Ref), marks: core.NewSignal(w.cx, 0),
 				nav: core.NewSignal(w.cx, 0), revision: core.NewSignal(w.cx, 0),
 			}

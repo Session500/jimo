@@ -15,7 +15,7 @@ import (
 	"github.com/yuin/goldmark/text"
 )
 
-const version = "0.3.1"
+const version = "0.3.2"
 
 func usage() string {
 	m := cliMessages()
@@ -35,6 +35,7 @@ func usage() string {
 type launchRequest struct {
 	doc                     *document
 	source, focus, separate bool
+	fileHandoff             bool
 	line                    int
 }
 

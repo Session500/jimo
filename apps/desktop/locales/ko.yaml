@@ -219,6 +219,7 @@ objectsLinks: "개체 및 링크"
 otherContent: "기타 콘텐츠"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "자동으로 업데이트 확인"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "편집"
   window: "윈도우"

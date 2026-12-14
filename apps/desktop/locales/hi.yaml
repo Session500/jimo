@@ -219,6 +219,7 @@ objectsLinks: "ऑब्जेक्ट और लिंक"
 otherContent: "अन्य सामग्री"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "अपने आप अपडेट जाँचें"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "संपादित करें"
   window: "खिड़की"

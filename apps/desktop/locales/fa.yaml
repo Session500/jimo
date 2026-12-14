@@ -219,6 +219,7 @@ objectsLinks: "اشیا و پیوندها"
 otherContent: "سایر محتوا"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "بررسی خودکار به‌روزرسانی‌ها"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "ویرایش"
   window: "پنجره"

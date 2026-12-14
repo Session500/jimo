@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -32,9 +33,16 @@ func startEditor(req launchRequest) {
 	} else if req.doc != nil {
 		path := req.doc.path
 		opts = append(opts, nsgo.LaunchFiles(func([]string) []string { return []string{path} }))
+		req.fileHandoff = true
 		req.doc = nil
 	}
-	nsgo.Run(func(cx *core.Scope) core.Node { return editorWithData(cx, req, cx.DataDir()) }, opts...)
+	var lookup releaseLookup
+	if runtime.GOOS == "darwin" && !req.separate {
+		if exe, err := os.Executable(); err == nil && strings.HasSuffix(filepath.Dir(exe), ".app/Contents/MacOS") {
+			lookup = latestRelease
+		}
+	}
+	nsgo.Run(func(cx *core.Scope) core.Node { return editorSession(cx, req, cx.DataDir(), lookup) }, opts...)
 }
 
 func welcome(m locales.Messages) string {
@@ -43,6 +51,7 @@ func welcome(m locales.Messages) string {
 }
 
 type workspace struct {
+	updates                           *updateChecks
 	editing                           *core.Signal[bool]
 	inbox                             *core.Signal[[]string]
 	unlock                            *core.Signal[*lockedDocument]
@@ -98,6 +107,10 @@ func root(cx *core.Scope) core.Node {
 
 func editorRoot(cx *core.Scope, req launchRequest) core.Node { return editorWithData(cx, req, "") }
 func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
+	return editorSession(cx, req, dir, nil)
+}
+
+func editorSession(cx *core.Scope, req launchRequest, dir string, lookup releaseLookup) core.Node {
 	w := &workspace{cx: cx, ctx: cx.Context(), clips: newNotebook(cx), change: core.NewSignal[*comparison](cx, nil), comparing: core.NewSignal(cx, false), mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
 		preview: core.NewSignal[*proof](cx, nil), printing: core.NewSignal(cx, false),
 		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
@@ -166,11 +179,15 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 		cx.SetTitle(name + " — " + locales.AppName(cx))
 	})
 	w.initRecovery(dir)
+	w.updates = newUpdateChecks(cx, lookup)
 	w.rememberFile()
 	// Subscribe before the first press, including presses on native text fields.
 	core.MouseButtonHeld(cx, core.MouseButtonLeft)
 	w.watchFile()
 	cx.OnOpenFiles(w.receiveFiles)
+	if w.updates != nil {
+		w.resumeAfterUpgrade(req.fileHandoff || req.doc != nil)
+	}
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
 			if !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
@@ -182,8 +199,14 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 	cx.OnQuitRequest(func(q *core.QuitRequest) {
 		if !q.Forced() && !w.recovery.closed && (w.pending || w.needsDraft() || w.clips.editingCopy()) {
 			q.Cancel()
-			w.closeWindow(cx.Quit)
+			w.closeWindow(func() { w.rememberForUpgrade(); cx.Quit() })
+			return
 		}
+		if q.Forced() && w.updates != nil && w.needsDraft() {
+			// Flush the edit that may still be inside the recovery debounce.
+			_ = w.checkpoint()
+		}
+		w.rememberForUpgrade()
 	})
 	w.bindHistory()
 	w.bindMenu()
