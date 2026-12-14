@@ -15,7 +15,7 @@ This section describes a build from this branch. Downloaded releases may have a 
 | Markdown (.md, .markdown, .mdown) | Write in the rendered editor or source, compare revisions and export HTML or PDF. | Update the local file. In a valid PDF preview, ⌘S saves the displayed PDF. |
 | UTF-8 text (.txt or no extension) | Edit literal text, find and replace, wrap lines and go to a line with ⌘L. | Save UTF-8 with the existing BOM and line endings. Use .txt for new copies. |
 | LaTeX (.tex, .ltx) | Edit source, navigate and search. Jimo runs no TeX engine. | Save source only. |
-| PDF (.pdf) | Read locally in PDFKit, scroll, zoom, use thumbnails, bookmarks and local page links. | Read only. |
+| PDF (.pdf) | Read locally using PDFKit on Apple platforms or PDFium on Windows, Linux and Android. Scroll, zoom, use thumbnails, bookmarks and local page links. | Read only. |
 | Word (.docx) | Read extracted headings, paragraphs and tables. Use **System preview** to inspect the file on disk. | Read only. **Import a Markdown copy** opens a new draft with a separate destination. |
 | Word 97–2003 (.doc) | Request a system preview if available. | Read only. |
 

@@ -17,8 +17,8 @@ export function useRelease() {
 }
 
 export function DownloadLink() {
-  const { zip } = useRelease()
-  return <a className="button primary" href={zip}><Download size={18}/>下载 macOS 版</a>
+  const { mac } = useRelease()
+  return <a className="button primary" href={mac}><Download size={18}/>下载 macOS 版</a>
 }
 
 export function Command({ text }: { text: string }) {

@@ -7,9 +7,8 @@ export function pageHead(path: '' | 'guide/' | 'cli/', title: string, descriptio
   const schema = path === '' ? {
     '@type': 'SoftwareApplication',
     name: '即墨 Jimo',
-    operatingSystem: 'macOS',
+    operatingSystem: ['macOS', 'Windows', 'Linux', 'Android', 'iOS'],
     applicationCategory: 'ProductivityApplication',
-    processorRequirements: 'Apple Silicon',
   } : {
     '@type': 'TechArticle',
     headline: title,

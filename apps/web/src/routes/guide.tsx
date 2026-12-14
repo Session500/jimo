@@ -6,7 +6,7 @@ import { DownloadLink, useRelease, Command } from '../shared'
 import { pageHead } from '../seo'
 
 export const Route = createFileRoute('/guide')({
-  head: () => pageHead('guide/', '安装与快捷键指南 · 即墨 Jimo', '在 Apple Silicon Mac 上下载、校验和安装即墨，开始第一篇 Markdown 文稿，并查询保存、查找、切换源码和专注模式的快捷键。'),
+  head: () => pageHead('guide/', '安装与快捷键指南 · 即墨 Jimo', '下载、校验和安装即墨，开始第一篇 Markdown 文稿，并查询保存、查找、切换源码和专注模式的快捷键。'),
   component: Guide,
 })
 
@@ -39,17 +39,25 @@ function Shortcuts() {
 }
 
 function Guide() {
-  const { file, sums, tag, notarizationVerified } = useRelease()
+  const { file, sums, tag, universal, downloads, notarizationVerified } = useRelease()
   return <main className="doc">
     <h1>使用指南</h1>
-    <p className="intro">即墨 {tag} · macOS · Apple Silicon</p>
+    <p className="intro">即墨 {tag} · macOS · {universal ? 'Apple Silicon 与 Intel' : 'Apple Silicon'}</p>
     <DownloadLink/>
+    {downloads.length > 0 && <section id="downloads">
+      <h2>其他平台</h2>
+      {[...new Set(downloads.map(d => d.platform))].map(platform => <div className="packages" key={platform}>
+        <strong>{platform}</strong>
+        {downloads.filter(d => d.platform === platform).map(d => <a href={d.url} key={d.file}>{d.label}</a>)}
+      </div>)}
+      <p>下载后请对照 <a href={sums}>SHA256SUMS</a> 中的同名文件校验 SHA-256。Windows 安装程序尚未签名。</p>
+    </section>}
     <section>
-      <h2>安装即墨</h2>
+      <h2>在 macOS 上安装</h2>
       {notarizationVerified && <p>此版本由 YLDM Co., Ltd. 使用 Developer ID 签名，已通过 Apple 公证。团队 ID 为 <code>LXCL4Z68GU</code>。</p>}
-      <p>将压缩包和 <a href={sums}>SHA256SUMS</a> 下载到同一目录。在该目录打开终端，运行校验命令。</p>
-      <Command text="shasum -a 256 -c SHA256SUMS"/>
-      <p>确认 <code>{file}</code> 显示 <code>OK</code> 后解压，将 Jimo.app 拖入「应用程序」。</p>
+      <p>在下载目录打开终端，运行以下命令，将结果与 <a href={sums}>SHA256SUMS</a> 中的同名文件对照。</p>
+      <Command text={'shasum -a 256 ' + file}/>
+      <p>校验一致后{universal ? '打开磁盘映像' : '解压 ZIP'}，将 Jimo.app 拖入「应用程序」。</p>
     </section>
     <section>
       <h2>第一篇文稿</h2>

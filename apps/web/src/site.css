@@ -139,6 +139,11 @@ footer span { margin-right: auto }
 .doc section { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 32px }
 .doc h2 { margin-bottom: 14px; font-size: 26px }
 .doc p { margin: 12px 0 }
+.packages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 10px 0; border-bottom: 1px solid var(--border) }
+.packages strong { width: 90px }
+.packages a { padding: 6px 0; white-space: nowrap }
+.doc .command code { overflow-wrap: anywhere; min-width: 0 }
+@media (max-width: 600px) { .packages strong { width: 100% } }
 code, pre, kbd { font-family: "SF Mono", Menlo, monospace }
 p code, kbd { padding: 3px 6px; border-radius: 5px; font-size: .9em; background: var(--surface) }
 kbd { border: 1px solid var(--border); white-space: nowrap }

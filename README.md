@@ -1,18 +1,22 @@
 # Jimo · 即墨
 
-A native Markdown editor for macOS built with Go and [NSGo](https://github.com/nsgo-dev/nsgo). Write with inline formatting, switch to Markdown source, or hide the toolbar and outline for focus mode. Documents stay in local Markdown files.
+A native Markdown editor built with Go and [NSGo](https://github.com/nsgo-dev/nsgo). Write with inline formatting, switch to Markdown source, or hide the toolbar and outline for focus mode. Documents stay in local Markdown files.
 
-[Website](https://jimo.nsgo.dev/) · [Download for Apple Silicon](https://github.com/nsgo-dev/jimo/releases/latest) · [Guide and shortcuts](https://jimo.nsgo.dev/guide/) · [CLI command builder](https://jimo.nsgo.dev/cli/)
+[Website](https://jimo.nsgo.dev/) · [Downloads](https://github.com/nsgo-dev/jimo/releases/latest) · [Guide and shortcuts](https://jimo.nsgo.dev/guide/) · [CLI command builder](https://jimo.nsgo.dev/cli/)
 
 ![Jimo in writing mode with a document outline, a task list and a table](apps/web/public/writing.png)
 
 ## Install
 
-The [v0.2.1 release](https://github.com/nsgo-dev/jimo/releases/tag/v0.2.1) targets Apple Silicon. YLDM Co., Ltd. (Team ID `LXCL4Z68GU`) signed Jimo.app with a Developer ID certificate. Apple notarized the app and the ZIP includes the stapled ticket.
+Choose the matching file from [Releases](https://github.com/nsgo-dev/jimo/releases/latest) and compare its SHA-256 digest with the same filename in `SHA256SUMS`. On macOS use `shasum -a 256 <file>`, on Linux use `sha256sum <file>`, and in PowerShell use `Get-FileHash <file> -Algorithm SHA256`.
 
-1. Download the ZIP archive and `SHA256SUMS` from the [same release](https://github.com/nsgo-dev/jimo/releases/latest).
-2. Run `shasum -a 256 -c SHA256SUMS` in the download directory. Verify that the archive reports `OK`.
-3. Unzip the archive and move `Jimo.app` into `/Applications`.
+| Platform | Distribution starting with 0.3.1 |
+| --- | --- |
+| macOS | Open the signed, notarized Universal DMG and drag Jimo.app to Applications. The same file works on Intel and Apple Silicon. Earlier ZIPs are Apple Silicon only. |
+| Windows | Run the x64 or ARM64 setup executable. Windows installers are currently unsigned. |
+| Linux | Install the x64 or ARM64 Debian package, or extract the matching tarball and run `Jimo` in its directory. |
+| Android | Install the signed ARM64 APK. |
+| iOS | Builds go to TestFlight. Access requires a tester invitation. |
 
 Press **⌘ N** to create a document, **⌘ /** to toggle source mode and **⇧ ⌘ F** to toggle focus mode. Save with **⌘ S**.
 
@@ -40,7 +44,7 @@ Use `-` as the input for `open`, `outline`, `stats` or `export` to read from a p
 
 ## Document formats on the development branch
 
-Markdown remains the default for new drafts. The development build also edits UTF-8 text and LaTeX source, reads PDFs locally with PDFKit and opens Word documents for review. Importing a DOCX creates a separate Markdown draft. See [format support and limitations](apps/desktop/README.md#document-formats) before working with a published release.
+Markdown remains the default for new drafts. Jimo also edits UTF-8 text and LaTeX source, reads PDFs locally and opens Word documents for review. Importing a DOCX creates a separate Markdown draft. See [format support and limitations](apps/desktop/README.md#document-formats) before working with a published release.
 
 ## Development
 
@@ -60,11 +64,11 @@ go build -o dist/jimo ./apps/desktop
 ./dist/jimo --version
 ```
 
-With the NSGo CLI installed, run the native tests in a graphical macOS session and package the app for Apple Silicon.
+With the NSGo CLI installed, run the native tests in a graphical macOS session and package the universal app.
 
 ```sh
 nsgo test -target macos ./apps/desktop
-nsgo build -target macos_arm64 -installers=false -output "$PWD/dist" ./apps/desktop
+nsgo build -target macos_universal -output "$PWD/dist" ./apps/desktop
 ```
 
 ### Website and workspace
@@ -77,13 +81,17 @@ Use Node.js 26 and pnpm 12.3.4. From the repository root, run `pnpm install --fr
 | `pnpm desktop` | Run the native editor |
 | `pnpm test` | Run Go tests, vet, TypeScript checks and website tests |
 | `pnpm build` | Build the desktop binary and prerender the website |
-| `pnpm package:mac` | Build the Apple Silicon app bundle with NSGo |
+| `pnpm package:mac` | Build the universal macOS app and DMG with NSGo |
 | `pnpm build:pages` | Prerender the site at the root of `https://jimo.nsgo.dev/` |
 
 GitHub Pages serves the root of the `gh-pages` branch. Publish the contents of `apps/web/dist/client/`, including `CNAME` and `.nojekyll`, after building with `pnpm build:pages`.
 
-## Desktop releases
+## Releases
 
 To release Jimo, bump `version` in `apps/desktop/nsgo.yaml` and the CLI version in `apps/desktop/cli.go` together. Use `MAJOR.MINOR.PATCH` without a leading `v`. Pull requests check the build without signing credentials.
 
-On a push to `main`, the Release workflow compares the desktop version with the highest stable tag. A higher version triggers tests, Developer ID signing and Apple notarization. Once the checks pass, the workflow tags the tested commit and publishes the Apple Silicon ZIP and `SHA256SUMS`. To retry a failed build, run Release on `main` from the Actions tab. Existing versions are skipped.
+On pushes to `main`, Release builds all five targets when the version exceeds the highest stable tag. It verifies the eight public packages against their build checksums, tags the tested commit and publishes the files with `SHA256SUMS`. Run Release on `main` to retry a failed build before publication. Existing versions are skipped.
+
+Android uses a base64 PKCS#12 keystore in `ANDROID_KEYSTORE_BASE64`, alias `jimo`, with the same `ANDROID_KEYSTORE_PASSWORD` for both the key and the store. Preserve the original key for updates. The workflow checks the APK signer against that key before upload.
+
+After GitHub publication, a separate job signs the iOS build and uploads it to TestFlight. App Store Connect needs an app record for `dev.nsgo.jimo`, a distribution certificate in `IOS_DISTRIBUTION_P12` with `IOS_DISTRIBUTION_P12_PASSWORD`, and an API key with signing and upload permissions. A failed upload can be retried with **Re-run failed jobs** on the original run. Each attempt uses a new build number. Tester invitations and external beta review remain manual.
