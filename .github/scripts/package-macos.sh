@@ -30,7 +30,13 @@ if [[ ${1:-} == --sign ]]; then
 fi
 
 "${build[@]}" ./apps/desktop
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/Jimo"
+archs=$(lipo -archs "$app/Contents/MacOS/Jimo")
+for arch in arm64 x86_64; do
+  if [[ " $archs " != *" $arch "* ]]; then
+    echo "::error::Missing $arch in universal app (found $archs)"
+    exit 1
+  fi
+done
 hdiutil verify "$dmg"
 codesign --verify --deep --strict "$app"
 if [[ ${1:-} == --sign ]]; then
