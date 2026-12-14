@@ -8,7 +8,7 @@ The new translations are machine-assisted. Corrections from native speakers are 
 
 ## Mac updates
 
-In the macOS app, choose **Jimo → Check for Updates…** below **About**. **Automatically Check for Updates** is on by default. Turn it off in the same menu to check only when you ask. This feature first ships after 0.3.1. Install a build that includes it from [Jimo releases](https://github.com/nsgo-dev/jimo/releases/latest).
+In the macOS app, choose **Jimo → Check for Updates…** below **About**. **Automatically Check for Updates** is on by default. Turn it off in the same menu to check only when you ask. If you use 0.3.1 or earlier, install 0.3.2 or later once from [Jimo releases](https://github.com/nsgo-dev/jimo/releases/latest).
 
 - The standard Mac build checks the latest stable GitHub release once a day while running. It retries after an hour if the request fails. It sends no document text, filenames, paths or reading positions. A new version appears in the status bar outside focus mode. Click it to read the summary. **Open Page** opens the official release with full notes and a universal DMG to install yourself.
 - A Mac release with a signed update feed uses NSGo and Sparkle for the schedule, release notes, installation and restart. Automatic downloading is off by default. The GitHub page checker stays off in this mode.

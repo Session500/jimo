@@ -46,7 +46,7 @@ Use `-` as the input for `open`, `outline`, `stats` or `export` to read from a p
 
 Markdown remains the default for new drafts. Jimo also edits UTF-8 text and LaTeX source, reads PDFs locally and opens Word documents for review. Importing a DOCX creates a separate Markdown draft. See [format support and limitations](apps/desktop/README.md#document-formats) before working with a published release.
 
-On macOS, builds after 0.3.1 include **Jimo → Check for Updates…** and an automatic check preference. [How Mac updates and reading position recovery work](apps/desktop/README.md#mac-updates).
+On macOS, Jimo 0.3.2 and later include **Jimo → Check for Updates…** and an automatic check preference. [How Mac updates and reading position recovery work](apps/desktop/README.md#mac-updates).
 
 ## Development
 
