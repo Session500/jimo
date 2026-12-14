@@ -1,41 +1,45 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { commandFor, downloadFor, releaseFrom, stable } from '../src/product.ts'
+import { commandFor, releaseFrom } from '../src/product.ts'
 
-test('upgrade the download only when both assets are published', () => {
-  const tag_name = 'v0.3.1'
-  const assets = [{ name: 'Jimo-0.3.1-macos-arm64.zip' }, { name: 'SHA256SUMS' }]
-  const release = releaseFrom({ tag_name, assets })
-  assert.equal(release.notarizationVerified, false)
-  assert.equal(release.mac, 'https://github.com/nsgo-dev/jimo/releases/download/v0.3.1/Jimo-0.3.1-macos-arm64.zip')
-  assert.equal(release.sums, 'https://github.com/nsgo-dev/jimo/releases/download/v0.3.1/SHA256SUMS')
-  for (const data of [null, {}, { tag_name, assets: assets.slice(1) }, { tag_name, assets: assets.slice(0, 1) }, { tag_name: '../latest', assets }]) {
-    assert.deepEqual(releaseFrom(data), downloadFor(stable))
-  }
+function published(version) {
+  const files = [
+    'macos-universal.dmg', 'windows-x64-setup.exe', 'windows-arm64-setup.exe',
+    'linux-x64.deb', 'linux-arm64.deb', 'linux-x64.tar.gz', 'linux-arm64.tar.gz', 'android-arm64.apk',
+  ].map(suffix => 'jimo-' + version + '-' + suffix)
+  const assets = [...files, 'SHA256SUMS'].map(name => ({ name, state: 'uploaded', browser_download_url: 'https://example.invalid/' }))
+  return { tag_name: 'v' + version, assets }
+}
+
+test('link all eight packages and checksums from the same stable release', () => {
+  const data = published('0.3.1')
+  data.assets.push({ name: 'unknown.exe' }, { name: 'jimo-0.3.0-linux-arm64.deb' })
+  const release = releaseFrom(data)
+  const base = 'https://github.com/nsgo-dev/jimo/releases/download/v0.3.1/'
+  assert.equal(release.sums, base + 'SHA256SUMS')
+  assert.deepEqual(release.downloads.map(d => d.url), data.assets.slice(0, 8).map(asset => base + asset.name))
+  assert.deepEqual([...new Set(release.downloads.map(d => d.platform))], ['macOS', 'Windows', 'Linux', 'Android'])
 })
 
-test('keep the verified build when GitHub is unavailable or still returns the ad hoc release', () => {
-  const cached = { tag_name: 'v0.2.0', assets: [{ name: 'Jimo-0.2.0-macos-arm64.zip' }, { name: 'SHA256SUMS' }] }
-  for (const data of [null, cached]) {
-    const release = releaseFrom(data)
-    assert.equal(release.tag, 'v0.3.0')
-    assert.equal(release.notarizationVerified, true)
+test('reject incomplete, unpublished and malformed releases without fabricating links', () => {
+  const data = published('0.3.2')
+  for (const asset of data.assets) {
+    assert.equal(releaseFrom({ ...data, assets: data.assets.filter(a => a !== asset) }), null)
   }
+  for (const invalid of [null, {}, { ...data, draft: true }, { ...data, prerelease: true }, { ...data, tag_name: '../latest' }]) {
+    assert.equal(releaseFrom(invalid), null)
+  }
+  data.assets[0].state = 'starter'
+  assert.equal(releaseFrom(data), null)
 })
 
-test('only expose known assets from the same stable release with a checksum manifest', () => {
-  const tag_name = 'v0.3.1'
-  const assets = [
-    'jimo-0.3.1-macos-universal.dmg', 'jimo-0.3.1-android-arm64.apk', 'jimo-0.3.1-windows-arm64-setup.exe',
-    'jimo-0.3.1-linux-x64.tar.gz', 'jimo-0.3.1-linux-x64.deb', 'jimo-0.3.0-linux-arm64.deb', 'unknown.exe',
-  ].map(name => ({ name, browser_download_url: 'https://example.invalid/' }))
-  assert.deepEqual(releaseFrom({ tag_name, assets }), downloadFor(stable))
-  assets.push({ name: 'SHA256SUMS' })
-  const release = releaseFrom({ tag_name, assets })
-  assert.equal(release.file, 'jimo-0.3.1-macos-universal.dmg')
-  assert.equal(release.downloads.length, 4)
-  assert.deepEqual(release.downloads.map(d => d.file).sort(), assets.slice(1, 5).map(d => d.name).sort())
-  assert.ok(release.downloads.every(d => d.url === 'https://github.com/nsgo-dev/jimo/releases/download/v0.3.1/' + d.file))
+test('preserve the built release on stale or invalid responses and accept newer patch numbers', () => {
+  const built = releaseFrom(published('0.3.9'))
+  assert.ok(built)
+  for (const response of [null, published('0.3.8'), published('0.2.10'), { tag_name: 'v0.2.0', assets: [] }]) {
+    assert.deepEqual(releaseFrom(response, built), built)
+  }
+  assert.equal(releaseFrom(published('0.3.10'), built).tag, 'v0.3.10')
 })
 
 test('quote paths literally and terminate flag parsing', () => {

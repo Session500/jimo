@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { useCreateStore, useSelector } from '@tanstack/react-store'
-import { ArrowRight, ChevronRight, CodeXml, Feather, Maximize2, PenLine, Scan, SquareTerminal, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, CodeXml, Download, Feather, Maximize2, PenLine, Scan, SquareTerminal, X } from 'lucide-react'
 import { useRef } from 'react'
-import { DownloadLink, useRelease } from '../shared'
+import { useRelease } from '../shared'
 import { repo } from '../product'
 import { pageHead } from '../seo'
 
@@ -52,18 +52,19 @@ function Preview() {
 }
 
 function Home() {
-  const { tag, universal, downloads, notarizationVerified } = useRelease()
+  const release = useRelease()
+  const platforms = [...new Set(release?.downloads.map(d => d.platform))]
   return <main>
     <section className="hero">
       <img className="landscape" alt="" src={import.meta.env.BASE_URL + 'ink-landscape.webp'}/>
-      <a className="release" href={repo + '/releases/tag/' + tag}><Feather size={15}/>{tag}<span/>查看更新<ChevronRight size={14}/></a>
+      <a className="release" href={repo + (release ? '/releases/tag/' + release.tag : '/releases/latest')}><Feather size={15}/>{release?.tag ?? '最新版本'}<span/>查看更新<ChevronRight size={14}/></a>
       <h1>落笔，<em>即成文。</em></h1>
       <p className="lead">即墨，专注本地写作的原生 Markdown 编辑器。</p>
       <div className="actions">
-        <DownloadLink/>
-        <Link className="button" to="/guide/" hash={downloads.length ? 'downloads' : undefined}>{downloads.length ? '其他平台' : '快速上手'}<ArrowRight size={17}/></Link>
+        <Link className="button primary" to="/guide/" hash="downloads"><Download size={18}/>全平台下载</Link>
+        <Link className="button" to="/guide/" hash="start">快速上手<ArrowRight size={17}/></Link>
       </div>
-      <p className="note">{universal ? 'Apple Silicon 与 Intel' : 'Apple Silicon'}{notarizationVerified && ' · Developer ID 签名 · Apple 已公证'}</p>
+      {release && <p className="note">{[...platforms, 'iOS 需邀请'].join(' · ')}</p>}
     </section>
     <Preview/>
     <section className="terminal">

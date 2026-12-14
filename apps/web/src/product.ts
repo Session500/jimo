@@ -1,7 +1,8 @@
 export const repo = 'https://github.com/nsgo-dev/jimo'
-export const stable = 'v0.3.0'
+export const latestRelease = 'https://api.github.com/repos/nsgo-dev/jimo/releases/latest'
 
 const packages = [
+  ['macOS', '通用版 · DMG', 'macos-universal.dmg'],
   ['Windows', 'x64', 'windows-x64-setup.exe'],
   ['Windows', 'ARM64', 'windows-arm64-setup.exe'],
   ['Linux', 'x64 · DEB', 'linux-x64.deb'],
@@ -11,30 +12,30 @@ const packages = [
   ['Android', 'ARM64 · APK', 'android-arm64.apk'],
 ] as const
 
-export function downloadFor(tag: string, names: string[] = []) {
+function downloadFor(tag: string) {
   const prefix = 'jimo-' + tag.slice(1) + '-'
-  const universal = names.includes(prefix + 'macos-universal.dmg')
-  const file = universal ? prefix + 'macos-universal.dmg' : 'Jimo-' + tag.slice(1) + '-macos-arm64.zip'
   const base = repo + '/releases/download/' + tag + '/'
-  const downloads = packages.flatMap(([platform, label, suffix]) => {
+  const downloads = packages.map(([platform, label, suffix]) => {
     const file = prefix + suffix
-    return names.includes(file) ? [{ platform, label, file, url: base + file }] : []
+    return { platform, label, file, url: base + file }
   })
-  return { tag, file, universal, downloads, mac: base + file, sums: base + 'SHA256SUMS', notarizationVerified: tag === 'v0.2.1' || tag === 'v0.3.0' }
+  return { tag, downloads, sums: base + 'SHA256SUMS' }
 }
 
-export function releaseFrom(data: unknown) {
-  if (data && typeof data === 'object' && 'tag_name' in data && 'assets' in data) {
-    const tag = data.tag_name
-    // A cached response may still point to the original ad hoc build.
-    if (tag === 'v0.2.0') return downloadFor(stable)
-    if (typeof tag === 'string' && /^v\d+\.\d+\.\d+$/.test(tag) && Array.isArray(data.assets)) {
-      const names = data.assets.map(asset => asset?.name)
-      const release = downloadFor(tag, names)
-      if (names.includes(release.file) && names.includes('SHA256SUMS')) return release
-    }
-  }
-  return downloadFor(stable)
+type Release = ReturnType<typeof downloadFor>
+
+export function releaseFrom(data: unknown, fallback: Release | null = null): Release | null {
+  if (!data || typeof data !== 'object' || !('tag_name' in data) || !('assets' in data)) return fallback
+  if (('draft' in data && data.draft) || ('prerelease' in data && data.prerelease)) return fallback
+  const tag = data.tag_name
+  if (typeof tag !== 'string' || !/^v\d+\.\d+\.\d+$/.test(tag) || !Array.isArray(data.assets)) return fallback
+  if (fallback && tag.localeCompare(fallback.tag, 'en', { numeric: true }) <= 0) return fallback
+
+  // GitHub can expose a release before all uploads finish. Keep one complete set of links.
+  const names = new Set(data.assets.filter(asset => asset?.state === 'uploaded').map(asset => asset.name))
+  const release = downloadFor(tag)
+  if (!names.has('SHA256SUMS') || !release.downloads.every(d => names.has(d.file))) return fallback
+  return release
 }
 
 export const actions = { open: '打开文稿', new: '新建文件', append: '追加文本', export: '导出 HTML', outline: '提取大纲', stats: '字数统计' }

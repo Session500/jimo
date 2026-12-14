@@ -2,7 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/react-table'
 import { ArrowRight, Search } from 'lucide-react'
 import { useState } from 'react'
-import { DownloadLink, useRelease, Command } from '../shared'
+import { useRelease, Command } from '../shared'
+import { repo } from '../product'
 import { pageHead } from '../seo'
 
 export const Route = createFileRoute('/guide')({
@@ -39,27 +40,28 @@ function Shortcuts() {
 }
 
 function Guide() {
-  const { file, sums, tag, universal, downloads, notarizationVerified } = useRelease()
+  const release = useRelease()
+  const mac = release?.downloads.find(d => d.platform === 'macOS')
   return <main className="doc">
     <h1>使用指南</h1>
-    <p className="intro">即墨 {tag} · macOS · {universal ? 'Apple Silicon 与 Intel' : 'Apple Silicon'}</p>
-    <DownloadLink/>
-    {downloads.length > 0 && <section id="downloads">
-      <h2>其他平台</h2>
-      {[...new Set(downloads.map(d => d.platform))].map(platform => <div className="packages" key={platform}>
-        <strong>{platform}</strong>
-        {downloads.filter(d => d.platform === platform).map(d => <a href={d.url} key={d.file}>{d.label}</a>)}
-      </div>)}
-      <p>下载后请对照 <a href={sums}>SHA256SUMS</a> 中的同名文件校验 SHA-256。Windows 安装程序尚未签名。</p>
-    </section>}
-    <section>
-      <h2>在 macOS 上安装</h2>
-      {notarizationVerified && <p>此版本由 YLDM Co., Ltd. 使用 Developer ID 签名，已通过 Apple 公证。团队 ID 为 <code>LXCL4Z68GU</code>。</p>}
-      <p>在下载目录打开终端，运行以下命令，将结果与 <a href={sums}>SHA256SUMS</a> 中的同名文件对照。</p>
-      <Command text={'shasum -a 256 ' + file}/>
-      <p>校验一致后{universal ? '打开磁盘映像' : '解压 ZIP'}，将 Jimo.app 拖入「应用程序」。</p>
+    <section id="downloads">
+      <h2>下载即墨{release && ' ' + release.tag}</h2>
+      {release ? <>
+        {[...new Set(release.downloads.map(d => d.platform))].map(platform => <div className="packages" key={platform}>
+          <strong>{platform}</strong>
+          {release.downloads.filter(d => d.platform === platform).map(d => <a href={d.url} key={d.file} aria-label={platform + ' ' + d.label}>{d.label}</a>)}
+        </div>)}
+        <div className="packages"><strong>iOS</strong><span>TestFlight 需邀请</span></div>
+        <p>下载后请对照 <a href={release.sums}>SHA256SUMS</a> 中的同名文件校验 SHA-256。Windows 安装程序尚未签名。</p>
+      </> : <a href={repo + '/releases/latest'}>在 GitHub 下载最新版本</a>}
     </section>
-    <section>
+    {mac && <section>
+      <h2>在 macOS 上安装</h2>
+      <p>通用版支持 Apple Silicon 与 Intel。在下载目录打开终端，运行以下命令校验文件。</p>
+      <Command text={'shasum -a 256 ' + mac.file}/>
+      <p>校验一致后打开磁盘映像，将 Jimo.app 拖入「应用程序」。</p>
+    </section>}
+    <section id="start">
       <h2>第一篇文稿</h2>
       <p>按 <kbd>⌘ N</kbd> 新建文稿，输入 <code># </code> 和标题。按回车开始正文，选中文字即可用工具栏调整格式。按 <kbd>⌘ S</kbd> 保存为本地 Markdown 文件。</p>
       <Link to="/cli/">配置命令行 <ArrowRight size={16}/></Link>

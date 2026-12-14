@@ -1,24 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, Copy, Download } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { downloadFor, releaseFrom, stable } from './product'
+import { latestRelease, releaseFrom } from './product'
+
+declare const __JIMO_RELEASE__: ReturnType<typeof releaseFrom>
 
 export function useRelease() {
   return useQuery({
     queryKey: ['jimo-release'],
     queryFn: async ({ signal }) => {
-      const response = await fetch('https://api.github.com/repos/nsgo-dev/jimo/releases/latest', { signal })
+      const response = await fetch(latestRelease, { signal })
       if (!response.ok) throw new Error('Release lookup failed')
-      return releaseFrom(await response.json())
+      return releaseFrom(await response.json(), __JIMO_RELEASE__)
     },
     retry: false,
     staleTime: 15 * 60 * 1000,
-  }).data ?? downloadFor(stable)
-}
-
-export function DownloadLink() {
-  const { mac } = useRelease()
-  return <a className="button primary" href={mac}><Download size={18}/>下载 macOS 版</a>
+  }).data ?? __JIMO_RELEASE__
 }
 
 export function Command({ text }: { text: string }) {

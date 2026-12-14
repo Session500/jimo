@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc --noEmit",
-    "build:pages": "pnpm run build",
+    "build:pages": "vite build --mode pages && tsc --noEmit",
     "test": "tsc --noEmit && node --test tests/*.test.mjs",
     "preview": "vite preview"
   },

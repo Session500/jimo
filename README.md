@@ -84,7 +84,7 @@ Use Node.js 26 and pnpm 12.3.4. From the repository root, run `pnpm install --fr
 | `pnpm package:mac` | Build the universal macOS app and DMG with NSGo |
 | `pnpm build:pages` | Prerender the site at the root of `https://jimo.nsgo.dev/` |
 
-GitHub Pages serves the root of the `gh-pages` branch. Publish the contents of `apps/web/dist/client/`, including `CNAME` and `.nojekyll`, after building with `pnpm build:pages`.
+The Website workflow deploys `apps/web/dist/client/` through GitHub Pages after the Release workflow completes on main, including when only TestFlight fails. Set the Pages source to GitHub Actions. Run the Website workflow manually from main to redeploy. The Pages build reads the latest stable GitHub release and fails if any expected installer or `SHA256SUMS` is missing. The prerendered download links also work when a visitor cannot reach the GitHub API.
 
 ## Releases
 
