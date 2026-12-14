@@ -180,6 +180,21 @@ func TestPDFDragRelease(t *testing.T) {
 	}
 }
 
+// A drag preview also paints highlights. Only a committed PDF selection
+// enables Add Clip, so wait for that signal before sending a single Copy.
+func waitForPDFSelection(a *nsgotest.App) {
+	a.WaitUntil(2*time.Second, func() bool {
+		for _, group := range a.Menu {
+			for _, item := range group.Items {
+				if item.Shortcut == "mod+shift+e" {
+					return !item.Disabled
+				}
+			}
+		}
+		return false
+	})
+}
+
 func TestPDFDragAtEdge(t *testing.T) {
 	a := openFixture(t, fixture(t, "scroll.pdf", readerPDF(4)), "en")
 	first := a.WaitFor("id:page-image", 4*time.Second).Bounds()
@@ -193,7 +208,7 @@ func TestPDFDragAtEdge(t *testing.T) {
 			break
 		}
 	}
-	second := a.Find("id:page-image-1").Bounds()
+	second := a.WaitFor("id:page-image-1", 3*time.Second).Bounds()
 	end := core.Point{X: second.Origin.X + 210, Y: second.Origin.Y + 118}
 	if end.Y >= bottom.Y {
 		t.Fatalf("no edge scroll: %v %v %v", first, second, list)
@@ -202,6 +217,7 @@ func TestPDFDragAtEdge(t *testing.T) {
 	a.MouseUpAt("id:workspace", end, core.MouseButtonLeft)
 	a.WaitFor("id:page-highlight-1", 2*time.Second)
 	if nsgotest.Target() == "" {
+		waitForPDFSelection(a)
 		a.Key("mod+c")
 		if !strings.HasPrefix(a.Clipboard, "Reading page 1.\nRead") {
 			t.Fatalf("lost anchor: %q", a.Clipboard)
