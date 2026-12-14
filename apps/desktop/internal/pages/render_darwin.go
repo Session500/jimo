@@ -2,6 +2,8 @@ package pages
 
 import (
 	"bytes"
+	"image"
+	"image/png"
 	"math"
 	"sync"
 	"unsafe"
@@ -39,18 +41,18 @@ func (b box) position(p point) point {
 }
 
 // Bound both axes and the total pixel count before allocating the bitmap.
-// Explicit bitmap dimensions avoid the screen-dependent scale and extra
-// TIFF copy of NSImage.thumbnailOfSize.
+// Encoding directly from CoreGraphics works identically on macOS and iOS
+// without relying on AppKit's NSBitmapImageRep.
 var cg struct {
 	deviceRGB      func() uintptr
 	releaseRGB     func(uintptr)
 	bitmap         func(uintptr, uintptr, uintptr, uintptr, uintptr, uintptr, uint32) uintptr
+	bitmapData     func(uintptr) *byte
+	bytesPerRow    func(uintptr) uintptr
 	releaseContext func(uintptr)
 	fillColor      func(uintptr, float64, float64, float64, float64)
 	fillRect       func(uintptr, rect)
 	scale          func(uintptr, float64, float64)
-	image          func(uintptr) uintptr
-	releaseImage   func(uintptr)
 }
 
 var loadGraphics = sync.OnceValue(func() error {
@@ -61,12 +63,12 @@ var loadGraphics = sync.OnceValue(func() error {
 	purego.RegisterLibFunc(&cg.deviceRGB, lib, "CGColorSpaceCreateDeviceRGB")
 	purego.RegisterLibFunc(&cg.releaseRGB, lib, "CGColorSpaceRelease")
 	purego.RegisterLibFunc(&cg.bitmap, lib, "CGBitmapContextCreate")
+	purego.RegisterLibFunc(&cg.bitmapData, lib, "CGBitmapContextGetData")
+	purego.RegisterLibFunc(&cg.bytesPerRow, lib, "CGBitmapContextGetBytesPerRow")
 	purego.RegisterLibFunc(&cg.releaseContext, lib, "CGContextRelease")
 	purego.RegisterLibFunc(&cg.fillColor, lib, "CGContextSetRGBFillColor")
 	purego.RegisterLibFunc(&cg.fillRect, lib, "CGContextFillRect")
 	purego.RegisterLibFunc(&cg.scale, lib, "CGContextScaleCTM")
-	purego.RegisterLibFunc(&cg.image, lib, "CGBitmapContextCreateImage")
-	purego.RegisterLibFunc(&cg.releaseImage, lib, "CGImageRelease")
 	return nil
 })
 
@@ -102,22 +104,19 @@ func (d pdfDocument) render(index, width int) ([]byte, error) {
 	cg.fillRect(ctx, rect{Width: float64(w), Height: float64(h)})
 	cg.scale(ctx, scale, scale)
 	page.Send(sel("drawWithBox:toContext:"), cropBox, ctx)
-	img := cg.image(ctx)
-	if img == 0 {
+	data := cg.bitmapData(ctx)
+	stride := int(cg.bytesPerRow(ctx))
+	if data == nil || stride < w*4 {
 		return nil, ErrRender
 	}
-	defer cg.releaseImage(img)
-	rep := class("NSBitmapImageRep").Send(sel("alloc")).Send(sel("initWithCGImage:"), img)
-	if rep == 0 {
+	rgba := &image.RGBA{
+		Pix:    unsafe.Slice(data, stride*h),
+		Stride: stride,
+		Rect:   image.Rect(0, 0, w, h),
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, rgba); err != nil {
 		return nil, ErrRender
 	}
-	defer rep.Send(sel("release"))
-	const pngType = 4
-	png := rep.Send(sel("representationUsingType:properties:"), uintptr(pngType), class("NSDictionary").Send(sel("dictionary")))
-	n := int(png.Send(sel("length")))
-	p := objc.Send[*byte](png, sel("bytes"))
-	if p == nil || n <= 0 || n > 64<<20 {
-		return nil, ErrRender
-	}
-	return bytes.Clone(unsafe.Slice(p, n)), nil
+	return buf.Bytes(), nil
 }

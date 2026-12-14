@@ -12,19 +12,19 @@ if [[ ${1:-} == --sign ]]; then
   keychain="$RUNNER_TEMP/jimo.keychain-db"
   cert="$RUNNER_TEMP/jimo.p12"
   export NSGO_NOTARY_KEY="$RUNNER_TEMP/jimo.p8"
-  trap 'rm -f "$cert" "$NSGO_NOTARY_KEY"; security delete-keychain "$keychain"' EXIT
+  trap 'rm -f "$cert" "$NSGO_NOTARY_KEY"; security delete-keychain "$keychain" 2>/dev/null || true' EXIT
   password=$(openssl rand -base64 32)
   security create-keychain -p "$password" "$keychain"
   security set-keychain-settings -lut 3600 "$keychain"
   security unlock-keychain -p "$password" "$keychain"
-  printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$cert"
+  (umask 077; printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$cert")
   security import "$cert" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
   rm "$cert"
   security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
   security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
   identity="Developer ID Application: YLDM Co., Ltd. (LXCL4Z68GU)"
   security find-identity -v -p codesigning "$keychain" | grep -F "$identity"
-  printf '%s' "$APPSTORE_API_KEY_P8" | base64 --decode > "$NSGO_NOTARY_KEY"
+  (umask 077; printf '%s' "$APPSTORE_API_KEY_P8" | base64 --decode > "$NSGO_NOTARY_KEY")
   unset MACOS_CERTIFICATE MACOS_CERTIFICATE_PASSWORD APPSTORE_API_KEY_P8
   build+=(-sign "$identity")
 fi
