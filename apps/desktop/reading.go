@@ -256,7 +256,7 @@ func (w *workspace) refresh(d document) {
 		w.change.Set(&comparison{w.value(), d, true})
 		return
 	}
-	// 自动更新不能把读者从正文切换到源码。保留原稿供对照。
+	// Automatic reload must not switch the reader from writing view to source. Keep the current draft for comparison.
 	m, err := parse(d.original, w.openURL, w.editorShortcuts())
 	if err != nil {
 		w.change.Set(&comparison{w.value(), d, true})

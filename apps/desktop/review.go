@@ -250,7 +250,7 @@ func (w *workspace) applyReview() {
 		}
 		w.edits.typing = time.Time{}
 	} else if result != r.before {
-		// 复用跨模式撤销的原文恢复路径，保留一条完整的采纳记录。
+		// Reuse the cross-mode undo restore path so applying the review remains one undoable step.
 		step := changedRange(r.before, result)
 		w.edits.push(result, step, false)
 		w.restoreEdit(result, step.at+len(step.inserted))
