@@ -1,9 +1,7 @@
 package pages
 
 import (
-	"bytes"
 	"image"
-	"image/png"
 	"math"
 	"sync"
 	"unsafe"
@@ -72,7 +70,7 @@ var loadGraphics = sync.OnceValue(func() error {
 	return nil
 })
 
-func (d pdfDocument) render(index, width int) ([]byte, error) {
+func (d pdfDocument) render(index, width int) (*image.RGBA, error) {
 	if loadGraphics() != nil {
 		return nil, ErrUnsupported
 	}
@@ -109,14 +107,11 @@ func (d pdfDocument) render(index, width int) ([]byte, error) {
 	if data == nil || stride < w*4 {
 		return nil, ErrRender
 	}
-	rgba := &image.RGBA{
-		Pix:    unsafe.Slice(data, stride*h),
+	pix := make([]byte, stride*h)
+	copy(pix, unsafe.Slice(data, stride*h))
+	return &image.RGBA{
+		Pix:    pix,
 		Stride: stride,
 		Rect:   image.Rect(0, 0, w, h),
-	}
-	var buf bytes.Buffer
-	if err := png.Encode(&buf, rgba); err != nil {
-		return nil, ErrRender
-	}
-	return buf.Bytes(), nil
+	}, nil
 }

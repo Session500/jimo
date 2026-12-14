@@ -2,7 +2,10 @@
 package pages
 
 import (
+	"bytes"
 	"errors"
+	"image"
+	"image/png"
 	"math"
 	"sync"
 )
@@ -61,7 +64,7 @@ func (b box) raster(width int) (int, int, float64, error) {
 
 type reader interface {
 	close()
-	render(index, width int) ([]byte, error)
+	render(index, width int) (*image.RGBA, error)
 	text(index int, pick *pick) (Selection, error)
 	destination(index int, p Point) (int, bool)
 	outline() []Bookmark
@@ -111,7 +114,21 @@ func (d *Document) check(index int) error {
 
 // Render returns a PNG of the rotated crop box, scaled down if needed to
 // stay within the raster budget. All page indices start at zero.
+// PNG encoding runs after releasing the document lock so background renders
+// do not stall interactive selection or text queries.
 func (d *Document) Render(index, width int) ([]byte, error) {
+	img, err := d.raster(index, width)
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		return nil, ErrRender
+	}
+	return buf.Bytes(), nil
+}
+
+func (d *Document) raster(index, width int) (*image.RGBA, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if err := d.check(index); err != nil {

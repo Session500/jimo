@@ -220,7 +220,7 @@ func (w *workspace) showClips() {
 }
 
 func (w *workspace) addClip(scope clipScope) {
-	// 跨页摘录逐页保留来源。单条摘录的替换不能悄悄截取第一页。
+	// Keep one source per page for multi-page clips. Replacing a single clip must not silently truncate to the first page.
 	var items []excerpt
 	if p := w.pages; p != nil && !p.textMode && p.canCopy() && scope == currentClip {
 		c := w.clipOrigin(w.value())

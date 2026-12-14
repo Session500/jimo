@@ -3,10 +3,11 @@
 package pages
 
 import (
-	"bytes"
 	"errors"
-	"image/png"
+	"image"
+	"image/draw"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -79,7 +80,7 @@ func (d *pdfDocument) page(index int) requests.Page {
 	return requests.Page{ByIndex: &requests.PageByIndex{Document: d.doc, Index: index}}
 }
 
-func (d *pdfDocument) render(index, width int) ([]byte, error) {
+func (d *pdfDocument) render(index, width int) (*image.RGBA, error) {
 	page := d.page(index)
 	size, err := d.engine.GetPageSize(&requests.GetPageSize{Page: page})
 	if err != nil || !(size.Width > 0 && size.Height > 0 && size.Width <= 1e6 && size.Height <= 1e6) {
@@ -91,16 +92,25 @@ func (d *pdfDocument) render(index, width int) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	image, err := d.engine.RenderPageInPixels(&requests.RenderPageInPixels{Page: page, Width: w, Height: h})
+	rendered, err := d.engine.RenderPageInPixels(&requests.RenderPageInPixels{Page: page, Width: w, Height: h})
 	if err != nil {
 		return nil, ErrRender
 	}
-	defer image.Cleanup()
-	var buf bytes.Buffer
-	if err := png.Encode(&buf, image.Result.RenderedImage); err != nil {
+	defer rendered.Cleanup()
+	src := rendered.Result.RenderedImage
+	if src == nil {
 		return nil, ErrRender
 	}
-	return buf.Bytes(), nil
+	if rgba, ok := src.(*image.RGBA); ok {
+		return &image.RGBA{
+			Pix:    slices.Clone(rgba.Pix),
+			Stride: rgba.Stride,
+			Rect:   rgba.Rect,
+		}, nil
+	}
+	dst := image.NewRGBA(src.Bounds())
+	draw.Draw(dst, dst.Bounds(), src, src.Bounds().Min, draw.Src)
+	return dst, nil
 }
 
 func (d *pdfDocument) position(page requests.Page, p Point) (Point, error) {

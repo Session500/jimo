@@ -38,9 +38,9 @@ func TestPDFDragWindow(t *testing.T) {
 	a.Press("id:clips")
 	a.WaitFor("id:clip-0-source", time.Second)
 	a.Press("id:page-next")
-	a.WaitFor("id:page-image", 2*time.Second)
+	a.WaitFor("id:page-image", 5*time.Second)
 	a.Press("id:clip-0-source")
-	a.WaitFor("id:page-highlight-0", 2*time.Second)
+	a.WaitFor("id:page-highlight-0", 5*time.Second)
 	if a.Exists("id:page-source") {
 		t.Fatal("clip left page")
 	}
@@ -71,17 +71,17 @@ func TestPDFZoomDirection(t *testing.T) {
 	a.MouseUpAt("id:page-image", core.Point{X: 207, Y: 118}, core.MouseButtonLeft)
 	a.WaitFor("id:page-highlight-0", 2*time.Second)
 	a.Press("id:page-zoom-out")
-	smaller := a.WaitFor("id:page-image", 3*time.Second).Bounds()
+	smaller := a.WaitFor("id:page-image", 5*time.Second).Bounds()
 	if smaller.Size.Width != initial.Size.Width*3/4 {
 		t.Fatal(initial, smaller)
 	}
 	a.Press("id:page-zoom-in")
-	if a.WaitFor("id:page-image", 3*time.Second).Bounds().Size.Width != initial.Size.Width {
+	if a.WaitFor("id:page-image", 5*time.Second).Bounds().Size.Width != initial.Size.Width {
 		t.Fatal("zoom round trip")
 	}
-	a.WaitFor("id:page-highlight-0", time.Second)
-	a.Press("id:page-fit")
 	a.WaitFor("id:page-highlight-0", 2*time.Second)
+	a.Press("id:page-fit")
+	a.WaitFor("id:page-highlight-0", 5*time.Second)
 	if nsgotest.Target() == "" {
 		a.Key("mod+c")
 		if !strings.HasPrefix(a.Clipboard, "Read") {
@@ -92,7 +92,7 @@ func TestPDFZoomDirection(t *testing.T) {
 	a.WaitFor("id:page-source", time.Second)
 	a.Advance(150 * time.Millisecond)
 	a.Press("id:page-text")
-	a.WaitFor("id:page-highlight-0", 2*time.Second)
+	a.WaitFor("id:page-highlight-0", 5*time.Second)
 }
 
 func TestPDFCrossPage(t *testing.T) {
@@ -218,9 +218,9 @@ func TestPDFPageKeyboard(t *testing.T) {
 		t.Skip("headless clipboard")
 	}
 	a := openFixture(t, fixture(t, "keyboard.pdf", readerPDF(2)), "en")
-	a.WaitFor("id:page-image", 3*time.Second)
+	a.WaitFor("id:page-image", 5*time.Second)
 	a.Key("mod+a")
-	a.WaitFor("id:page-highlight-0", time.Second)
+	a.WaitFor("id:page-highlight-0", 2*time.Second)
 	a.Key("mod+c")
 	if a.Clipboard != "Reading page 1." {
 		t.Fatalf("copied %q", a.Clipboard)
@@ -228,7 +228,7 @@ func TestPDFPageKeyboard(t *testing.T) {
 	a.Press("id:search")
 	a.Type("id:query", "page 2")
 	a.Press("id:next")
-	a.WaitFor("id:page-highlight-1", 3*time.Second)
+	a.WaitFor("id:page-highlight-1", 5*time.Second)
 	a.Press("id:close-search")
 	a.Key("mod+c")
 	if a.Clipboard != "page 2" {

@@ -118,7 +118,7 @@ func (p *pageReader) toggleLayer() {
 	p.searchID.Add(1)
 	p.cancelDrag()
 	if p.textMode {
-		// 手动返回原页时沿用用户在文字视图中实际选中的范围。
+		// Keep the user's text-view selection when manually returning to the page view.
 		c := p.w.capture(currentClip)
 		p.textMode = false
 		p.setSelection(nil)
@@ -414,7 +414,7 @@ func (p *pageReader) runDrag() {
 			p.picking = false
 			if valid() {
 				if g := p.pointer; g != nil {
-					// 拖动中只更新视觉反馈，松开后才允许复制最终范围。
+					// Update only the visual preview while dragging; commit the final selection on release.
 					g.preview, g.err = selected, err
 					bump(p.marks)
 				} else if p.queued == nil {
