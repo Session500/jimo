@@ -102,7 +102,7 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 		preview: core.NewSignal[*proof](cx, nil), printing: core.NewSignal(cx, false),
 		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
 		replacement: core.NewSignal(cx, ""),
-		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
+		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, !phoneLayout(cx)), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
 	w.editing = core.NewSignal(cx, false)
 	w.inbox = core.NewSignalFunc[[]string](cx, nil, slices.Equal[[]string])
@@ -350,7 +350,9 @@ func (w *workspace) install(d document, sample bool, p *pageReader) {
 	}
 	bump(w.content)
 	bump(w.mount)
-	w.focusEditor()
+	if !sample || !phoneLayout(w.cx) {
+		w.focusEditor()
+	}
 }
 
 func (w *workspace) toggleSource() {

@@ -52,13 +52,33 @@ func (w *workspace) toolbarMenu(cx *core.Scope, menu ui.Menu) ui.Menu {
 	return menu
 }
 
+func phoneLayout(cx *core.Scope) bool {
+	env := cx.Env()
+	return env.Idiom() == core.IdiomPhone && (env.OS() == core.OSIOS || env.OS() == core.OSAndroid)
+}
+
+func phoneBar(cx *core.Scope, height core.Points, content core.Node) core.Node {
+	if !phoneLayout(cx) {
+		return content
+	}
+	return core.Scroll{Horizontal: true, HideIndicator: true, Style: core.Style{Height: core.Pt(height), FlexShrink: core.NoShrink}, Children: []core.Node{content}}
+}
+
 func (w *workspace) view() core.Node {
-	return core.View{OnFileDrop: w.dropFiles, TestID: "workspace", Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, Children: []core.Node{
+	return core.View{OnFileDrop: w.dropFiles, TestID: "workspace", Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Background: paper}, StyleFunc: func() core.Style {
+		env := w.cx.Env()
+		if env.OS() != core.OSIOS && env.OS() != core.OSAndroid {
+			return core.Style{}
+		}
+		insets := env.SafeArea()
+		insets.Bottom = max(insets.Bottom, env.KeyboardHeight())
+		return core.Style{Padding: insets}
+	}, Children: []core.Node{
 		core.Show{When: func() bool { return !w.focus.Get() }, Then: func(*core.Scope) core.Node {
 			return core.Dynamic(func(cx *core.Scope) core.Node {
 				w.mountBinding.Get()
 				if w.file.format != mdFormat {
-					return w.documentToolbar(cx)
+					return phoneBar(cx, 50, w.documentToolbar(cx))
 				}
 				return w.toolbar(cx)
 			})
@@ -76,7 +96,7 @@ func (w *workspace) view() core.Node {
 			core.Show{When: func() bool { return w.clips.visible.Get() && !w.focus.Get() }, Then: w.clipsPane},
 			core.View{Ref: &w.editorArea, OnFocusIn: func() { w.editing.Set(true) }, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
 		}},
-		w.status(),
+		phoneBar(w.cx, 34, w.status()),
 		w.passwordDialog(), w.lineDialog(), w.linkDialog(),
 		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.sectionDialog(), w.compareDialog(), w.languageDialog(),
 	}}
@@ -112,14 +132,24 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
 		ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.action("view.focus")},
 	}}
-	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
+	phone := phoneLayout(cx)
+	bar := core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
 		side, divider(), icon("new", w.msg().NewFile(), "mod+n", lucide.FilePlus, w.action("document.new")), icon("open", w.msg().Open(), "mod+o", lucide.FolderOpen, w.action("document.open")), icon("save", w.msg().Save(), "mod+s", lucide.Save, w.save),
-		space(), core.Show{When: func() bool { return !w.source.Get() }, Then: w.formatBar}, space(),
+		space(), core.Show{When: func() bool { return !phone && !w.source.Get() }, Then: w.formatBar}, space(),
 		core.Show{When: func() bool { return cx.Env().Window().Width >= 925 }, Then: func(*core.Scope) core.Node {
 			return icon("pdf", m.ExportPdf(), "mod+p", lucide.FileDown, w.action(cmdPDF))
 		}},
 		icon("search", w.msg().Find(), "mod+f", lucide.Search, w.action(cmdFind)),
 		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.action("view.focus")), w.toolbarMenu(cx, menu),
+	}}
+	if !phone {
+		return bar
+	}
+	return core.View{Style: core.Style{FlexShrink: core.NoShrink}, Children: []core.Node{
+		bar,
+		core.Show{When: func() bool { return !w.source.Get() }, Then: func(cx *core.Scope) core.Node {
+			return phoneBar(cx, 42, w.formatBar(cx))
+		}},
 	}}
 }
 
@@ -253,6 +283,9 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 	panel.LayoutDirection = core.DirectionLTR
 	return richview.View{Editor: w.rich.Session, Ref: &w.richRef, BubbleMenu: w.selectionActions, BubbleMenuOffset: 6, Label: w.msg().Body(), TestID: "writing", Placeholder: w.msg().Placeholder(), Style: panel, StylesFunc: func() rich.Styles {
 		style := writingStyles()
+		if phoneLayout(cx) {
+			style.Content.Padding = core.Edges{Top: 20, Left: 20, Right: 20, Bottom: 64}
+		}
 		if w.typewriter.Get() {
 			pad := cx.Env().Window().Height/2 - 36
 			style.Content.Padding.Top, style.Content.Padding.Bottom = pad, pad

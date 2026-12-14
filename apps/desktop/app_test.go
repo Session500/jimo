@@ -13,6 +13,28 @@ import (
 
 func TestMain(m *testing.M) { nsgotest.Main(m) }
 
+func TestPhoneWorkspace(t *testing.T) {
+	for _, platform := range []core.OS{core.OSIOS, core.OSAndroid} {
+		t.Run(string(platform), func(t *testing.T) {
+			app := nsgotest.Start(t, root, nsgotest.Size(390, 844), nsgotest.Environment(core.Environment{
+				OS: platform, Idiom: core.IdiomPhone, SafeArea: core.Edges{Top: 59, Bottom: 34}, KeyboardHeight: 300,
+			}))
+			if app.Exists("id:section-0") {
+				t.Error("outline is open on launch")
+			}
+			if bounds := app.Find("id:open").Bounds(); bounds.Origin.Y < 59 {
+				t.Errorf("open button under status bar: %v", bounds)
+			}
+			if bounds := app.Find("id:writing").Bounds(); bounds.Size.Width < 370 || bounds.Origin.Y+bounds.Size.Height > 544 {
+				t.Errorf("editor is obscured: %v", bounds)
+			}
+			if bounds := app.Find("id:search").Bounds(); bounds.Origin.X+bounds.Size.Width > 390 {
+				t.Errorf("search is off screen: %v", bounds)
+			}
+		})
+	}
+}
+
 func TestWorkspace(t *testing.T) {
 	app := nsgotest.Start(t, root, nsgotest.Locale("zh-Hans"), nsgotest.Size(1100, 780))
 	app.WaitFor("id:section-2", 2*time.Second)
