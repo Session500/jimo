@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
@@ -42,21 +43,31 @@ func (w *workspace) dropFiles(uris []string) {
 	var paths, docs []string
 	for _, uri := range uris {
 		u, err := url.Parse(uri)
-		if err != nil || u.Scheme != "file" || (u.Host != "" && u.Host != "localhost") || !filepath.IsAbs(u.Path) {
+		if err != nil || u.Scheme != "file" || (u.Host != "" && u.Host != "localhost") {
 			w.message(w.msg().InvalidLink())
 			return
 		}
-		if formatFor(u.Path) != nil {
-			docs = append(docs, u.Path)
+		// Only allow local drive URLs before FileFromURL performs a filesystem lookup. Windows also supports UNC hosts.
+		if runtime.GOOS == "windows" && (len(u.Path) < 4 || u.Path[0] != '/' || u.Path[2:4] != ":/" || !filepath.IsAbs(u.Path[1:])) {
+			w.message(w.msg().InvalidLink())
+			return
+		}
+		file, err := core.FileFromURL(uri)
+		if err != nil || !filepath.IsAbs(file.Path) {
+			w.message(w.msg().InvalidLink())
+			return
+		}
+		if formatFor(file.Path) != nil {
+			docs = append(docs, file.Path)
 			continue
 		}
-		switch strings.ToLower(filepath.Ext(u.Path)) {
+		switch strings.ToLower(filepath.Ext(file.Path)) {
 		case ".png", ".jpg", ".jpeg", ".gif":
 			if w.file.format != mdFormat {
 				w.message(w.msg().UnsupportedFile())
 				return
 			}
-			paths = append(paths, u.Path)
+			paths = append(paths, file.Path)
 		default:
 			w.message(w.msg().UnsupportedFile())
 			return
@@ -182,7 +193,7 @@ func imageURI(file, src string) string {
 			}
 			path = filepath.Join(filepath.Dir(file), path)
 		}
-		return (&url.URL{Scheme: "file", Path: filepath.ToSlash(path)}).String()
+		return localFileURL(path)
 	}
 	return ""
 }

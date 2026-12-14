@@ -141,8 +141,20 @@ func (d document) replace(data []byte) error {
 	return nil
 }
 
-// The macOS save panel remains open after a preflight refusal. Only
-// another Save for that exact destination confirms the unchanged paths.
+// URL paths rooted at "/" stay absolute even on Windows, where filepath.IsAbs also requires a volume.
+func rootedLink(p string) bool {
+	return strings.HasPrefix(filepath.ToSlash(p), "/") || filepath.IsAbs(p)
+}
+
+func localFileURL(path string) string {
+	p := filepath.ToSlash(path)
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return (&url.URL{Scheme: "file", Path: p}).String()
+}
+
+// The macOS save panel remains open after a preflight refusal. Only another Save for that exact destination confirms the unchanged paths.
 type saveCheck struct {
 	source, warned string
 	warning        error
@@ -159,7 +171,7 @@ func newSaveCheck(path, src string, m locales.Messages) *saveCheck {
 			continue
 		}
 		u, err := url.Parse(p.target)
-		if err == nil && (u.IsAbs() || u.Host != "" || u.Path == "" || filepath.IsAbs(u.Path)) {
+		if err == nil && (u.IsAbs() || u.Host != "" || u.Path == "" || rootedLink(u.Path)) {
 			continue
 		}
 		refs = append(refs, fmt.Sprintf("L%d · %s", p.line+1, p.target))

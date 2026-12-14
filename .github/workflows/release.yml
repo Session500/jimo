@@ -36,6 +36,28 @@ jobs:
         name: Compare the desktop version with stable tags
         run: ruby .github/scripts/release-version.rb >> "$GITHUB_OUTPUT"
 
+  windows-tests:
+    needs: plan
+    if: github.event_name == 'pull_request' || needs.plan.outputs.publish == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./apps/desktop/...
+      - run: go vet ./apps/desktop/...
+
   package:
     needs: plan
     if: github.event_name == 'pull_request' || needs.plan.outputs.publish == 'true'
@@ -123,7 +145,7 @@ jobs:
           retention-days: 3
 
   publish:
-    needs: [plan, package]
+    needs: [plan, package, windows-tests]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     outputs:

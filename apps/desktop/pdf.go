@@ -344,7 +344,7 @@ func localChrome(ctx context.Context, dir string, content []byte, options ...str
 		"--disable-background-networking", "--disable-extensions", "--disable-sync", "--disable-component-update",
 		"--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + filepath.Join(dir, "profile")}
 	args = append(args, options...)
-	return exec.CommandContext(ctx, browser, append(args, (&url.URL{Scheme: "file", Path: filepath.ToSlash(path)}).String())...), nil
+	return exec.CommandContext(ctx, browser, append(args, localFileURL(path))...), nil
 }
 
 func printPDF(ctx context.Context, content []byte) ([]byte, error) {

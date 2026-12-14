@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -69,6 +70,15 @@ func TestEditedCodeFences(t *testing.T) {
 		m.TypeText("!", nil)
 		if parsed, err := rich.ParseMarkdown(m.State().Schema, m.value()); err != nil || parsed.ChildCount() != 1 || !parsed.FirstChild().Eq(m.State().Doc.FirstChild()) {
 			t.Fatalf("code no longer round trips %q %s %s", m.value(), m.JSON(), openText(t, m.value()).JSON())
+		}
+	}
+}
+
+func TestMarkdownLinkPaths(t *testing.T) {
+	for target, want := range map[string]bool{"../other.md": true, "notes.md#title": true, "/root/other.md": false, "file:///C:/notes.md": false} {
+		u, err := url.Parse(target)
+		if err != nil || markdownLink(u) != want {
+			t.Errorf("markdownLink(%q) should return %v", target, want)
 		}
 	}
 }

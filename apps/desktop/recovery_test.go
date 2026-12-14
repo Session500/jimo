@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -28,8 +29,17 @@ func TestDraftRecovery(t *testing.T) {
 	if availableDraft(fmt.Sprintf("draft-%d-live.json", os.Getpid())) || !availableDraft("kept-test.json") {
 		t.Fatal("draft ownership")
 	}
-	if info, err := os.Stat(path); err != nil || info.Mode().Perm()&0077 != 0 {
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() {
 		t.Fatal(info, err)
+	}
+	// Windows exposes the read-only attribute through FileMode. Access rights come from the parent directory's ACL.
+	if runtime.GOOS == "windows" {
+		if info.Mode().Perm()&0200 == 0 {
+			t.Fatal("draft is read-only")
+		}
+	} else if info.Mode().Perm()&0077 != 0 {
+		t.Fatal("draft is accessible to other users", info.Mode())
 	}
 	app := nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorWithData(cx, launchRequest{}, dir) }, nsgotest.Size(1100, 780), nsgotest.Locale("en"))
 	app.Press("id:file-menu")
@@ -80,7 +90,7 @@ func TestDropAndAttach(t *testing.T) {
 		t.Skip("uses mock file drop")
 	}
 	dir := t.TempDir()
-	path := filepath.Join(dir, "demo file.md")
+	path := filepath.Join(dir, "demo #文稿.md")
 	if err := os.WriteFile(path, []byte("# Drop\n\nLine"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +102,12 @@ func TestDropAndAttach(t *testing.T) {
 	if err := os.WriteFile(old, []byte("untouched"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	uri := func(p string) string { return (&url.URL{Scheme: "file", Path: p}).String() }
+	uri := func(p string) string {
+		return (&url.URL{Scheme: "file", Path: "/" + strings.TrimPrefix(filepath.ToSlash(p), "/")}).String()
+	}
+	if got := imageURI(path, "Icon.png"); got != uri(old) {
+		t.Errorf("image URL = %q, want %q", got, uri(old))
+	}
 	app := nsgotest.Start(t, root, nsgotest.Size(1100, 780), nsgotest.Locale("en"))
 	app.DropFiles("id:workspace", uri(path))
 	app.Find("id:section-0 >> text:Drop")

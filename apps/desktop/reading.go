@@ -75,7 +75,7 @@ func markdownLink(u *url.URL) bool {
 	}
 	switch strings.ToLower(filepath.Ext(u.Path)) {
 	case ".md", ".markdown", ".mdown":
-		return !filepath.IsAbs(u.Path)
+		return !rootedLink(u.Path)
 	}
 	return false
 }
