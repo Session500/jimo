@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { actions, commandFor, type Action } from '../product'
-import { Command } from '../shared'
+import { Command, ShellCode } from '../shared'
 import { pageHead } from '../seo'
 
 export const Route = createFileRoute('/cli')({
@@ -59,7 +59,7 @@ function CLI() {
       <Command text="jimo open --focus --line 12 --wait notes.md"/>
       <p>从标准输入读取 Markdown 并导出 HTML。</p>
       <Command text={"printf '%s\\n' '# 写作手记' | jimo export - -o notes.html"}/>
-      <p>运行 <code>jimo --help</code> 查看全部参数。</p>
+      <p>运行 <ShellCode text="jimo --help"/> 查看全部参数。</p>
     </section>
   </main>
 }

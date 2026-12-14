@@ -130,7 +130,13 @@ body:has(dialog[open]) { overflow: hidden }
 .terminal a, .doc section a { color: var(--accent); font-weight: 500 }
 .terminal a:hover, .doc section a:hover { text-decoration: underline }
 .terminal pre { background: #0a1530; color: white; padding: 28px 40px; line-height: 2.1; border-radius: 12px; font-size: 15px; overflow: auto }
-.terminal pre span { color: #afa4ff }
+.shell .hljs-meta, .shell .hljs-operator { color: #abb6d4 }
+.shell .hljs-built_in { color: #86dafa; font-weight: 600 }
+.shell .hljs-keyword { color: #c7b1ff }
+.shell .hljs-attr, .shell .hljs-variable { color: #ffcb85 }
+.shell .hljs-string { color: #91e6bd }
+p .shell .hljs-built_in { color: #125782 }
+p .shell .hljs-attr { color: #913b0c }
 footer { gap: 24px; font-size: 14px; color: var(--muted); padding: 30px 0 36px; border-top: 1px solid var(--border) }
 footer span { margin-right: auto }
 .doc { width: min(720px, 89%); margin: 65px auto 100px; line-height: 1.85; overflow-wrap: anywhere }
@@ -154,7 +160,7 @@ kbd { border: 1px solid var(--border); white-space: nowrap }
 .command code { font-size: 14px; white-space: pre-wrap }
 .command button { padding: 8px; white-space: nowrap; font-size: 12px }
 .command button:hover { color: #c1baff }
-.command span:not(:empty) { margin-left: 5px }
+.command button span:not(:empty) { margin-left: 5px }
 .fields { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; font-weight: 500 }
 .fields input, select, .search { display: block; margin-top: 6px; height: 46px; padding-inline: 14px; border-radius: 8px; border: 1px solid var(--border); background: white; width: 100% }
 .fields label { min-width: 0 }

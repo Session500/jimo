@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { commandFor, releaseFrom } from '../src/product.ts'
+import { highlightCommand } from '../src/shell.ts'
+
+test('highlight shell commands while escaping user-supplied paths', () => {
+  const result = highlightCommand('$ jimo open --source -- \'<notes>.md\'')
+  assert.match(result, /hljs-built_in">jimo</)
+  assert.match(result, /hljs-keyword">open</)
+  assert.match(result, /hljs-attr">--source</)
+  assert.match(result, /hljs-string"/)
+  assert.ok(result.includes('&lt;notes&gt;.md'))
+  assert.ok(!result.includes('<notes>'))
+  assert.ok(highlightCommand('shasum -a 256 jimo-1.0.0-macos-universal.dmg').endsWith(' jimo-1.0.0-macos-universal.dmg'))
+})
 
 function published(version) {
   const files = [

@@ -3,7 +3,7 @@ import { useHotkey } from '@tanstack/react-hotkeys'
 import { useCreateStore, useSelector } from '@tanstack/react-store'
 import { ArrowRight, ChevronRight, CodeXml, Download, Feather, Maximize2, PenLine, Scan, SquareTerminal, X } from 'lucide-react'
 import { useRef } from 'react'
-import { useRelease } from '../shared'
+import { ShellCode, useRelease } from '../shared'
 import { repo } from '../product'
 import { pageHead } from '../seo'
 
@@ -72,7 +72,7 @@ function Home() {
         <p>打开文稿、提取大纲，或将 Markdown 导出为 HTML。</p>
         <Link to="/cli/">生成命令 <ArrowRight size={16}/></Link>
       </div>
-      <pre><span>$</span> jimo open notes.md{'\n'}<span>$</span> jimo outline notes.md --json{'\n'}<span>$</span> jimo export notes.md -o notes.html</pre>
+      <pre><ShellCode text={'$ jimo open notes.md\n$ jimo outline notes.md --json\n$ jimo export notes.md -o notes.html'}/></pre>
     </section>
   </main>
 }
