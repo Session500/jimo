@@ -219,6 +219,7 @@ objectsLinks: "Nesneler ve bağlantılar"
 otherContent: "Diğer içerikler"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Güncellemeleri otomatik olarak denetle"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Düzenle"
   window: "Pencere"

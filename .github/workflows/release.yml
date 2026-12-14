@@ -27,6 +27,7 @@ jobs:
     outputs:
       version: ${{ steps.plan.outputs.version }}
       publish: ${{ steps.plan.outputs.publish }}
+      appcast: ${{ steps.plan.outputs.appcast }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,6 +79,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ matrix.platform == 'macos' && '0' || '1' }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -125,6 +127,7 @@ jobs:
       - name: Sign and notarize for release
         if: matrix.platform == 'macos' && github.event_name != 'pull_request' && needs.plan.outputs.publish == 'true'
         env:
+          NSGO_UPDATES_KEY: ${{ secrets.NSGO_UPDATES_KEY }}
           MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
           APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
@@ -134,7 +137,12 @@ jobs:
       - name: Checksum release assets
         if: matrix.platform != 'ios' && needs.plan.outputs.publish == 'true'
         working-directory: dist/release
-        run: shasum -a 256 jimo-* > "checksums-${{ matrix.platform }}"
+        run: |
+          files=(jimo-*)
+          if [[ -f appcast-macos_universal.xml ]]; then
+            files+=(appcast-macos_universal.xml)
+          fi
+          shasum -a 256 "${files[@]}" > "checksums-${{ matrix.platform }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.platform != 'ios' && needs.plan.outputs.publish == 'true'
         with:
@@ -162,10 +170,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          APPCAST: ${{ needs.plan.outputs.appcast }}
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           prefix="jimo-$VERSION"
           files=("$prefix-macos-universal.dmg" "$prefix-android-arm64.apk")
+          if [[ "$APPCAST" == true ]]; then
+            files+=(appcast-macos_universal.xml)
+          fi
           for arch in x64 arm64; do
             files+=("$prefix-windows-$arch-setup.exe" "$prefix-linux-$arch.deb" "$prefix-linux-$arch.tar.gz")
           done

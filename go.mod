@@ -9,6 +9,7 @@ require (
 	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261213.0.20261213153426-965fd5992551
 	github.com/tetratelabs/wazero v1.12.0
 	github.com/yuin/goldmark v1.8.7
+	golang.org/x/mod v0.43.0
 	golang.org/x/text v0.44.0
 	rsc.io/pdf v0.1.1
 )
@@ -25,7 +26,6 @@ require (
 	github.com/makiuchi-d/gozxing v0.1.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/image v0.48.0 // indirect
-	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.48.0 // indirect

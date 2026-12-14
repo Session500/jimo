@@ -219,6 +219,7 @@ objectsLinks: "Objectes i enllaços"
 otherContent: "Altres continguts"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Comprova si hi ha actualitzacions automàticament"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Edició"
   window: "Finestra"

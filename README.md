@@ -46,6 +46,8 @@ Use `-` as the input for `open`, `outline`, `stats` or `export` to read from a p
 
 Markdown remains the default for new drafts. Jimo also edits UTF-8 text and LaTeX source, reads PDFs locally and opens Word documents for review. Importing a DOCX creates a separate Markdown draft. See [format support and limitations](apps/desktop/README.md#document-formats) before working with a published release.
 
+On macOS, builds after 0.3.1 include **Jimo → Check for Updates…** and an automatic check preference. [How Mac updates and reading position recovery work](apps/desktop/README.md#mac-updates).
+
 ## Development
 
 | Path | Contents |
@@ -91,6 +93,14 @@ The Website workflow deploys `apps/web/dist/client/` through GitHub Pages after 
 To release Jimo, bump `version` in `apps/desktop/nsgo.yaml` and the CLI version in `apps/desktop/cli.go` together. Use `MAJOR.MINOR.PATCH` without a leading `v`. Pull requests check the build without signing credentials.
 
 On pushes to `main`, Release builds all five targets when the version exceeds the highest stable tag. It verifies the eight public packages against their build checksums, tags the tested commit and publishes the files with `SHA256SUMS`. Run Release on `main` to retry a failed build before publication. Existing versions are skipped.
+
+### Mac update distribution
+
+Without a pinned public update key, Jimo offers the stable GitHub release page. To enable in-app installation, the release maintainer sets the Ed25519 public key in `updates.key` in [nsgo.yaml](apps/desktop/nsgo.yaml) and stores its matching secret as `NSGO_UPDATES_KEY` in the release repository. Keep the secret out of the working tree. The update key is separate from the Apple signing identity. Preserve the same key across releases so installed apps can verify their successors.
+
+The Mac packaging script selects the direct channel only when the public key is present. It embeds Sparkle, adds recent commit subjects as release notes and checks the feed URL and daily schedule in the packaged app. A signed release then verifies the update signature against the final universal DMG before including `appcast-macos_universal.xml` in the release and checksum list. A configured release fails if its key or feed is missing or invalid. Pull requests never receive release secrets. Upgrading from a build without Sparkle requires one manual installation.
+
+### Mobile distribution
 
 Android uses a base64 PKCS#12 keystore in `ANDROID_KEYSTORE_BASE64`, alias `jimo`, with the same `ANDROID_KEYSTORE_PASSWORD` for both the key and the store. Preserve the original key for updates. The workflow checks the APK signer against that key before upload.
 

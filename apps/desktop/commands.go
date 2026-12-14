@@ -283,11 +283,15 @@ func (w *workspace) bindMenu() {
 				}
 			}
 		}
-		items := []desktop.MenuItem{{Label: "Jimo", Items: []desktop.MenuItem{{Role: desktop.MenuAbout}, {Label: m.Language(), Disabled: target.blocked || target.proof != nil || target.copy != nil, OnSelect: func() {
+		app := []desktop.MenuItem{{Role: desktop.MenuAbout}}
+		app = append(app, w.updateMenu(target)...)
+		app = append(app, desktop.MenuItem{Label: m.Language(), Disabled: target.blocked || target.proof != nil || target.copy != nil, OnSelect: func() {
 			if target == w.front() && !w.pending {
 				w.choosingLanguage.Set(true)
 			}
-		}}, {Separator: true}, {Role: desktop.MenuServices}, {Role: desktop.MenuHide}, {Role: desktop.MenuHideOthers}, {Role: desktop.MenuShowAll}, {Separator: true}, {Role: desktop.MenuQuit}}}}
+		}})
+		app = append(app, []desktop.MenuItem{{Separator: true}, {Role: desktop.MenuServices}, {Role: desktop.MenuHide}, {Role: desktop.MenuHideOthers}, {Role: desktop.MenuShowAll}, {Separator: true}, {Role: desktop.MenuQuit}}...)
+		items := []desktop.MenuItem{{Label: "Jimo", Items: app}}
 		items = append(items, groups...)
 		items = append(items, desktop.MenuItem{Role: desktop.MenuWindowMenu, Items: []desktop.MenuItem{{Role: desktop.MenuMinimize}, {Role: desktop.MenuZoom}, {Role: desktop.MenuToggleFullScreen}, {Role: desktop.MenuBringAllToFront}}}, desktop.MenuItem{Role: desktop.MenuHelpMenu})
 		desktop.SetApplicationMenu(w.cx, items)

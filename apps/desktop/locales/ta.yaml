@@ -219,6 +219,7 @@ objectsLinks: "பொருட்களும் இணைப்புகளு�
 otherContent: "பிற உள்ளடக்கம்"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "புதுப்பிப்புகளைத் தானாகச் சரிபார்"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "செய்தி"
   window: "இலக்கு"

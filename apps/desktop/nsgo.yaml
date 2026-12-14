@@ -3,6 +3,18 @@ id: dev.nsgo.jimo
 version: 0.3.1
 icon: {png: assets/Icon.png}
 
+release:
+  github: nsgo-dev/jimo
+
+# The Mac release job selects direct only after a maintainer pins the
+# public Ed25519 key here. Other targets keep their distribution channel.
+updates:
+  channel: none
+  key: ""
+  automatic: true
+  automatic_downloads: false
+  interval: 24h
+
 dev:
   target: native
 
@@ -16,8 +28,8 @@ linux:
 
 licenses:
   notices:
-    - {name: KaTeX, license: MIT, source: https://github.com/KaTeX/KaTeX, path: assets/renderer/katex.LICENSE}
-    - {name: Mermaid, license: MIT, source: https://github.com/mermaid-js/mermaid, path: assets/renderer/mermaid.LICENSE}
+    - {name: KaTeX, license: MIT, source: "https://github.com/KaTeX/KaTeX", path: assets/renderer/katex.LICENSE}
+    - {name: Mermaid, license: MIT, source: "https://github.com/mermaid-js/mermaid", path: assets/renderer/mermaid.LICENSE}
     - {path: assets/renderer/mermaid.NOTICES}
 
 file_types:

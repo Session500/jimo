@@ -219,6 +219,7 @@ objectsLinks: "Objektumok és hivatkozások"
 otherContent: "Egyéb tartalom"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Frissítések automatikus keresése"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Szerkesztés"
   window: "Ablak"

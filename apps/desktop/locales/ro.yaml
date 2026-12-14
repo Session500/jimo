@@ -219,6 +219,7 @@ objectsLinks: "Obiecte și linkuri"
 otherContent: "Alt conținut"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Caută automat actualizări"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Editează"
   window: "Fereastră"

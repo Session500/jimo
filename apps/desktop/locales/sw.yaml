@@ -219,6 +219,7 @@ objectsLinks: "Vipengee na viungo"
 otherContent: "Maudhui mengine"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Tafuta masasisho kiotomatiki"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Hariri"
   window: "Dirisha"

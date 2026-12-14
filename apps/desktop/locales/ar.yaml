@@ -219,6 +219,7 @@ objectsLinks: "العناصر والروابط"
 otherContent: "محتوى آخر"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "البحث عن التحديثات تلقائيًا"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "تعديل"
   window: "نافذة"

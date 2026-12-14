@@ -219,6 +219,7 @@ objectsLinks: "物件和連結"
 otherContent: "其他內容"
 
 # NSGo 4b75aaa7fbba · https://github.com/nsgo-dev/nsgo/issues/4255
+automaticUpdates: "自動檢查更新"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "編輯"
   window: "視窗"

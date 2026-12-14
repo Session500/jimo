@@ -35,6 +35,7 @@ func usage() string {
 type launchRequest struct {
 	doc                     *document
 	source, focus, separate bool
+	fileHandoff             bool
 	line                    int
 }
 

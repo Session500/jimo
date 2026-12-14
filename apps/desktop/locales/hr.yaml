@@ -219,6 +219,7 @@ objectsLinks: "Objekti i poveznice"
 otherContent: "Ostali sadržaj"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Automatski provjeravaj ažuriranja"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Uredi"
   window: "Prozor"

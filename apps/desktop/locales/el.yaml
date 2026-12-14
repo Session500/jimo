@@ -219,6 +219,7 @@ objectsLinks: "Αντικείμενα και σύνδεσμοι"
 otherContent: "Άλλο περιεχόμενο"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Αυτόματος έλεγχος για ενημερώσεις"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Επεξεργασία"
   window: "Παράθυρο"

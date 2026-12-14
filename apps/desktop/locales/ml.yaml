@@ -219,6 +219,7 @@ objectsLinks: "ഒബ്‌ജക്റ്റുകളും ലിങ്കു�
 otherContent: "മറ്റ് ഉള്ളടക്കം"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "അപ്‌ഡേറ്റുകൾ സ്വയമേവ പരിശോധിക്കുക"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "സംശോധിക്കുക"
   window: "വീതി"

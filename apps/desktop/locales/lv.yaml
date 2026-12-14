@@ -219,6 +219,7 @@ objectsLinks: "Objekti un saites"
 otherContent: "Cits saturs"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Automātiski pārbaudīt atjauninājumus"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Rediģēt"
   window: "Logrājs"

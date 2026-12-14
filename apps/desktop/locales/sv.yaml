@@ -219,6 +219,7 @@ objectsLinks: "Objekt och länkar"
 otherContent: "Övrigt innehåll"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Sök automatiskt efter uppdateringar"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Redigera"
   window: "Fönster"

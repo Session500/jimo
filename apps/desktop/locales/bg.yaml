@@ -219,6 +219,7 @@ objectsLinks: "Обекти и връзки"
 otherContent: "Друго съдържание"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Автоматична проверка за актуализации"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Редактирай"
   window: "Профил"

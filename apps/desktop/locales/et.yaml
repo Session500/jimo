@@ -219,6 +219,7 @@ objectsLinks: "Objektid ja lingid"
 otherContent: "Muu sisu"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Otsi värskendusi automaatselt"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Muuda"
   window: "Aken"

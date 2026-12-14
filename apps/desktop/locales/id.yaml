@@ -219,6 +219,7 @@ objectsLinks: "Objek dan tautan"
 otherContent: "Konten lain"
 
 # Shared controls for the pinned NSGo version.
+automaticUpdates: "Periksa pembaruan secara otomatis"
 github.com/nsgo-dev/nsgo/desktop/locales:
   edit: "Edit"
   window: "Jendela"
