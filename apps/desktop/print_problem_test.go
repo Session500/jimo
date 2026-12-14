@@ -111,7 +111,7 @@ func TestPrintRepair(t *testing.T) {
 	app.Press("id:print-image")
 	app.WaitFor("id:use-0", time.Second)
 	app.Press("id:apply-review")
-	app.WaitFor("id:source", time.Second)
+	app.WaitFor("id:writing", time.Second)
 	app.Advance(400 * time.Millisecond)
 	app.Key("mod+shift+c")
 	want := strings.TrimSuffix(d.original, "lost.png)\n") + imageLink(filepath.Base(img)) + ")\n"
@@ -135,12 +135,12 @@ func TestPrintReturn(t *testing.T) {
 	}
 	captureTest(t, app, "pdf-return-ar")
 	app.Press("id:print-source")
-	app.WaitFor("id:source", time.Second)
+	app.WaitFor("id:writing", time.Second)
 	app.Advance(400 * time.Millisecond)
 	if nsgotest.Target() == "" {
 		app.Key("shift+right")
 		app.Key("mod+shift+c")
-		if app.Clipboard != "[" {
+		if app.Clipboard != "[m](notes.md)" {
 			t.Fatalf("jumped to %q", app.Clipboard)
 		}
 	}

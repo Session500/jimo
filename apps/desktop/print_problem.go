@@ -135,7 +135,7 @@ func (w *workspace) printFailure(p *proof, area core.Style) core.Node {
 				return
 			}
 			w.preview.Set(nil)
-			w.returnToSource(loc.line)
+			w.jump(loc.line)
 		}})
 		if loc.image != nil {
 			nodes = append(nodes, ui.Button{TestID: "print-image", Text: w.msg().ReplaceImage(), OnPress: func() { w.replaceProofImage(p) }})
@@ -146,14 +146,7 @@ func (w *workspace) printFailure(p *proof, area core.Style) core.Node {
 
 // The modal keeps keyboard focus until its closing animation finishes.
 func (w *workspace) focusAfterProof() {
-	if w.source.GetUntracked() && !w.comparing.GetUntracked() && w.preview.GetUntracked() == nil && w.missing.GetUntracked() == nil {
+	if !w.comparing.GetUntracked() && w.preview.GetUntracked() == nil && w.missing.GetUntracked() == nil {
 		w.focusEditor()
 	}
-}
-
-func (w *workspace) returnToSource(line int) {
-	if !w.source.GetUntracked() {
-		w.showSourceLine(line)
-	}
-	w.jump(line)
 }

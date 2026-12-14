@@ -103,7 +103,7 @@ func (d *pdfDocument) render(index, width int) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-func (d *pdfDocument) position(page requests.Page, p point) (point, error) {
+func (d *pdfDocument) position(page requests.Page, p Point) (Point, error) {
 	// Map normalized display coordinates through PDFium's crop and rotation transform.
 	const extent = 1 << 20
 	r, err := d.engine.FPDF_DeviceToPage(&requests.FPDF_DeviceToPage{
@@ -111,32 +111,57 @@ func (d *pdfDocument) position(page requests.Page, p point) (point, error) {
 		DeviceX: int(math.Round(p.X * extent)), DeviceY: int(math.Round(p.Y * extent)),
 	})
 	if err != nil {
-		return point{}, ErrPage
+		return Point{}, ErrPage
 	}
-	return point{r.PageX, r.PageY}, nil
+	return Point{r.PageX, r.PageY}, nil
 }
 
-func (d *pdfDocument) text(index int, selection *drag) (string, error) {
+func (d *pdfDocument) text(index int, pick *pick) (Selection, error) {
 	page := d.page(index)
 	text, err := d.engine.FPDFText_LoadPage(&requests.FPDFText_LoadPage{Page: page})
 	if err != nil {
-		return "", ErrPage
+		return Selection{}, ErrPage
 	}
 	defer d.engine.FPDFText_ClosePage(&requests.FPDFText_ClosePage{TextPage: text.TextPage})
 	n, err := d.engine.FPDFText_CountChars(&requests.FPDFText_CountChars{TextPage: text.TextPage})
 	if err != nil || n.Count < 0 {
-		return "", ErrPage
+		return Selection{}, ErrPage
 	}
-	const maxText = 8 << 20
-	if n.Count > maxText {
-		return "", ErrLimit
+	if n.Count > MaxSelectionBytes {
+		return Selection{}, ErrLimit
 	}
 	if n.Count == 0 {
-		return "", nil
+		return Selection{}, nil
 	}
+	r, err := d.engine.FPDFText_GetText(&requests.FPDFText_GetText{TextPage: text.TextPage, Count: n.Count})
+	if err != nil {
+		return Selection{}, ErrPage
+	}
+	if len(r.Text) > MaxSelectionBytes {
+		return Selection{}, ErrLimit
+	}
+	if pick == nil || r.Text == "" {
+		return Selection{Text: r.Text}, nil
+	}
+	// PDFium separates internal character indices from exported text indices.
+	tp := text.TextPage
 	start, end := 0, n.Count-1
-	if selection != nil {
-		charAt := func(p point) int {
+	if pick.end > 0 {
+		a, b, err := pick.offsets(r.Text)
+		if err != nil {
+			return Selection{}, err
+		}
+		first, err := d.engine.FPDFText_GetCharIndexFromTextIndex(&requests.FPDFText_GetCharIndexFromTextIndex{TextPage: tp, NTextIndex: a})
+		if err != nil {
+			return Selection{}, ErrPage
+		}
+		last, err := d.engine.FPDFText_GetCharIndexFromTextIndex(&requests.FPDFText_GetCharIndexFromTextIndex{TextPage: tp, NTextIndex: b - 1})
+		if err != nil {
+			return Selection{}, ErrPage
+		}
+		start, end = first.CharIndex, last.CharIndex
+	} else {
+		charAt := func(p Point) int {
 			pos, err := d.position(page, p)
 			if err != nil {
 				return -1
@@ -149,22 +174,65 @@ func (d *pdfDocument) text(index int, selection *drag) (string, error) {
 			}
 			return hit.CharIndex
 		}
-		start, end = charAt(selection.from), charAt(selection.to)
+		if pick.from != nil {
+			start = charAt(*pick.from)
+		}
+		if pick.to != nil {
+			end = charAt(*pick.to)
+		}
 		if start < 0 || end < 0 {
-			return "", nil
+			return Selection{}, nil
 		}
 		if start > end {
 			start, end = end, start
 		}
 	}
-	r, err := d.engine.FPDFText_GetText(&requests.FPDFText_GetText{TextPage: text.TextPage, StartIndex: start, Count: end - start + 1})
+	if start < 0 || end < start || end >= n.Count {
+		return Selection{}, ErrPage
+	}
+	first, err := d.engine.FPDFText_GetTextIndexFromCharIndex(&requests.FPDFText_GetTextIndexFromCharIndex{TextPage: tp, NCharIndex: start})
 	if err != nil {
-		return "", ErrPage
+		return Selection{}, ErrPage
 	}
-	if len(r.Text) > maxText {
-		return "", ErrLimit
+	last, err := d.engine.FPDFText_GetTextIndexFromCharIndex(&requests.FPDFText_GetTextIndexFromCharIndex{TextPage: tp, NCharIndex: end})
+	if err != nil {
+		return Selection{}, ErrPage
 	}
-	return r.Text, nil
+	s, err := fragment(r.Text, first.TextIndex, last.TextIndex+1)
+	if err != nil || pick.end > 0 && (s.Start != pick.start || s.End != pick.end) {
+		return Selection{}, ErrPage
+	}
+	boxes, err := d.engine.FPDFText_CountRects(&requests.FPDFText_CountRects{TextPage: tp, StartIndex: start, Count: end - start + 1})
+	if err != nil || boxes.Count < 0 {
+		return Selection{}, ErrPage
+	}
+	if boxes.Count > MaxSelectionBoxes {
+		return Selection{}, ErrLimit
+	}
+	display := func(x, y float64) (Point, error) {
+		const extent = 1 << 20
+		pt, err := d.engine.FPDF_PageToDevice(&requests.FPDF_PageToDevice{Page: page, SizeX: extent, SizeY: extent, PageX: x, PageY: y})
+		if err != nil {
+			return Point{}, ErrPage
+		}
+		return Point{float64(pt.DeviceX) / extent, float64(pt.DeviceY) / extent}, nil
+	}
+	for i := 0; i < boxes.Count; i++ {
+		box, err := d.engine.FPDFText_GetRect(&requests.FPDFText_GetRect{TextPage: tp, Index: i})
+		if err != nil {
+			return Selection{}, ErrPage
+		}
+		a, err := display(box.Left, box.Top)
+		if err != nil {
+			return Selection{}, err
+		}
+		b, err := display(box.Right, box.Bottom)
+		if err != nil {
+			return Selection{}, err
+		}
+		s.add(a, b)
+	}
+	return s, nil
 }
 
 func (d *pdfDocument) target(dest *references.FPDF_DEST) (int, bool) {
@@ -178,7 +246,7 @@ func (d *pdfDocument) target(dest *references.FPDF_DEST) (int, bool) {
 	return result.Index, true
 }
 
-func (d *pdfDocument) destination(index int, p point) (int, bool) {
+func (d *pdfDocument) destination(index int, p Point) (int, bool) {
 	page := d.page(index)
 	pos, err := d.position(page, p)
 	if err != nil {

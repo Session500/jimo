@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"jimo/apps/desktop/internal/pages"
+
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
@@ -57,13 +59,28 @@ const (
 	wholeRow
 )
 
+func (w *workspace) clipOrigin(src string) excerpt {
+	return excerpt{format: w.file.format, line: w.line(), name: w.name(), path: w.file.path, origin: w.origin, version: w.file.version(src), disk: w.file.version(w.file.original)}
+}
+
+func (c excerpt) withPage(s pages.Selection) excerpt {
+	c.line, c.from, c.to, c.body = s.Page, s.Start, s.End, s.Text
+	return c
+}
+
 func (w *workspace) capture(scope clipScope) excerpt {
 	src := w.value()
-	line := w.line()
-	c := excerpt{format: w.file.format, line: line, name: w.name(), path: w.file.path, origin: w.origin, version: w.file.version(src), disk: w.file.version(w.file.original)}
+	c := w.clipOrigin(src)
+	line := c.line
 	if c.format != mdFormat {
 		if scope != currentClip {
 			return excerpt{}
+		}
+		if p := w.pages; p != nil && !p.textMode {
+			if !p.canCopy() || len(p.selection) != 1 {
+				return excerpt{}
+			}
+			return c.withPage(p.selection[0])
 		}
 		c.body = w.selectionText()
 		ref := &w.code
@@ -203,20 +220,40 @@ func (w *workspace) showClips() {
 }
 
 func (w *workspace) addClip(scope clipScope) {
-	c := w.capture(scope)
-	if strings.TrimSpace(c.body) == "" {
-		w.message(w.msg().ClipEmpty())
+	// 跨页摘录逐页保留来源。单条摘录的替换不能悄悄截取第一页。
+	var items []excerpt
+	if p := w.pages; p != nil && !p.textMode && p.canCopy() && scope == currentClip {
+		c := w.clipOrigin(w.value())
+		for _, s := range p.selection {
+			items = append(items, c.withPage(s))
+		}
+	} else {
+		items = []excerpt{w.capture(scope)}
+	}
+	before := len(w.clips.items)
+	duplicate := false
+	for _, c := range items {
+		if strings.TrimSpace(c.body) == "" {
+			continue
+		}
+		if slices.ContainsFunc(w.clips.items, func(old excerpt) bool {
+			return w.ownsClip(old) && (c.format == mdFormat || c.from == old.from) && c.line == old.line && c.body == old.body && c.title == old.title
+		}) {
+			duplicate = true
+			continue
+		}
+		w.clips.items = append(w.clips.items, c)
+	}
+	if len(w.clips.items) == before {
+		if duplicate {
+			w.message(w.msg().AlreadyAdded())
+		} else {
+			w.message(w.msg().ClipEmpty())
+		}
 		return
 	}
-	w.showClips()
-	for _, old := range w.clips.items {
-		if w.ownsClip(old) && (c.format == mdFormat || c.from == old.from) && c.line == old.line && c.body == old.body && c.title == old.title {
-			w.message(w.msg().AlreadyAdded())
-			return
-		}
-	}
-	w.clips.items = append(w.clips.items, c)
 	w.clipsChanged()
+	w.message("✓  " + w.msg().Clips())
 }
 
 // All open and closed sources are checked again just before handing off Markdown.
@@ -434,10 +471,7 @@ func (w *workspace) bindClips(path, src string) {
 
 func (w *workspace) selectionText() string {
 	if p := w.pages; p != nil {
-		if !p.canCopy() || !p.textMode || p.text == "" {
-			return ""
-		}
-		return p.code.SelectedText()
+		return p.selectedText()
 	}
 	if w.file.format == legacyWord || !w.source.GetUntracked() {
 		return ""

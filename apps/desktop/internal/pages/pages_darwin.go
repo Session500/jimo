@@ -102,28 +102,122 @@ func readString(ns objc.ID, limit int) (string, error) {
 	return string(unsafe.Slice(p, n)), nil
 }
 
-func (d pdfDocument) text(index int, selection *drag) (string, error) {
+type nsRange struct{ Location, Length uintptr }
+
+func (d pdfDocument) text(index int, pick *pick) (Selection, error) {
 	defer pool()()
 	page := d.page(index)
 	if page == 0 {
-		return "", ErrPage
+		return Selection{}, ErrPage
 	}
-	const maxText = 8 << 20
-	if page.Send(sel("numberOfCharacters")) > maxText {
-		return "", ErrLimit
+	count := page.Send(sel("numberOfCharacters"))
+	if count > MaxSelectionBytes {
+		return Selection{}, ErrLimit
 	}
-	target := page
-	if selection != nil {
-		box, err := pageBox(page)
-		if err != nil {
-			return "", err
+	text, err := readString(page.Send(sel("string")), MaxSelectionBytes)
+	if pick == nil || err != nil || text == "" {
+		return Selection{Text: text}, err
+	}
+	b, err := pageBox(page)
+	if err != nil {
+		return Selection{}, err
+	}
+	var target objc.ID
+	if pick.from != nil || pick.to != nil {
+		// A point just outside a glyph is still a valid drag endpoint.
+		endpoint := func(p *Point, index uintptr) Point {
+			if p != nil {
+				return b.position(*p)
+			}
+			r := objc.Send[rect](page, sel("characterBoundsAtIndex:"), index)
+			fraction := 0.25
+			if index > 0 {
+				fraction = 0.75
+			}
+			return Point{r.X + r.Width*fraction, r.Y + r.Height/2}
 		}
-		target = page.Send(sel("selectionFromPoint:toPoint:"), box.position(selection.from), box.position(selection.to))
+		if count == 0 {
+			return Selection{}, nil
+		}
+		target = page.Send(sel("selectionFromPoint:toPoint:"), endpoint(pick.from, 0), endpoint(pick.to, uintptr(count-1)))
+	} else {
+		start, end := 0, int(count)
+		if pick.end > 0 {
+			start, end, err = pick.offsets(text)
+		}
+		if err != nil || start < 0 || end <= start || end > int(count) {
+			return Selection{}, ErrPage
+		}
+		target = page.Send(sel("selectionForRange:"), nsRange{uintptr(start), uintptr(end - start)})
 	}
-	return readString(target.Send(sel("string")), maxText)
+	if target == 0 {
+		return Selection{}, nil
+	}
+	ranges := target.Send(sel("numberOfTextRangesOnPage:"), page)
+	if ranges == 0 {
+		return Selection{}, nil
+	}
+	if ranges != 1 {
+		return Selection{}, ErrPage
+	}
+	span := objc.Send[nsRange](target, sel("rangeAtIndex:onPage:"), uintptr(0), page)
+	if span.Location > uintptr(count) || span.Length > uintptr(count)-span.Location {
+		return Selection{}, ErrPage
+	}
+	if (pick.from == nil) != (pick.to == nil) {
+		if pick.from == nil {
+			span.Length += span.Location
+			span.Location = 0
+		}
+		if pick.to == nil {
+			span.Length = uintptr(count) - span.Location
+		}
+		target = page.Send(sel("selectionForRange:"), span)
+	}
+	s, err := fragment(text, int(span.Location), int(span.Location+span.Length))
+	if err != nil {
+		return Selection{}, err
+	}
+	// PDFKit may include a synthetic line break after the last glyph.
+	// Preserve the exact search or excerpt offsets, including intentional breaks.
+	if pick.end > 0 {
+		if s.Start != pick.start || s.End < pick.end || strings.Trim(text[pick.end:s.End], "\r\n") != "" {
+			return Selection{}, ErrPage
+		}
+		s.End = pick.end
+		s.Text = s.Text[:s.End-s.Start]
+	} else if pick.to != nil {
+		s.Text = strings.TrimRight(s.Text, "\r\n")
+		s.End = s.Start + len(s.Text)
+	}
+	lines := target.Send(sel("selectionsByLine"))
+	n := int(lines.Send(sel("count")))
+	if n > MaxSelectionBoxes {
+		return Selection{}, ErrLimit
+	}
+	for i := 0; i < n; i++ {
+		line := lines.Send(sel("objectAtIndex:"), uintptr(i))
+		r := objc.Send[rect](line, sel("boundsForPage:"), page)
+		s.add(b.display(r.X, r.Y), b.display(r.X+r.Width, r.Y+r.Height))
+	}
+	return s, nil
 }
 
-func (d pdfDocument) destination(index int, p point) (int, bool) {
+// Inverse of box.position, with PDFKit's page-space origin.
+func (b box) display(x, y float64) Point {
+	x, y = (x-b.X)/b.Width, (y-b.Y)/b.Height
+	switch b.rotation {
+	case 90:
+		return Point{y, x}
+	case 180:
+		return Point{1 - x, y}
+	case 270:
+		return Point{1 - y, 1 - x}
+	}
+	return Point{x, 1 - y}
+}
+
+func (d pdfDocument) destination(index int, p Point) (int, bool) {
 	defer pool()()
 	page := d.page(index)
 	if page == 0 {

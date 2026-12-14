@@ -114,7 +114,7 @@ func (w *workspace) linkRepairDialog() core.Node {
 				if l == nil || w.value() != l.source {
 					return
 				}
-				w.returnToSource(l.line)
+				w.jump(l.line)
 			}},
 		}}
 }

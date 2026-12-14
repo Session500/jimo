@@ -55,7 +55,7 @@ func TestReviewApplyUndo(t *testing.T) {
 	app.Press("id:use-0")
 	captureTest(t, app, "revision")
 	app.Press("id:apply-review")
-	app.WaitFor("id:source", time.Second)
+	app.WaitFor("id:writing", time.Second)
 	app.Advance(250 * time.Millisecond)
 	if nsgotest.Target() == "" {
 		app.Key("mod+shift+c")
@@ -63,7 +63,6 @@ func TestReviewApplyUndo(t *testing.T) {
 			t.Fatalf("selection: %q (alerts: %v)", app.Clipboard, app.Alerts())
 		}
 	}
-	app.Key("mod+/")
 	app.WaitFor("id:rich-editor-content >> text:one", time.Second)
 	app.Key("mod+z")
 	app.WaitFor("id:rich-editor-content >> text:ONE", time.Second)
@@ -154,7 +153,7 @@ func TestRepairAnchor(t *testing.T) {
 	app.Press("id:review-link")
 	app.WaitFor("id:use-0", time.Second)
 	app.Press("id:apply-review")
-	app.WaitFor("id:source", time.Second)
+	app.WaitFor("id:writing", time.Second)
 	app.Advance(350 * time.Millisecond)
 	if nsgotest.Target() == "" {
 		app.Key("mod+shift+c")

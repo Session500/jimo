@@ -17,8 +17,7 @@ type raster struct {
 
 func (p *pageReader) fit() {
 	p.fitted = true
-	p.textMode = false
-	p.request(p.index)
+	p.resize()
 }
 
 // Keep one anchor raster and let NSGo retire the other rows as they
@@ -38,7 +37,7 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 	}
 	width = max(160, width)
 	seq := p.requestID.Load()
-	list := core.List{TestID: "page-list", Count: p.doc.Count, InitialScrollIndex: p.index, MaxCells: 1, Gap: 12,
+	list := core.List{Ref: &p.list, TestID: "page-list", Count: p.doc.Count, InitialScrollIndex: p.index, MaxCells: 1, Gap: 12,
 		EstimatedSize: width / core.Points(p.aspect), Style: core.Style{Width: core.Pt(width + 24), Padding: core.All(12), Height: core.Pct(100), FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR},
 		ViewabilityConfig: core.ViewabilityConfig{ViewAreaCoveragePercentThreshold: 50},
 		OnViewableItemsChange: func(event core.ViewableItems) {
@@ -51,7 +50,9 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 			}
 			p.index = n
 			p.searchID.Add(1)
-			p.query = ""
+			if len(p.selection) != 1 || p.selection[0].Page != n {
+				p.query = ""
+			}
 			bump(p.nav)
 			p.updateNavigation(n)
 		},
@@ -59,7 +60,7 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 			return core.Dynamic(func(cx *core.Scope) core.Node {
 				index := row.Index()
 				if index == p.anchor {
-					return p.pageView(index, raster{p.image, p.aspect}, width, true)
+					return p.pageView(cx, index, raster{p.image, p.aspect}, width, true)
 				}
 				result := core.NewSignal[*raster](cx, nil)
 				var disposed atomic.Bool
@@ -85,10 +86,10 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 						}
 					})
 				}()
-				return core.Dynamic(func(*core.Scope) core.Node {
+				return core.Dynamic(func(cx *core.Scope) core.Node {
 					img := result.Get()
 					if img != nil && len(img.data) > 0 {
-						return p.pageView(index, *img, width, false)
+						return p.pageView(cx, index, *img, width, false)
 					}
 					label := "…"
 					if img != nil {
@@ -102,71 +103,40 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 	if !p.canCopy() {
 		hint = core.Text{Content: m.CopyRestricted(), Style: caption}
 	} else if strings.TrimSpace(p.text) == "" {
-		hint = core.Show{When: func() bool { p.nav.Get(); return p.index == p.anchor }, Then: func(*core.Scope) core.Node { return core.Text{Content: m.NoText(), Style: caption} }}
+		// Reserve the same line when leaving an image-only page mid-gesture.
+		hint = core.Dynamic(func(*core.Scope) core.Node {
+			p.nav.Get()
+			label := " "
+			if p.index == p.anchor {
+				label = m.NoText()
+			}
+			return core.Text{Content: label, Style: caption}
+		})
 	}
-	return core.View{Style: frame, Children: []core.Node{hint, core.Scroll{Horizontal: true, Style: core.Style{Width: core.Pct(100), FlexGrow: 1, MinHeight: core.Pt(0), JustifyContent: core.JustifyCenter, LayoutDirection: core.DirectionLTR}, Children: []core.Node{list}}}}
+	cx.Cleanup(p.cancelDrag)
+	return core.View{Style: frame,
+		OnMouseDown: p.mouseDown, OnMouseMove: p.mouseMove, OnMouseUp: p.mouseUp, OnContextMenu: p.contextMenu,
+		Children: []core.Node{hint, core.Scroll{Ref: &p.horizontal, Horizontal: true, Style: core.Style{Width: core.Pct(100), FlexGrow: 1, MinHeight: core.Pt(0), JustifyContent: core.JustifyCenter, LayoutDirection: core.DirectionLTR}, Children: []core.Node{list}}}}
 }
 
-func (p *pageReader) pageView(index int, img raster, width core.Points, anchor bool) core.Node {
+func (p *pageReader) pageView(cx *core.Scope, index int, img raster, width core.Points, anchor bool) core.Node {
 	ref := &core.Ref{}
-	var start core.Point
-	var down bool
+	p.rows[index] = ref
+	cx.Cleanup(func() {
+		if p.rows[index] == ref {
+			delete(p.rows, index)
+		}
+	})
 	id := fmt.Sprintf("page-image-%d", index)
 	if anchor {
 		id = "page-image"
 	}
-	page := core.View{Ref: ref, TestID: id, Style: core.Style{Width: core.Pt(width), AspectRatio: img.aspect, FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR, Background: paper},
-		Children: []core.Node{core.Image{Label: fmt.Sprintf("%s %d", p.w.msg().PdfPage(), index+1), Source: core.ImageSource{Data: img.data}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}}}}
-	page.OnMouseDown = func(e core.MouseButtonEvent) { start = e.Position; down = e.Button == core.MouseButtonLeft }
-	page.OnMouseUp = func(e core.MouseButtonEvent) {
-		if !down || e.Clicks == 0 {
-			return
-		}
-		down = false
-		if rect, ok := ref.Bounds(); ok && rect.Size.Width > 0 && rect.Size.Height > 0 {
-			p.pageGesture(index, start, e.Position, rect.Size)
-		}
+	if p.reveal != nil && p.reveal.Page == index {
+		cx.Post(func() { p.scrollToMark(index) })
 	}
-	return page
-}
-
-func (p *pageReader) pageGesture(index int, a, b core.Point, size core.Size) {
-	seq := p.searchID.Add(1)
-	norm := func(v, extent core.Points) float64 { return min(1, max(0, float64(v)/float64(extent))) }
-	valid := func() bool { return p.ctx.Err() == nil && seq == p.searchID.Load() }
-	go func() {
-		x, y := norm(a.X, size.Width), norm(a.Y, size.Height)
-		if a == b {
-			if dest, ok := p.doc.Destination(index, x, y); ok {
-				p.w.cx.Post(func() {
-					if valid() {
-						p.request(dest)
-					}
-				})
-			}
-			return
-		}
-		if !p.canCopy() {
-			return
-		}
-		s, err := p.doc.Select(index, x, y, norm(b.X, size.Width), norm(b.Y, size.Height))
-		if !valid() || err != nil || strings.TrimSpace(s) == "" {
-			return
-		}
-		text, err := p.doc.Text(index)
-		p.w.cx.Post(func() {
-			if !valid() || err != nil {
-				return
-			}
-			start := strings.Index(text, s)
-			p.start, p.end = 0, 0
-			if start < 0 || strings.Count(text, s) != 1 {
-				p.w.message(p.w.msg().SelectText())
-			} else {
-				p.start, p.end = start, start+len(s)
-			}
-			p.textMode = true
-			p.loadPage(index)
-		})
-	}()
+	return core.View{Ref: ref, TestID: id, Style: core.Style{Width: core.Pt(width), AspectRatio: img.aspect, FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR, Background: paper},
+		Children: []core.Node{
+			core.Image{Label: fmt.Sprintf("%s %d", p.w.msg().PdfPage(), index+1), Source: core.ImageSource{Data: img.data}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}},
+			p.highlight(index),
+		}}
 }

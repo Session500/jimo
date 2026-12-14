@@ -117,8 +117,12 @@ func (w *workspace) centerCaret() {
 	if w.centerCancel != nil {
 		w.centerCancel()
 	}
+	if core.MouseButtonHeld(w.cx, core.MouseButtonLeft) {
+		return
+	}
+	origin := w.origin
 	w.centerCancel = w.cx.AfterFunc(18*time.Millisecond, func() {
-		if !w.typewriter.GetUntracked() || w.searching.GetUntracked() {
+		if origin != w.origin || core.MouseButtonHeld(w.cx, core.MouseButtonLeft) || !w.typewriter.GetUntracked() || w.searching.GetUntracked() {
 			return
 		}
 		if w.source.GetUntracked() {

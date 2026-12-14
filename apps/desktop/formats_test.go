@@ -37,7 +37,12 @@ func verifyFile(t *testing.T, path string, data []byte) {
 }
 func openFixture(t *testing.T, d document, lang string) *nsgotest.App {
 	t.Helper()
-	return nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorRoot(cx, launchRequest{doc: &d}) }, nsgotest.Size(1100, 780), nsgotest.Locale(lang))
+	root := func(cx *core.Scope) core.Node { return editorRoot(cx, launchRequest{doc: &d}) }
+	// The headless default has no desktop focus chain for the PDF canvas.
+	if d.format == pdfFormat && nsgotest.Target() == "" {
+		return nsgotest.Start(t, root, nsgotest.Size(1100, 780), nsgotest.Locale(lang), nsgotest.Environment(core.Environment{OS: core.OSMacOS, Idiom: core.IdiomDesktop}))
+	}
+	return nsgotest.Start(t, root, nsgotest.Size(1100, 780), nsgotest.Locale(lang))
 }
 func captureFormat(t *testing.T, app *nsgotest.App, name string) {
 	if dir := os.Getenv("JIMO_CAPTURE"); dir != "" && nsgotest.Target() == "macos" {
@@ -122,6 +127,7 @@ func TestWordWindow(t *testing.T) {
 	app.Press("id:close-search")
 	captureFormat(t, app, "word")
 	app.Key("mod+shift+e")
+	app.Press("id:clips")
 	app.WaitFor("id:clip-0-source", 2*time.Second)
 	verifyFile(t, d.path, d.disk)
 }
@@ -144,14 +150,21 @@ func TestPDFReaderWindow(t *testing.T) {
 	app.Press("id:search")
 	app.Type("id:query", "page 3")
 	app.Press("id:next")
-	app.WaitFor("id:page-source", 5*time.Second)
+	app.WaitFor("id:page-highlight-2", 5*time.Second)
+	if app.Exists("id:page-source") || !app.Exists("id:page-list") {
+		t.Fatal("left PDF view")
+	}
 	app.Press("id:close-search")
 	app.Key("mod+shift+e")
+	app.Press("id:clips")
 	app.WaitFor("id:clip-0-source", 2*time.Second)
 	app.WaitFor("text:page 3 >> nth=0", time.Second)
 	app.Press("id:new")
 	app.Press("id:clip-0-source")
-	app.WaitFor("id:page-source", 5*time.Second)
+	app.WaitFor("id:page-highlight-2", 5*time.Second)
+	if app.Exists("id:page-source") || !app.Exists("id:page-list") {
+		t.Fatal("left PDF view")
+	}
 	verifyFile(t, d.path, d.disk)
 }
 func TestWordImport(t *testing.T) {
@@ -269,6 +282,7 @@ func TestCrossFormatHandoff(t *testing.T) {
 	app := nsgotest.Start(t, func(cx *core.Scope) core.Node { return editorWithData(cx, launchRequest{doc: &txt}, dir) }, nsgotest.Size(1100, 780), nsgotest.Locale("en"))
 	app.Key("mod+a")
 	app.ChooseMenu("Clips", "Add clip")
+	app.Press("id:clips")
 	app.WaitFor("id:clip-0-source", time.Second)
 	app.PickFiles = func(nsgotest.FilePick) []core.File { return []core.File{{Path: pdf.path}, {Path: wordDoc.path}} }
 	app.Key("mod+o")
@@ -396,6 +410,7 @@ func TestLiteralPopup(t *testing.T) {
 	}
 	app.RightClick("id:editor-text")
 	app.ChoosePopup("Add clip")
+	app.Press("id:clips")
 	app.WaitFor("id:clip-0-source", time.Second)
 	if app.Exists("id:clip-section") {
 		t.Fatal("section command in plain text")

@@ -27,7 +27,7 @@ func pageBox(page objc.ID) (box, error) {
 }
 
 // Undo clockwise display rotation and convert to unrotated PDF coordinates.
-func (b box) position(p point) point {
+func (b box) position(p Point) Point {
 	x, y := p.X, 1-p.Y
 	switch b.rotation {
 	case 90:
@@ -37,7 +37,7 @@ func (b box) position(p point) point {
 	case 270:
 		x, y = 1-p.Y, 1-p.X
 	}
-	return point{b.X + x*b.Width, b.Y + y*b.Height}
+	return Point{b.X + x*b.Width, b.Y + y*b.Height}
 }
 
 // Bound both axes and the total pixel count before allocating the bitmap.

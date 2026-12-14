@@ -332,7 +332,18 @@ func (w *workspace) editDocument(role desktop.MenuRole) {
 	if w.source.GetUntracked() {
 		ref := &w.code
 		if p := w.pages; p != nil {
-			if !p.textMode || !p.canCopy() {
+			if !p.canCopy() {
+				return
+			}
+			if !p.textMode {
+				switch role {
+				case desktop.MenuCopy:
+					if text := p.selectedText(); text != "" {
+						w.cx.SetClipboard(text)
+					}
+				case desktop.MenuSelectAll:
+					p.selectPage()
+				}
 				return
 			}
 			ref = &p.code

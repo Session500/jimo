@@ -27,10 +27,10 @@ type Bookmark struct {
 	Page, Level int
 }
 
-type point struct{ X, Y float64 }
-type drag struct{ from, to point }
+// Point uses normalized coordinates in the displayed page, from the top left.
+type Point struct{ X, Y float64 }
 
-func (p point) valid() bool {
+func (p Point) valid() bool {
 	return p.X >= 0 && p.X <= 1 && p.Y >= 0 && p.Y <= 1
 }
 
@@ -62,8 +62,8 @@ func (b box) raster(width int) (int, int, float64, error) {
 type reader interface {
 	close()
 	render(index, width int) ([]byte, error)
-	text(index int, selection *drag) (string, error)
-	destination(index int, p point) (int, bool)
+	text(index int, pick *pick) (Selection, error)
+	destination(index int, p Point) (int, bool)
 	outline() []Bookmark
 }
 
@@ -125,17 +125,32 @@ func (d *Document) Render(index, width int) ([]byte, error) {
 
 // Text returns an empty string for pages without a text layer.
 func (d *Document) Text(index int) (string, error) {
-	return d.read(index, nil)
+	s, err := d.read(index, nil)
+	return s.Text, err
 }
 
 // Select returns the text between two points on the displayed page.
 // Each axis runs from 0 to 1, with (0,0) at the top left of the PNG.
 func (d *Document) Select(index int, x1, y1, x2, y2 float64) (string, error) {
-	s := drag{point{x1, y1}, point{x2, y2}}
-	if !s.from.valid() || !s.to.valid() {
-		return "", ErrPage
+	s, err := d.Drag(index, &Point{x1, y1}, &Point{x2, y2})
+	return s.Text, err
+}
+
+// Drag selects a single page fragment. A nil endpoint extends to the
+// corresponding page boundary when the gesture crosses a page break.
+func (d *Document) Drag(index int, from, to *Point) (Selection, error) {
+	if from != nil && !from.valid() || to != nil && !to.valid() {
+		return Selection{}, ErrPage
 	}
-	return d.read(index, &s)
+	return d.read(index, &pick{from: from, to: to})
+}
+
+// Range resolves a half-open UTF-8 byte range in Text(index).
+func (d *Document) Range(index, start, end int) (Selection, error) {
+	if start < 0 || end <= start {
+		return Selection{}, ErrPage
+	}
+	return d.read(index, &pick{start: start, end: end})
 }
 
 // Destination resolves a link to a page in this document. Coordinates use
@@ -143,23 +158,25 @@ func (d *Document) Select(index int, x1, y1, x2, y2 float64) (string, error) {
 func (d *Document) Destination(index int, x, y float64) (int, bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	p := point{x, y}
+	p := Point{x, y}
 	if d.check(index) != nil || !p.valid() {
 		return 0, false
 	}
 	return d.pdf.destination(index, p)
 }
 
-func (d *Document) read(index int, selection *drag) (string, error) {
+func (d *Document) read(index int, selection *pick) (Selection, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if err := d.check(index); err != nil {
-		return "", err
+		return Selection{}, err
 	}
 	if !d.canCopy {
-		return "", ErrCopyDenied
+		return Selection{}, ErrCopyDenied
 	}
-	return d.pdf.text(index, selection)
+	s, err := d.pdf.text(index, selection)
+	s.Page = index
+	return s, err
 }
 
 func (d *Document) Outline() []Bookmark {
