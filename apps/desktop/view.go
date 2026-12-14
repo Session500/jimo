@@ -263,8 +263,12 @@ func (w *workspace) outlinePane(cx *core.Scope) core.Node {
 func (w *workspace) canvas(cx *core.Scope) core.Node {
 	w.mount.Get()
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
-	if w.pages != nil {
-		return w.pages.view(cx)
+	if p := w.pages; p != nil {
+		// Keep keyboard focus mounted while a PDF page renders or changes scale.
+		return core.View{Ref: &p.surface, Style: panel, Focusable: func() bool {
+			p.revision.Get()
+			return !p.textMode
+		}, Children: []core.Node{core.Dynamic(p.view)}}
 	}
 	if w.file.format == legacyWord {
 		return w.wordPreview()

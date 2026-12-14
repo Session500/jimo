@@ -78,8 +78,7 @@ func (w *workspace) visitLiteral(c excerpt) {
 		return
 	}
 	if p := w.pages; p != nil {
-		p.pending = &c
-		p.request(c.line)
+		p.visit(c)
 		return
 	}
 	src := w.value()

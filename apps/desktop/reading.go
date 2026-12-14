@@ -256,9 +256,15 @@ func (w *workspace) refresh(d document) {
 		w.change.Set(&comparison{w.value(), d, true})
 		return
 	}
+	// 自动更新不能把读者从正文切换到源码。保留原稿供对照。
+	m, err := parse(d.original, w.openURL, w.editorShortcuts())
+	if err != nil {
+		w.change.Set(&comparison{w.value(), d, true})
+		return
+	}
 	line := relocated(w.file.original, d.original, w.readingLine())
 	old := w.file.original
-	w.load(d, false)
+	w.installView(d, false, nil, m, nil)
 	w.change.Set(&comparison{old, d, false})
 	w.jump(line)
 	w.message(fmt.Sprintf("%s  ·  L%d", w.msg().Updated(), line+1))
@@ -294,6 +300,12 @@ func (w *workspace) watchFile() {
 	var candidate []byte
 	var seen os.FileInfo
 	var origin int
+	// Recheck on the UI thread before consuming a file version. A gesture
+	// or modal may start while a read or digest is in flight.
+	busy := func() bool {
+		return core.MouseButtonHeld(w.cx, core.MouseButtonLeft) || w.pending || w.searching.GetUntracked() ||
+			w.front() != (foreground{origin: w.origin})
+	}
 	var tick func()
 	tick = func() {
 		if origin != w.origin {
@@ -304,7 +316,7 @@ func (w *workspace) watchFile() {
 		again := func() { w.cx.AfterFunc(1200*time.Millisecond, tick) }
 		path, id := w.file.path, w.origin
 		format, digest := w.file.format, w.file.digest
-		if path == "" || w.pending || w.reader.GetUntracked() != "" || w.missing.GetUntracked() != nil || w.comparing.GetUntracked() || w.searching.GetUntracked() || w.linking.GetUntracked() || w.preview.GetUntracked() != nil || w.clips.reviewing.GetUntracked() != nil || w.clips.updating.GetUntracked() != nil {
+		if path == "" || busy() {
 			again()
 			return
 		}
@@ -318,7 +330,7 @@ func (w *workspace) watchFile() {
 				h, e := fileDigest(path, format.provider().limit)
 				w.cx.Post(func() {
 					defer again()
-					if id != w.origin {
+					if id != w.origin || busy() {
 						return
 					}
 					seen = info
@@ -329,7 +341,7 @@ func (w *workspace) watchFile() {
 			d, err := readDocument(path)
 			w.cx.Post(func() {
 				defer again()
-				if err != nil || path != w.file.path || d.path != path || id != w.origin || d.format != format || w.pending || w.comparing.GetUntracked() {
+				if err != nil || path != w.file.path || d.path != path || id != w.origin || d.format != format || busy() {
 					candidate = nil
 					return
 				}

@@ -47,7 +47,7 @@ func TestHandoffSelection(t *testing.T) {
 	}
 	app.Press("id:use-0")
 	app.Press("id:apply-review")
-	app.WaitFor("id:source", time.Second)
+	app.WaitFor("id:writing", time.Second)
 	app.Advance(300 * time.Millisecond)
 	want := strings.Replace(src, "**repeat**", "**替换**", 1)
 	check(want)
@@ -122,7 +122,7 @@ func TestHandoffRecovery(t *testing.T) {
 	app.Answer(1)
 	app.WaitFor("id:apply-review", time.Second)
 	app.Press("id:apply-review")
-	app.WaitFor("id:source", time.Second)
+	app.WaitFor("id:writing", time.Second)
 	app.Advance(300 * time.Millisecond)
 	app.Key("mod+shift+c")
 	// Both hunks were preserved, but only the first was selected.

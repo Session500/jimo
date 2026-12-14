@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-
 	"fmt"
 	"image/png"
 	"regexp"
@@ -23,37 +22,51 @@ import (
 // A reader owns a frozen version, one visible raster and at most three
 // thumbnails. It never enters the Markdown publication/repair pipeline.
 type pageReader struct {
-	nav              *core.Signal[int]
-	focusID          atomic.Uint64
-	anchor           int
-	fitted           bool
-	pending          *excerpt
-	w                *workspace
-	ctx              context.Context
-	cancel           context.CancelFunc
-	doc              *pages.Document
-	revision         *core.Signal[int]
-	index, scale     int
-	requestID        atomic.Uint64
-	searchID         atomic.Uint64
-	bookmarks        []pages.Bookmark
-	failed, textMode bool
-	image            []byte
-	aspect           float32
-	thumbs           []thumbnail
-	text, query      string
-	start, end       int
-	code             editor.Ref
+	surface, list, horizontal core.Ref
+	rows                      map[int]*core.Ref
+	marks                     *core.Signal[int]
+	selection                 []pages.Selection
+	pointer                   *pageDrag
+	picking                   bool
+	queued                    *dragRequest
+	pickID                    atomic.Uint64
+	reveal                    *pages.Selection
+	nav                       *core.Signal[int]
+	focusID                   atomic.Uint64
+	anchor                    int
+	fitted                    bool
+	w                         *workspace
+	ctx                       context.Context
+	cancel                    context.CancelFunc
+	doc                       *pages.Document
+	revision                  *core.Signal[int]
+	index, scale              int
+	requestID                 atomic.Uint64
+	searchID                  atomic.Uint64
+	bookmarks                 []pages.Bookmark
+	failed, textMode          bool
+	image                     []byte
+	aspect                    float32
+	thumbs                    []thumbnail
+	text, query               string
+	start, end                int
+	code                      editor.Ref
 }
 type thumbnail struct {
 	page int
 	data []byte
 }
 
-func (p *pageReader) close()        { p.cancel() }
+func (p *pageReader) close() {
+	p.cancelDrag()
+	p.cancel()
+}
 func (p *pageReader) canCopy() bool { return p.doc != nil && p.doc.CanCopy() }
 func (p *pageReader) enabled(id commandID) bool {
 	if p.doc == nil {
+		return false
+	}
+	if p.textMode && (id == cmdFit || id == cmdZoomIn || id == cmdZoomOut) {
 		return false
 	}
 	switch id {
@@ -73,9 +86,22 @@ func (p *pageReader) enabled(id commandID) bool {
 func (p *pageReader) turn(delta int) { p.request(p.index + delta) }
 func (p *pageReader) zoom(delta int) {
 	p.fitted = false
-	p.scale = min(200, max(50, p.scale+25))
-	p.textMode = false
-	p.request(p.index)
+	p.scale = min(200, max(50, p.scale+25*delta))
+	p.resize()
+}
+
+func (p *pageReader) resize() {
+	p.cancelDrag()
+	for i := range p.selection {
+		if p.selection[i].Page == p.index {
+			p.reveal = &p.selection[i]
+			break
+		}
+	}
+	p.loadPage(p.index)
+	if !p.w.searching.GetUntracked() {
+		p.w.focusEditor()
+	}
 }
 
 func (p *pageReader) request(index int) {
@@ -86,8 +112,7 @@ func (p *pageReader) request(index int) {
 	if index < 0 || index >= p.doc.Count() {
 		return
 	}
-	p.searchID.Add(1)
-	p.start, p.end, p.query = 0, 0, ""
+	p.clearSelection()
 	p.loadPage(index)
 }
 func (p *pageReader) loadPage(index int) {
@@ -125,13 +150,8 @@ func (p *pageReader) loadPage(index int) {
 				return
 			}
 			p.image, p.text, p.failed, p.aspect = img, text, err != nil, aspect
-			if c := p.pending; c != nil {
-				p.pending = nil
-				if c.line == index && c.validIn(text) && p.canCopy() {
-					p.textMode, p.start, p.end = true, c.from, c.to
-				} else {
-					p.w.message(p.w.msg().Stale())
-				}
+			if text == "" {
+				p.textMode = false
 			}
 			bump(p.revision)
 		})
@@ -172,11 +192,13 @@ func (p *pageReader) find(query string, back bool) {
 	if !p.canCopy() || query == "" {
 		return
 	}
+	p.cancelDrag()
 	seq := p.searchID.Add(1)
 	valid := func() bool { return p.ctx.Err() == nil && p.searchID.Load() == seq }
 	index, count := p.index, p.doc.Count()
 	cursor := -1
-	if query == p.query {
+	if query == p.query && len(p.selection) == 1 {
+		index = p.selection[0].Page
 		cursor = p.end
 		if back {
 			cursor = p.start
@@ -214,17 +236,16 @@ func (p *pageReader) find(query string, back bool) {
 			if hit == nil {
 				continue
 			}
+			h, err := p.doc.Range(page, base+hit[0], base+hit[1])
 			p.w.cx.Post(func() {
 				if !valid() || !p.w.searching.GetUntracked() || p.w.query.GetUntracked() != query {
 					return
 				}
-				p.textMode, p.query, p.start, p.end = true, query, base+hit[0], base+hit[1]
-				if page == p.anchor && p.image != nil {
-					p.index = page
-					bump(p.revision)
-				} else {
-					p.loadPage(page)
+				if err != nil || h.Text == "" {
+					p.w.message(p.w.msg().SelectText())
+					return
 				}
+				p.present(h, query)
 			})
 			return
 		}
@@ -249,12 +270,7 @@ func (p *pageReader) controls() core.Node {
 			return nil
 		}
 		layer := icon("page-text", m.TextLayer(), "", lucide.FileText, func() {
-			p.textMode = !p.textMode
-			if p.index != p.anchor {
-				p.request(p.index)
-			} else {
-				bump(p.revision)
-			}
+			p.toggleLayer()
 		})
 		layer.Selected = func() bool { return p.textMode }
 		layer.Disabled = func() bool { return !p.canCopy() || p.image == nil || p.index == p.anchor && p.text == "" }

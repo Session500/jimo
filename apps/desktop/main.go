@@ -167,6 +167,8 @@ func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
 	})
 	w.initRecovery(dir)
 	w.rememberFile()
+	// Subscribe before the first press, including presses on native text fields.
+	core.MouseButtonHeld(cx, core.MouseButtonLeft)
 	w.watchFile()
 	cx.OnOpenFiles(w.receiveFiles)
 	if win := cx.CurrentWindow(); win != nil {
@@ -267,8 +269,10 @@ func (w *workspace) focusEditor() {
 			return
 		}
 		if w.pages != nil {
-			if w.pages.textMode {
+			if w.pages.textMode && w.pages.text != "" {
 				w.pages.code.Focus()
+			} else {
+				w.pages.surface.Focus()
 			}
 			return
 		}
@@ -314,6 +318,15 @@ func (w *workspace) load(d document, sample bool) {
 	w.install(d, sample, nil)
 }
 func (w *workspace) install(d document, sample bool, p *pageReader) {
+	var m *manuscript
+	var err error
+	if d.format == mdFormat {
+		m, err = parse(d.original, w.openURL, w.editorShortcuts())
+	}
+	w.installView(d, sample, p, m, err)
+}
+
+func (w *workspace) installView(d document, sample bool, p *pageReader, m *manuscript, err error) {
 	w.stopTasks()
 	w.origin++
 	w.generation++
@@ -331,11 +344,6 @@ func (w *workspace) install(d document, sample bool, p *pageReader) {
 	w.message("")
 	w.searching.Set(false)
 	w.query.Set("")
-	var m *manuscript
-	var err error
-	if d.format == mdFormat {
-		m, err = parse(w.raw, w.openURL, w.editorShortcuts())
-	}
 	w.attach(m)
 	if err != nil {
 		w.message(describeError(w.msg(), err))
@@ -395,7 +403,7 @@ func (w *workspace) toggleSource() {
 	w.focusEditor()
 }
 
-// Review and link navigation bring their own source destination.
+// Switch only on an explicit mode request.
 func (w *workspace) showSource(sel editor.Selection) {
 	w.edits.typing = time.Time{}
 	w.rich.Dispatch(rich.CloseHistory(w.rich.State().Tr()))
@@ -410,11 +418,6 @@ func (w *workspace) showSource(sel editor.Selection) {
 		}
 	})
 	w.focusEditor()
-}
-
-func (w *workspace) showSourceLine(line int) {
-	p := editor.Position{Line: line}
-	w.showSource(editor.Selection{Anchor: p, Head: p})
 }
 
 func (w *workspace) toggleFocus() { w.focus.Set(!w.focus.GetUntracked()); w.focusEditor() }

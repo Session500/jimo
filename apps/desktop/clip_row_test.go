@@ -86,6 +86,7 @@ func TestRowHandoff(t *testing.T) {
 	app.Press("id:close-search")
 	app.Press("id:table-menu")
 	app.Press("id:clip-row")
+	app.Press("id:clips")
 	app.WaitFor("id:clip-0-note", time.Second)
 	app.Type("id:clip-0-note", "verify")
 	app.Advance(time.Second)

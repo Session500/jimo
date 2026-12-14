@@ -162,7 +162,7 @@ func (w *workspace) pickReview() {
 			return
 		}
 		if d.format != w.file.format {
-			w.message(w.msg().CompareFile()+" · "+w.formatName())
+			w.message(w.msg().CompareFile() + " · " + w.formatName())
 			return
 		}
 		w.startReview(&revisionReview{candidate: d, after: d.original, label: filepath.Base(d.path), conflict: w.file.path == d.path, external: w.file.path == d.path})
@@ -240,17 +240,8 @@ func (w *workspace) applyReview() {
 		result = r.before[:a.Start] + result + r.before[a.End:]
 	}
 	w.comparing.Set(false)
-	w.pending = true
-	if !w.source.GetUntracked() {
-		w.showSourceLine(w.rich.sourceLine())
-	}
-	w.cx.Post(func() {
-		w.pending = false
-		if !w.source.GetUntracked() || !r.valid(w) || w.code.Value() != r.before {
-			w.report(errChanged)
-			return
-		}
-		w.edits.typing = time.Time{}
+	w.edits.typing = time.Time{}
+	if w.source.GetUntracked() {
 		w.code.SetValue(result)
 		if a := r.span; a != nil {
 			pos := sourcePosition(result, len(result)-(len(r.before)-a.End))
@@ -258,16 +249,20 @@ func (w *workspace) applyReview() {
 			w.code.RevealPosition(pos, false)
 		}
 		w.edits.typing = time.Time{}
-		if r.conflict {
-			r.candidate.importedFrom = w.file.importedFrom
-			w.file = r.candidate
-		}
-		if r.external {
-			w.change.Set(nil)
-		}
-		w.code.Focus()
-		bump(w.content)
-	})
+	} else if result != r.before {
+		// 复用跨模式撤销的原文恢复路径，保留一条完整的采纳记录。
+		step := changedRange(r.before, result)
+		w.edits.push(result, step, false)
+		w.restoreEdit(result, step.at+len(step.inserted))
+	}
+	if r.conflict {
+		r.candidate.importedFrom = w.file.importedFrom
+		w.file = r.candidate
+	}
+	if r.external {
+		w.change.Set(nil)
+	}
+	bump(w.content)
 }
 
 // Short reviews shouldn't occupy a full editor window. Keep a scrollable
