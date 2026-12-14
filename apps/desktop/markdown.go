@@ -71,7 +71,7 @@ func parse(source string, open func(string), extra ...rich.Extension) (*manuscri
 		return nil, sourceOnly
 	}
 	exts := rich.StarterKit(rich.StarterOptions{NoTypography: true, Link: rich.LinkOptions{Open: open}})
-	exts = append(exts, rich.Extension{Name: "inlineMarkdown", Rules: inlineRules})
+	exts = append(exts, rich.Extension{Name: "inlineMarkdown", Rules: inlineRules}, rich.Extension{Name: "codeHighlight", Plugins: codeHighlight})
 	for i, e := range exts {
 		// Reserve Mod-Shift-S for Save As.
 		if e.Name == "strike" {
