@@ -3,7 +3,6 @@
 package main
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -26,14 +25,107 @@ func TestMacInstalledAppOnly(t *testing.T) {
 		}
 	}
 }
-func TestMacInstallerEligibility(t *testing.T) {
-	const fixture = `{"image-path":"/tmp/jimo-0.3.1-macos-universal.dmg","owner-uid":501,"writeable":false,"removable":true,"hdid-pid":901,
- "system-entities":[{"dev-entry":"/dev/disk14","content-hint":"GUID_partition_scheme"},
- {"dev-entry":"/dev/disk14s1","mount-point":"/Volumes/Jimo 1","content-hint":"48465300-0000-11AA-AA11-00306543ECAC"}]}`
-	var image diskImage
-	if err := json.Unmarshal([]byte(fixture), &image); err != nil {
+
+const sampleInstallerPlist = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>framework</key>
+	<string>DiskImages2</string>
+	<key>images</key>
+	<array>
+		<dict>
+			<key>image-alias</key>
+			<data>AAAAAQ==</data>
+			<key>mounted-at</key>
+			<date>2026-12-15T00:00:00Z</date>
+			<key>image-path</key>
+			<string>/tmp/legacy-backup.sparsebundle</string>
+			<key>owner-uid</key>
+			<integer>501</integer>
+			<key>writeable</key>
+			<true/>
+			<key>removable</key>
+			<true/>
+			<key>hdid-pid</key>
+			<integer>800</integer>
+			<key>system-entities</key>
+			<array>
+				<dict>
+					<key>dev-entry</key>
+					<string>/dev/disk10</string>
+					<key>content-hint</key>
+					<string>GUID_partition_scheme</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>image-path</key>
+			<string>/tmp/jimo-0.3.1-macos-universal.dmg</string>
+			<key>owner-uid</key>
+			<integer>501</integer>
+			<key>writeable</key>
+			<false/>
+			<key>removable</key>
+			<true/>
+			<key>hdid-pid</key>
+			<integer>901</integer>
+			<key>system-entities</key>
+			<array>
+				<dict>
+					<key>dev-entry</key>
+					<string>/dev/disk14</string>
+					<key>content-hint</key>
+					<string>GUID_partition_scheme</string>
+				</dict>
+				<dict>
+					<key>dev-entry</key>
+					<string>/dev/disk14s1</string>
+					<key>mount-point</key>
+					<string>/Volumes/Jimo 1</string>
+					<key>content-hint</key>
+					<string>48465300-0000-11AA-AA11-00306543ECAC</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>`
+
+func TestParseDiskImagesPlist(t *testing.T) {
+	images, err := parseDiskImages([]byte(sampleInstallerPlist))
+	if err != nil {
 		t.Fatal(err)
 	}
+	if len(images) != 2 {
+		t.Fatalf("expected 2 images, got %d", len(images))
+	}
+	if _, ok := images[0].installer(501, "0.3.2"); ok {
+		t.Fatal("unrelated legacy image matched")
+	}
+	disk, ok := images[1].installer(501, "0.3.2")
+	if !ok || disk.version != "0.3.1" || disk.mount != "/Volumes/Jimo 1" || disk.device != "/dev/disk14s1" || disk.pid != 901 {
+		t.Fatalf("unexpected disk: %+v ok=%v", disk, ok)
+	}
+	empty, err := parseDiskImages([]byte(`<plist version="1.0"><dict><key>images</key><array/></dict></plist>`))
+	if err != nil || len(empty) != 0 {
+		t.Fatalf("empty array: images=%v err=%v", empty, err)
+	}
+	if _, err := parseDiskImages([]byte(`not xml`)); err == nil {
+		t.Fatal("expected error for invalid plist")
+	}
+}
+
+func TestMacInstallerEligibility(t *testing.T) {
+	parseSample := func(t *testing.T) diskImage {
+		t.Helper()
+		images, err := parseDiskImages([]byte(sampleInstallerPlist))
+		if err != nil || len(images) < 2 {
+			t.Fatalf("parse sample: len=%d err=%v", len(images), err)
+		}
+		return images[1]
+	}
+	image := parseSample(t)
 	disk, ok := image.installer(501, "0.3.2")
 	if !ok || disk.version != "0.3.1" || disk.mount != "/Volumes/Jimo 1" || disk.device != "/dev/disk14s1" || disk.pid != 901 {
 		t.Fatal(disk)
@@ -59,10 +151,7 @@ func TestMacInstallerEligibility(t *testing.T) {
 		"other disk":          func(i *diskImage) { i.Entities[1].Device = "/dev/disk4s1" },
 	} {
 		t.Run(name, func(t *testing.T) {
-			var candidate diskImage
-			if err := json.Unmarshal([]byte(fixture), &candidate); err != nil {
-				t.Fatal(err)
-			}
+			candidate := parseSample(t)
 			change(&candidate)
 			if _, ok := candidate.installer(501, "0.3.2"); ok {
 				t.Fatal("unexpected eject offer")
