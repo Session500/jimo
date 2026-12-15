@@ -14,6 +14,14 @@ In the macOS app, choose **Jimo → Check for Updates…** below **About**. **Au
 - A Mac release with a signed update feed uses NSGo and Sparkle for the schedule, release notes, installation and restart. Automatic downloading is off by default. The GitHub page checker stays off in this mode.
 - Jimo asks about unsaved work before quitting. After a version increase, a normal launch tries to reopen the last unchanged file at its previous line or PDF page. A file you open explicitly or work you start takes priority. Jimo skips password-protected PDFs, legacy Word previews and unnamed drafts. Kept drafts remain available through [local recovery](#local-recovery).
 
+### Ejecting the installer
+
+After copying Jimo to Applications, eject the Jimo disk in Finder. A mounted disk contains another copy of Jimo that can appear in **Open With**. Keeping the downloaded DMG file is fine.
+
+If a current or older installer is still mounted, open the installed app and choose **DMG** in the status bar or **Eject installer disk** in the **Jimo** menu. Select the disk by name and version. Each choice ejects one disk. If the disk is busy, finish copying or close the app running from that disk and try again in Finder.
+
+The shortcut recognizes the standard universal DMG name and layout. It checks the app signature and version on the selected disk before requesting ejection. It leaves newer installers and default file associations alone. Use Finder for renamed installers and copies in other locations.
+
 ## Document formats
 
 This section describes a build from this branch. Downloaded releases may have a smaller feature set. Use **File → Open** or drop a file onto the window. When several documents arrive together the remaining filenames stay in a queue. Open or dismiss each one in turn. The Clips notebook stays with the window.

@@ -285,6 +285,7 @@ func (w *workspace) bindMenu() {
 		}
 		app := []desktop.MenuItem{{Role: desktop.MenuAbout}}
 		app = append(app, w.updateMenu(target)...)
+		app = append(app, w.installerMenu(target)...)
 		app = append(app, desktop.MenuItem{Label: m.Language(), Disabled: target.blocked || target.proof != nil || target.copy != nil, OnSelect: func() {
 			if target == w.front() && !w.pending {
 				w.choosingLanguage.Set(true)

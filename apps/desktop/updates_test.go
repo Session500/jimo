@@ -25,7 +25,7 @@ func updateFixture(t *testing.T, lang string, req launchRequest, lookup releaseL
 	t.Helper()
 	dir := t.TempDir()
 	return nsgotest.Start(t, func(cx *core.Scope) core.Node {
-		return editorSession(cx, req, dir, lookup)
+		return editorSession(cx, req, dir, lookup, nil)
 	}, append([]nsgotest.Option{nsgotest.Size(1100, 780), nsgotest.Locale(lang), nsgotest.UpdaterState(core.UpdaterState{Managed: core.UpdaterChannel})}, opts...)...)
 }
 

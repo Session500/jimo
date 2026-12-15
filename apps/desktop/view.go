@@ -384,6 +384,7 @@ func (w *workspace) status() core.Node {
 					}
 				})
 			}},
+			w.installerNotice(),
 			w.updateNotice(),
 			core.Text{TestID: "count", Style: caption, ContentFunc: func() string {
 				w.content.Get()

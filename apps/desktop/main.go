@@ -37,12 +37,14 @@ func startEditor(req launchRequest) {
 		req.doc = nil
 	}
 	var lookup releaseLookup
+	var disks *installerActions
 	if runtime.GOOS == "darwin" && !req.separate {
 		if exe, err := os.Executable(); err == nil && strings.HasSuffix(filepath.Dir(exe), ".app/Contents/MacOS") {
 			lookup = latestRelease
+			disks = installedMacActions(exe)
 		}
 	}
-	nsgo.Run(func(cx *core.Scope) core.Node { return editorSession(cx, req, cx.DataDir(), lookup) }, opts...)
+	nsgo.Run(func(cx *core.Scope) core.Node { return editorSession(cx, req, cx.DataDir(), lookup, disks) }, opts...)
 }
 
 func welcome(m locales.Messages) string {
@@ -51,6 +53,7 @@ func welcome(m locales.Messages) string {
 }
 
 type workspace struct {
+	installers                        *installerPanel
 	updates                           *updateChecks
 	editing                           *core.Signal[bool]
 	inbox                             *core.Signal[[]string]
@@ -107,10 +110,10 @@ func root(cx *core.Scope) core.Node {
 
 func editorRoot(cx *core.Scope, req launchRequest) core.Node { return editorWithData(cx, req, "") }
 func editorWithData(cx *core.Scope, req launchRequest, dir string) core.Node {
-	return editorSession(cx, req, dir, nil)
+	return editorSession(cx, req, dir, nil, nil)
 }
 
-func editorSession(cx *core.Scope, req launchRequest, dir string, lookup releaseLookup) core.Node {
+func editorSession(cx *core.Scope, req launchRequest, dir string, lookup releaseLookup, disks *installerActions) core.Node {
 	w := &workspace{cx: cx, ctx: cx.Context(), clips: newNotebook(cx), change: core.NewSignal[*comparison](cx, nil), comparing: core.NewSignal(cx, false), mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
 		preview: core.NewSignal[*proof](cx, nil), printing: core.NewSignal(cx, false),
 		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
@@ -180,6 +183,7 @@ func editorSession(cx *core.Scope, req launchRequest, dir string, lookup release
 	})
 	w.initRecovery(dir)
 	w.updates = newUpdateChecks(cx, lookup)
+	w.watchInstallers(disks)
 	w.rememberFile()
 	// Subscribe before the first press, including presses on native text fields.
 	core.MouseButtonHeld(cx, core.MouseButtonLeft)
