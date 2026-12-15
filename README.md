@@ -12,7 +12,7 @@ Choose the matching file from [Releases](https://github.com/nsgo-dev/jimo/releas
 
 | Platform | Distribution starting with 0.3.1 |
 | --- | --- |
-| macOS | Open the signed, notarized Universal DMG and drag Jimo.app to Applications. The same file works on Intel and Apple Silicon. Earlier ZIPs are Apple Silicon only. |
+| macOS | Open the signed, notarized Universal DMG and drag Jimo.app to Applications. Eject the disk image in Finder, then launch Jimo from Applications. The DMG supports Intel and Apple Silicon. |
 | Windows | Run the x64 or ARM64 setup executable. Windows installers are currently unsigned. |
 | Linux | Install the x64 or ARM64 Debian package, or extract the matching tarball and run `Jimo` in its directory. |
 | Android | Install the signed ARM64 APK. |

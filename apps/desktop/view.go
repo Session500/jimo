@@ -33,6 +33,14 @@ func icon(id, title, key string, glyph func() *core.SVG, action func()) ui.IconB
 	return ui.IconButton{Label: title, TestID: id, Shortcut: key, Icon: glyph, Size: 32, IconSize: 17, OnPress: action, Tint: func() core.Color { return body }}
 }
 
+func (w *workspace) focusButton() ui.IconButton {
+	return icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Focus, w.action("view.focus"))
+}
+
+func (w *workspace) focusMenuItem() ui.MenuItem {
+	return ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Focus, Shortcut: "mod+shift+f", OnSelect: w.action("view.focus")}
+}
+
 func divider() core.Node {
 	return core.View{Style: core.Style{Height: core.Pt(16), Width: core.Pt(1), Background: line, Margin: core.Symmetric(0, 6)}}
 }
@@ -130,7 +138,7 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 		ui.MenuSeparator{},
 		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.action("view.back")},
 		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
-		ui.MenuItem{TestID: "focus-from-menu", Text: w.msg().FocusMode(), Icon: lucide.Maximize2, Shortcut: "mod+shift+f", OnSelect: w.action("view.focus")},
+		w.focusMenuItem(),
 	}}
 	phone := phoneLayout(cx)
 	bar := core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
@@ -140,7 +148,7 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 			return icon("pdf", m.ExportPdf(), "mod+p", lucide.FileDown, w.action(cmdPDF))
 		}},
 		icon("search", w.msg().Find(), "mod+f", lucide.Search, w.action(cmdFind)),
-		icon("focus", w.msg().FocusMode(), "mod+shift+f", lucide.Maximize2, w.action("view.focus")), w.toolbarMenu(cx, menu),
+		w.focusButton(), w.toolbarMenu(cx, menu),
 	}}
 	if !phone {
 		return bar
@@ -357,7 +365,9 @@ func (w *workspace) status() core.Node {
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(34), Padding: core.Symmetric(0, 16), Gap: 10, Borders: core.Edges{Top: 1}, BorderColor: line, FlexShrink: core.NoShrink}),
 		Children: []core.Node{
 			core.Show{When: w.focus.Get, Then: func(*core.Scope) core.Node {
-				return icon("exit-focus", w.msg().ExitFocus(), "escape", lucide.Minimize2, w.action("view.focus"))
+				button := icon("exit-focus", w.msg().ExitFocus(), "escape", lucide.Focus, w.action("view.focus"))
+				button.Selected = w.focus.Get
+				return button
 			}},
 			core.Text{Style: caption.Merge(core.Style{MaxWidth: core.Pt(220)}), MaxLines: 1, ContentFunc: func() string {
 				w.content.Get()

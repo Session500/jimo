@@ -123,8 +123,8 @@ func (w *workspace) documentToolbar(cx *core.Scope) core.Node {
 		}
 		nodes = append(nodes, search)
 	}
-	menu = append(menu, ui.MenuItem{Text: m.ReturnBack(), Shortcut: "mod+[", OnSelect: w.action("view.back")}, ui.MenuItem{Text: m.FocusMode(), Shortcut: "mod+shift+f", OnSelect: w.action("view.focus")})
-	nodes = append(nodes, icon("focus", m.FocusMode(), "mod+shift+f", lucide.Maximize2, w.action("view.focus")), w.toolbarMenu(cx, ui.Menu{Align: core.AlignEnd, TestID: "file-menu", Label: m.File(), Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: m.File()}, Children: menu}))
+	menu = append(menu, ui.MenuItem{Text: m.ReturnBack(), Shortcut: "mod+[", OnSelect: w.action("view.back")}, w.focusMenuItem())
+	nodes = append(nodes, w.focusButton(), w.toolbarMenu(cx, ui.Menu{Align: core.AlignEnd, TestID: "file-menu", Label: m.File(), Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: m.File()}, Children: menu}))
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: nodes}
 }
 func (w *workspace) documentOutline(cx *core.Scope) core.Node {

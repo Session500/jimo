@@ -286,7 +286,7 @@ func (p *pageReader) controls() core.Node {
 			button("page-next", m.NextPage(), lucide.ChevronRight, cmdPageNext), divider(),
 			button("page-zoom-out", m.PageSmaller(), lucide.ZoomOut, cmdZoomOut),
 			core.Text{Content: fmt.Sprintf("%d%%", p.scale), Style: caption},
-			button("page-zoom-in", m.PageLarger(), lucide.ZoomIn, cmdZoomIn), button("page-fit", m.ZoomIn(), lucide.Maximize2, cmdFit), layer}}
+			button("page-zoom-in", m.PageLarger(), lucide.ZoomIn, cmdZoomIn), button("page-fit", m.ZoomIn(), lucide.MoveHorizontal, cmdFit), layer}}
 	})
 }
 

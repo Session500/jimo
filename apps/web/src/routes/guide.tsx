@@ -59,7 +59,7 @@ function Guide() {
       <h2>在 macOS 上安装</h2>
       <p>通用版支持 Apple Silicon 与 Intel。在下载目录打开终端，运行以下命令校验文件。</p>
       <Command text={'shasum -a 256 ' + mac.file}/>
-      <p>校验一致后打开磁盘映像，将 Jimo.app 拖入「应用程序」。</p>
+      <p>校验一致后打开磁盘映像，将 Jimo.app 拖入「应用程序」。复制完成后，在访达侧边栏推出即墨的安装磁盘，再从「应用程序」启动 Jimo。</p>
     </section>}
     <section id="start">
       <h2>第一篇文稿</h2>

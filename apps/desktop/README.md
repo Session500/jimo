@@ -6,6 +6,10 @@ The picker lists the [bundled languages](locales/) automatically. Arabic, Hebrew
 
 The new translations are machine-assisted. Corrections from native speakers are welcome. The app uses static resources and needs no translation service.
 
+## Mac window controls
+
+The focus button hides the toolbar and side panels while keeping the document in the same window. Use the highlighted button in the status bar to show the controls again. Pressing Escape closes an open search first. For full screen, use the green macOS window button.
+
 ## Mac updates
 
 In the macOS app, choose **Jimo → Check for Updates…** below **About**. **Automatically Check for Updates** is on by default. Turn it off in the same menu to check only when you ask. If you use 0.3.1 or earlier, install 0.3.2 or later once from [Jimo releases](https://github.com/nsgo-dev/jimo/releases/latest).
